@@ -1,4 +1,4 @@
-From 5b4e6a8872ee5284be9cd8e4042104ce1d3ad22b Mon Sep 17 00:00:00 2001
+From 3eed1f1e0c1f11d05b614888fcaeb8f7784c0886 Mon Sep 17 00:00:00 2001
 From: Jimmy <fakeandroit@gmail.com>
 Date: Tue, 24 Nov 2026 16:11:42 +0200
 Subject: [PATCH] ASoC: codecs: add a driver for the Samsung COD3026x
@@ -16,8 +16,8 @@ Assisted-by: Claude:claude-sonnet-5-5
 ---
  sound/soc/codecs/Kconfig    |   9 +
  sound/soc/codecs/Makefile   |   2 +
- sound/soc/codecs/cod3026x.c | 575 ++++++++++++++++++++++++++++++++++++
- 3 files changed, 586 insertions(+)
+ sound/soc/codecs/cod3026x.c | 579 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 590 insertions(+)
  create mode 100644 sound/soc/codecs/cod3026x.c
 
 diff --git a/sound/soc/codecs/Kconfig b/sound/soc/codecs/Kconfig
@@ -62,10 +62,10 @@ index aa0396e5b..6ed2c9b41 100644
  obj-$(CONFIG_SND_SOC_CS_AMP_LIB)	+= snd-soc-cs-amp-lib.o
 diff --git a/sound/soc/codecs/cod3026x.c b/sound/soc/codecs/cod3026x.c
 new file mode 100644
-index 000000000..039deb72c
+index 000000000..c34512fa6
 --- /dev/null
 +++ b/sound/soc/codecs/cod3026x.c
-@@ -0,0 +1,575 @@
+@@ -0,0 +1,579 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Samsung COD3026x audio codec, playback paths (earpiece and headphones)
@@ -509,7 +509,22 @@ index 000000000..039deb72c
 +					     DATA_WORD_LENGTH_24);
 +}
 +
++static int cod_dai_probe(struct snd_soc_dai *dai)
++{
++	struct snd_soc_dapm_context *dapm = snd_soc_component_to_dapm(dai->component);
++
++	/*
++	 * The earpiece is the default output, headphones are switched on by the
++	 * user. This runs once the widgets exist, which is not the case in the
++	 * probe of the component.
++	 */
++	snd_soc_dapm_disable_pin(dapm, "Headphone");
++
++	return 0;
++}
++
 +static const struct snd_soc_dai_ops cod_dai_ops = {
++	.probe = cod_dai_probe,
 +	.set_fmt = cod_dai_set_fmt,
 +	.hw_params = cod_dai_hw_params,
 +};
@@ -527,18 +542,7 @@ index 000000000..039deb72c
 +	.symmetric_rate = 1,
 +};
 +
-+static int cod_component_probe(struct snd_soc_component *component)
-+{
-+	struct snd_soc_dapm_context *dapm = snd_soc_component_to_dapm(component);
-+
-+	/* the earpiece is the default output, headphones are switched on by the user */
-+	snd_soc_dapm_disable_pin(dapm, "Headphone");
-+
-+	return 0;
-+}
-+
 +static const struct snd_soc_component_driver cod_component = {
-+	.probe = cod_component_probe,
 +	.controls = cod_controls,
 +	.num_controls = ARRAY_SIZE(cod_controls),
 +	.dapm_widgets = cod_widgets,
