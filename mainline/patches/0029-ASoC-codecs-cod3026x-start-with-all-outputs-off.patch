@@ -1,0 +1,34 @@
+From 30ade8419021f8aabee57cbaab687a76c780c759 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Tue, 24 Nov 2026 17:14:19 +0200
+Subject: [PATCH] ASoC: codecs: cod3026x: start with all outputs off
+
+Leave the choice of the output to the sound server: the earpiece was the
+only output that started switched on.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ sound/soc/codecs/cod3026x.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/sound/soc/codecs/cod3026x.c b/sound/soc/codecs/cod3026x.c
+index 0d2d011d5..2731aab15 100644
+--- a/sound/soc/codecs/cod3026x.c
++++ b/sound/soc/codecs/cod3026x.c
+@@ -485,10 +485,11 @@ static int cod_dai_probe(struct snd_soc_dai *dai)
+ 	struct snd_soc_dapm_context *dapm = snd_soc_component_to_dapm(dai->component);
+ 
+ 	/*
+-	 * The earpiece is the default output, headphones are switched on by the
+-	 * user. This runs once the widgets exist, which is not the case in the
++	 * All outputs start switched off; the sound server (or the user) picks
++	 * one. This runs once the widgets exist, which is not the case in the
+ 	 * probe of the component.
+ 	 */
++	snd_soc_dapm_disable_pin(dapm, "Earpiece");
+ 	snd_soc_dapm_disable_pin(dapm, "Headphone");
+ 	snd_soc_dapm_disable_pin(dapm, "Speaker");
+ 
+-- 
+2.43.0
+

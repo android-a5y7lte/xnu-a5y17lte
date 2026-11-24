@@ -7,7 +7,7 @@
 maintainer="Jimmy <fakeandroit@gmail.com>"
 pkgname=linux-postmarketos-exynos7880
 pkgver=7.2
-pkgrel=8
+pkgrel=9
 pkgdesc="Mainline kernel for Samsung Exynos 7880 devices (Galaxy A5 2017)"
 arch="aarch64"
 _carch="arm64"
@@ -56,6 +56,13 @@ source="
 	0020-reset-add-a-driver-for-the-Exynos7880-audio-subsyste.patch
 	0021-dt-bindings-sound-add-the-Exynos7880-audio-mixer.patch
 	0022-ASoC-samsung-add-a-driver-for-the-Exynos7880-audio-m.patch
+	0023-dt-bindings-sound-add-the-Samsung-COD3026x-codec.patch
+	0024-ASoC-codecs-add-a-driver-for-the-Samsung-COD3026x.patch
+	0025-ASoC-dt-bindings-nxp-tfa989x-add-the-TFA9896.patch
+	0026-ASoC-codecs-tfa989x-add-the-TFA9896.patch
+	0027-dt-bindings-sound-cod3026x-add-the-speaker-amplifier.patch
+	0028-ASoC-codecs-cod3026x-drive-the-speaker-amplifier.patch
+	0029-ASoC-codecs-cod3026x-start-with-all-outputs-off.patch
 	exynos7880.dtsi
 	exynos7880-pinctrl.dtsi
 	exynos7880-a5y17lte.dts
