@@ -77,7 +77,7 @@ fetch_at() {  # url dir commit branch
 	echo "  $2 @ $(git -C "$2" log -1 --format=%h)"
 }
 fetch_at https://gitlab.postmarketos.org/postmarketOS/pmaports.git "$UP/pmaports" \
-	f3f926903c1be144b0f92e1a8f3b88383911ad80 main
+	7ebb67fefea7816c3b5bbb68a58d48b77ba224c9 main
 fetch_at https://gitlab.postmarketos.org/postmarketOS/pmbootstrap.git "$UP/pmbootstrap" \
 	7d23010a125ca7386fec4e390d14128b6c24d266 main
 

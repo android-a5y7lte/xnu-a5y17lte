@@ -42,6 +42,8 @@ for p in "$DEV" "$K"; do
 done
 cp "$ROOT"/mainline/patches/*.patch "$ROOT"/mainline/dts/exynos7880*.dts* "$PMA/device/testing/$K/"
 cp "$LINUX/.config" "$PMA/device/testing/$K/config-postmarketos-exynos7880.aarch64"
+# pmaports of 2026-11-24 dropped audio and video from the default groups of the user; Phosh and PipeWire open /dev/dri and /dev/snd
+sed -i 's/^install_user_groups=.*/install_user_groups=audio,netdev,plugdev,video,wheel/' "$PMA/pmaports.cfg"
 # every patch must be listed in the APKBUILD
 for p in "$ROOT"/mainline/patches/*.patch; do
 	grep -q "^	$(basename "$p")$" "$ROOT/pmos/$K/APKBUILD" || { echo "not in $K/APKBUILD: $p"; exit 1; }
@@ -72,9 +74,8 @@ grep -q "^$KERNEL_SHA512  linux-7.2.tar.xz$" "$PMA/device/testing/$K/APKBUILD" |
 	{ echo "linux-7.2.tar.xz checksum does not match the pinned one"; exit 1; }
 
 echo "== build + install (console UI, SSH)"
-# the patched phosh (auto-unlock at a passcode length, EVIDENCE 46): Alpine's recipe + our patch, cross built
-rm -rf "$PMA/temp/phosh"; cp -r "$ROOT/pmos/phosh" "$PMA/temp/phosh"
-pmb build --arch aarch64 phosh
+# (not built any more: the patched phosh of EVIDENCE 46 (auto-unlock at a passcode length) was based on Phosh 0.58; since the
+# pmaports bump of 2026-11-24 Phosh 0.59 comes from Alpine as it is. pmos/phosh stays as a reference for porting the patch.)
 pmb build --force "$K" "$DEV"
 # --zap: a fresh rootfs every time (post-install scripts, no upgrade leftovers)
 pmb install --zap --split --password "${A5_PMOS_PASSWORD:-147147}"
