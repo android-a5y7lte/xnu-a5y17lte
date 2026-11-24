@@ -681,13 +681,16 @@
 };
 
 /*
- * First sound card for the playback test (EVIDENCE 89): I2S0 as the clock master (bit clock, frame clock and the codec's master
- * clock at 512 x fs) with a dummy codec; the real mixer (0x14880000) and the COD3026x (7-bit 0x04 on i2c-1) are configured from
- * userspace by tools/audio-test until their drivers exist.
+ * Sound card (EVIDENCE 89, 99): I2S0 as the clock master (bit clock, frame clock and the codec's master clock at 512 x fs) into
+ * the audio mixer (0x14880000) and the COD3026x codec (7-bit 0x04 on the PMIC bus, a platform device because the address is
+ * reserved for the I2C core). Earpiece and headphone playback; the loudspeaker is a separate amplifier.
  */
 / {
-	dummy_codec: dummy-codec {
-		compatible = "linux,spdif-dit";
+	audio_codec: audio-codec {
+		compatible = "samsung,cod3026x";
+		samsung,i2c-adapter = <&i2c_pmic>;
+		samsung,i2c-address = <0x04>;
+		samsung,mixer = <&audio_mixer>;
 		#sound-dai-cells = <0>;
 	};
 
@@ -704,7 +707,7 @@
 		};
 
 		simple-audio-card,codec {
-			sound-dai = <&dummy_codec>;
+			sound-dai = <&audio_codec>;
 		};
 	};
 };
