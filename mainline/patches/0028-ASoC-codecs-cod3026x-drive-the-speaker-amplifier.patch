@@ -1,0 +1,144 @@
+From 560aaccdb432ebad62639487d05ebe1ef5526f64 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Tue, 24 Nov 2026 17:00:32 +0200
+Subject: [PATCH 28/28] ASoC: codecs: cod3026x: drive the speaker amplifier
+
+The amplifier shares the I2S bus with the codec, but a simple sound card
+cannot have two devices on one stream. Add a speaker output to the codec
+instead: it finds the regmap of the amplifier (set up with its DSP bypassed
+by the tfa989x driver) and powers it up and down with the speaker path,
+with a switch like the earpiece and the headphones.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ sound/soc/codecs/cod3026x.c | 61 +++++++++++++++++++++++++++++++++++++
+ 1 file changed, 61 insertions(+)
+
+diff --git a/sound/soc/codecs/cod3026x.c b/sound/soc/codecs/cod3026x.c
+index c34512fa6..0d2d011d5 100644
+--- a/sound/soc/codecs/cod3026x.c
++++ b/sound/soc/codecs/cod3026x.c
+@@ -65,10 +65,16 @@
+ #define COD_D7_CTRL_EP		0xd7
+ #define COD_OTP_REGS		15	/* 0xd0 to 0xde */
+ 
++/* the loudspeaker amplifier (NXP TFA9896, 16-bit registers), driven by tfa989x with its DSP bypassed */
++#define AMP_SYS_CTRL		0x09
++#define  AMP_SYS_CTRL_PWDN	BIT(0)
++#define  AMP_SYS_CTRL_AMPE	BIT(3)
++
+ struct cod3026x {
+ 	struct device *dev;
+ 	struct regmap *regmap;
+ 	struct i2c_adapter *adapter;
++	struct regmap *amp;	/* regmap of the loudspeaker amplifier, if there is one */
+ 	unsigned int address;
+ 	u8 otp[COD_OTP_REGS];
+ 	bool ep_on;
+@@ -218,6 +224,32 @@ static int cod_epdrv_event(struct snd_soc_dapm_widget *w,
+ 	return 0;
+ }
+ 
++static int cod_spkdrv_event(struct snd_soc_dapm_widget *w,
++			    struct snd_kcontrol *kcontrol, int event)
++{
++	struct cod3026x *cod = cod_from_widget(w);
++
++	if (!cod->amp)
++		return 0;
++
++	switch (event) {
++	case SND_SOC_DAPM_PRE_PMU:
++		/* power the amplifier up, let its clock circuits settle, then enable the output */
++		regmap_update_bits(cod->amp, AMP_SYS_CTRL, AMP_SYS_CTRL_PWDN, 0);
++		msleep(20);
++		regmap_update_bits(cod->amp, AMP_SYS_CTRL, AMP_SYS_CTRL_AMPE,
++				   AMP_SYS_CTRL_AMPE);
++		break;
++	case SND_SOC_DAPM_PRE_PMD:
++		regmap_update_bits(cod->amp, AMP_SYS_CTRL, AMP_SYS_CTRL_AMPE, 0);
++		regmap_update_bits(cod->amp, AMP_SYS_CTRL, AMP_SYS_CTRL_PWDN,
++				   AMP_SYS_CTRL_PWDN);
++		break;
++	}
++
++	return 0;
++}
++
+ static void cod_hp_playback_init(struct cod3026x *cod)
+ {
+ 	struct regmap *map = cod->regmap;
+@@ -363,6 +395,7 @@ static const struct snd_kcontrol_new cod_controls[] = {
+ 			 0, 0x97, 1, cod_dvol_tlv),
+ 	COD_PIN_SWITCH("Earpiece Switch", "Earpiece"),
+ 	COD_PIN_SWITCH("Headphone Switch", "Headphone"),
++	COD_PIN_SWITCH("Speaker Switch", "Speaker"),
+ };
+ 
+ static const struct snd_soc_dapm_widget cod_widgets[] = {
+@@ -376,6 +409,10 @@ static const struct snd_soc_dapm_widget cod_widgets[] = {
+ 			   cod_hpdrv_event,
+ 			   SND_SOC_DAPM_PRE_PMU | SND_SOC_DAPM_POST_PMU |
+ 			   SND_SOC_DAPM_PRE_PMD),
++	SND_SOC_DAPM_PGA_E("SPKDRV", SND_SOC_NOPM, 0, 0, NULL, 0,
++			   cod_spkdrv_event,
++			   SND_SOC_DAPM_PRE_PMU | SND_SOC_DAPM_PRE_PMD),
++	SND_SOC_DAPM_OUTPUT("Speaker"),
+ 	SND_SOC_DAPM_OUTPUT("Earpiece"),
+ 	SND_SOC_DAPM_OUTPUT("Headphone"),
+ };
+@@ -383,6 +420,8 @@ static const struct snd_soc_dapm_widget cod_widgets[] = {
+ static const struct snd_soc_dapm_route cod_routes[] = {
+ 	{ "EPDRV", NULL, "DAC" },
+ 	{ "HPDRV", NULL, "DAC" },
++	{ "SPKDRV", NULL, "DAC" },
++	{ "Speaker", NULL, "SPKDRV" },
+ 	{ "Earpiece", NULL, "EPDRV" },
+ 	{ "Headphone", NULL, "HPDRV" },
+ };
+@@ -451,6 +490,7 @@ static int cod_dai_probe(struct snd_soc_dai *dai)
+ 	 * probe of the component.
+ 	 */
+ 	snd_soc_dapm_disable_pin(dapm, "Headphone");
++	snd_soc_dapm_disable_pin(dapm, "Speaker");
+ 
+ 	return 0;
+ }
+@@ -486,6 +526,11 @@ static const struct snd_soc_component_driver cod_component = {
+ 	.endianness = 1,
+ };
+ 
++static void cod_put_device(void *data)
++{
++	put_device(data);
++}
++
+ static void cod_put_adapter(void *data)
+ {
+ 	i2c_put_adapter(data);
+@@ -528,6 +573,22 @@ static int cod_probe(struct platform_device *pdev)
+ 	if (!bound)
+ 		return dev_err_probe(dev, -EPROBE_DEFER, "audio mixer not bound\n");
+ 
++	/* the loudspeaker amplifier is optional; tfa989x has set it up when its regmap exists */
++	np = of_parse_phandle(dev->of_node, "samsung,speaker-amp", 0);
++	if (np) {
++		struct i2c_client *amp = of_find_i2c_device_by_node(np);
++
++		of_node_put(np);
++		if (!amp)
++			return dev_err_probe(dev, -EPROBE_DEFER, "speaker amplifier not ready\n");
++		ret = devm_add_action_or_reset(dev, cod_put_device, &amp->dev);
++		if (ret)
++			return ret;
++		cod->amp = dev_get_regmap(&amp->dev, NULL);
++		if (!cod->amp)
++			return dev_err_probe(dev, -EPROBE_DEFER, "speaker amplifier not bound\n");
++	}
++
+ 	np = of_parse_phandle(dev->of_node, "samsung,i2c-adapter", 0);
+ 	if (!np)
+ 		return dev_err_probe(dev, -ENODEV, "no I2C adapter\n");
+-- 
+2.43.0
+

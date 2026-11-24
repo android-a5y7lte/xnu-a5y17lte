@@ -1,0 +1,35 @@
+From 789715c62e7c6cbb19bf89560ac8956b2fac81cc Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Tue, 24 Nov 2026 17:00:32 +0200
+Subject: [PATCH 27/28] dt-bindings: sound: cod3026x: add the speaker amplifier
+
+The loudspeaker of the Exynos7880 phones is an NXP TFA989x amplifier on its
+own I2C bus. Let the codec name it, so that it can power it together with
+the speaker output.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../devicetree/bindings/sound/samsung,cod3026x.yaml        | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/sound/samsung,cod3026x.yaml b/Documentation/devicetree/bindings/sound/samsung,cod3026x.yaml
+index 55dec2c9f..1e5043ec0 100644
+--- a/Documentation/devicetree/bindings/sound/samsung,cod3026x.yaml
++++ b/Documentation/devicetree/bindings/sound/samsung,cod3026x.yaml
+@@ -40,6 +40,13 @@ properties:
+       The audio mixer in front of the codec. It provides the master clock of
+       the codec and releases its pads, so the codec is probed after it.
+ 
++  samsung,speaker-amp:
++    $ref: /schemas/types.yaml#/definitions/phandle
++    description:
++      Optional loudspeaker amplifier (an NXP TFA989x on its own I2C bus,
++      bound to the tfa989x driver, which sets it up with its DSP bypassed).
++      The codec powers it up and down together with the speaker output.
++
+   '#sound-dai-cells':
+     const: 0
+ 
+-- 
+2.43.0
+

@@ -691,6 +691,7 @@
 		samsung,i2c-adapter = <&i2c_pmic>;
 		samsung,i2c-address = <0x04>;
 		samsung,mixer = <&audio_mixer>;
+		samsung,speaker-amp = <&speaker_amp>;
 		#sound-dai-cells = <0>;
 	};
 
@@ -709,7 +710,6 @@
 		speaker_amp: amplifier@34 {
 			compatible = "nxp,tfa9896";
 			reg = <0x34>;
-			sound-name-prefix = "Speaker";
 			#sound-dai-cells = <0>;
 		};
 	};
@@ -721,14 +721,13 @@
 		simple-audio-card,mclk-fs = <512>;
 		simple-audio-card,bitclock-master = <&snd_cpu>;
 		simple-audio-card,frame-master = <&snd_cpu>;
-		simple-audio-card,pin-switches = "Speaker OUT";
 
 		snd_cpu: simple-audio-card,cpu {
 			sound-dai = <&i2s0 0>;
 		};
 
 		simple-audio-card,codec {
-			sound-dai = <&audio_codec>, <&speaker_amp>;
+			sound-dai = <&audio_codec>;
 		};
 	};
 };
