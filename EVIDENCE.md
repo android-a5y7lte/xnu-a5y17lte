@@ -3471,3 +3471,19 @@ Jimmy plugged in wired headphones; on the running m15b: PipeWire sink at 30 %, `
 ### 106b. Reboot test of the packaged rootfs (2026-11-24, Jimmy: "do the reboot test now")
 
 `sudo reboot` on the running m15f + rootfs 56be787b: ssh back after ~35 s; filesystem still 4.5G (2.9G free), read-write, no EXT4 or I/O error, no oops; phoc and phosh running; no crashed services; default route via the PC on usb0 (metric 700); the clock set (15:58 UTC); Bluetooth "QCA setup on UART is completed" at 21.9 s (the btfw service, as before); audio unchanged without any action: `Earpiece Switch` off, `Headphone Switch` off, `Speaker Switch` on, sink unmuted, active port `analog-output-speaker`. So the grown filesystem, the boot path, the services and the audio defaults survive a reboot.
+
+## 107. Open: swipe-up works on the lock screen but not on the home screen (2026-11-24, end of day)
+
+State: BOOT m15f, SYSTEM rootfs 56be787b (Phosh 0.59), audio works, reboot test passed (EVIDENCE 106b). Nothing flashed since.
+Jimmy's report: swipe-up works on the lock screen (HdyCarousel, anywhere on screen) but NOT on the home screen.
+Hypothesis (not yet measured): the home screen needs a drag from the home-bar handle at the bottom edge
+(15 logical px = 30 physical px at scale 2, Y 1890-1919); earlier recorded swipes started clustered at Y=1889,
+so the touch controller may never report the last ~30 rows. DT touchscreen-size is 1080x1920; ABS_Y max 1919.
+Tomorrow:
+1. Phone: record `evtest /dev/input/event0` while Jimmy swipes up from the very bottom edge of the HOME screen
+   (the 75 s recording of 18:01 has expired, restart it), find the start Y and the maximum Y per stroke.
+2. If Y never exceeds ~1889: touch driver / DT edge handling or Y calibration; else compare the handle height of
+   Phosh 0.58 vs 0.59 (sources: https://sources.phosh.mobi/releases/phosh/phosh-0.5X.0.tar.xz, PHOSH_HOME_BAR_HEIGHT)
+   and check phoc's `phoc_gesture_drag_begin` log.
+Other open items: Wi-Fi password must be re-entered in Phosh; SYSTEM whole-partition readback mismatch of the
+packaging flash still unexplained (system boots, fs clean; full e2fsck of a pulled copy not done); vibration silent, cause unknown.
