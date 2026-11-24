@@ -1,0 +1,28 @@
+From 0b856fa357717b07fcaf95e29da31bdad0f6ea2c Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Tue, 24 Nov 2026 16:54:10 +0200
+Subject: [PATCH 25/26] ASoC: dt-bindings: nxp,tfa989x: add the TFA9896
+
+The Galaxy A5 (2017) has a TFA9896 loudspeaker amplifier, which has the
+same register layout as the TFA9895 and TFA9897.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ Documentation/devicetree/bindings/sound/nxp,tfa989x.yaml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Documentation/devicetree/bindings/sound/nxp,tfa989x.yaml b/Documentation/devicetree/bindings/sound/nxp,tfa989x.yaml
+index fd2415e23..2f4a5708f 100644
+--- a/Documentation/devicetree/bindings/sound/nxp,tfa989x.yaml
++++ b/Documentation/devicetree/bindings/sound/nxp,tfa989x.yaml
+@@ -17,6 +17,7 @@ properties:
+     enum:
+       - nxp,tfa9890
+       - nxp,tfa9895
++      - nxp,tfa9896
+       - nxp,tfa9897
+ 
+   reg:
+-- 
+2.43.0
+

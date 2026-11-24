@@ -1,0 +1,58 @@
+From e553a747d94e664b0f15f0eba964257cf56b3671 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Tue, 24 Nov 2026 16:54:11 +0200
+Subject: [PATCH 26/26] ASoC: codecs: tfa989x: add the TFA9896
+
+Add the revision 0x96 (the TFA9896 reads 0x1b96 in the revision register,
+and the driver compares the low byte). With the DSP bypassed it needs no
+register sequence beyond the defaults after the I2C reset.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ sound/soc/codecs/tfa989x.c | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/sound/soc/codecs/tfa989x.c b/sound/soc/codecs/tfa989x.c
+index 7204be155..169def401 100644
+--- a/sound/soc/codecs/tfa989x.c
++++ b/sound/soc/codecs/tfa989x.c
+@@ -49,6 +49,7 @@
+ 
+ #define TFA9890_REVISION		0x80
+ #define TFA9895_REVISION		0x12
++#define TFA9896_REVISION		0x96
+ #define TFA9897_REVISION		0x97
+ 
+ struct tfa989x_rev {
+@@ -241,6 +242,20 @@ static const struct tfa989x_rev tfa9895_rev = {
+ 	.init	= tfa9895_init,
+ };
+ 
++static int tfa9896_init(struct regmap *regmap)
++{
++	/*
++	 * Nothing beyond the register defaults after the I2C reset is known to
++	 * be needed with the DSP bypassed.
++	 */
++	return 0;
++}
++
++static const struct tfa989x_rev tfa9896_rev = {
++	.rev	= TFA9896_REVISION,
++	.init	= tfa9896_init,
++};
++
+ static int tfa9897_init(struct regmap *regmap)
+ {
+ 	int ret;
+@@ -406,6 +421,7 @@ static int tfa989x_i2c_probe(struct i2c_client *i2c)
+ static const struct of_device_id tfa989x_of_match[] = {
+ 	{ .compatible = "nxp,tfa9890", .data = &tfa9890_rev },
+ 	{ .compatible = "nxp,tfa9895", .data = &tfa9895_rev },
++	{ .compatible = "nxp,tfa9896", .data = &tfa9896_rev },
+ 	{ .compatible = "nxp,tfa9897", .data = &tfa9897_rev },
+ 	{ }
+ };
+-- 
+2.43.0
+

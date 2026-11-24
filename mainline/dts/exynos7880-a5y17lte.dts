@@ -694,6 +694,26 @@
 		#sound-dai-cells = <0>;
 	};
 
+	/*
+	 * Loudspeaker amplifier (EVIDENCE 95-98, 104): NXP TFA9896 at 0x34 on gpc9-0 (SDA) / gpc9-1 (SCL), bit-banged like the other
+	 * buses. It listens to the same I2S bus as the codec; the mainline tfa989x driver runs it with the DSP bypassed.
+	 */
+	i2c_amp: i2c-gpio-amp {
+		compatible = "i2c-gpio";
+		sda-gpios = <&gpc9 0 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		scl-gpios = <&gpc9 1 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		i2c-gpio,delay-us = <5>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		speaker_amp: amplifier@34 {
+			compatible = "nxp,tfa9896";
+			reg = <0x34>;
+			sound-name-prefix = "Speaker";
+			#sound-dai-cells = <0>;
+		};
+	};
+
 	sound {
 		compatible = "simple-audio-card";
 		simple-audio-card,name = "A5-Test";
@@ -701,13 +721,14 @@
 		simple-audio-card,mclk-fs = <512>;
 		simple-audio-card,bitclock-master = <&snd_cpu>;
 		simple-audio-card,frame-master = <&snd_cpu>;
+		simple-audio-card,pin-switches = "Speaker OUT";
 
 		snd_cpu: simple-audio-card,cpu {
 			sound-dai = <&i2s0 0>;
 		};
 
 		simple-audio-card,codec {
-			sound-dai = <&audio_codec>;
+			sound-dai = <&audio_codec>, <&speaker_amp>;
 		};
 	};
 };
