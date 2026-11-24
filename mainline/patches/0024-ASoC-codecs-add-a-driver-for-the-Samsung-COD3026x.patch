@@ -1,7 +1,7 @@
-From 1961ed07b07a55efb953e9a5cc330d9840188973 Mon Sep 17 00:00:00 2001
+From 5b4e6a8872ee5284be9cd8e4042104ce1d3ad22b Mon Sep 17 00:00:00 2001
 From: Jimmy <fakeandroit@gmail.com>
 Date: Tue, 24 Nov 2026 16:11:42 +0200
-Subject: [PATCH 24/24] ASoC: codecs: add a driver for the Samsung COD3026x
+Subject: [PATCH] ASoC: codecs: add a driver for the Samsung COD3026x
 
 Playback through the earpiece and headphone drivers of the codec, with the
 power sequences, offset trim handling and delays of the vendor driver.
@@ -16,8 +16,8 @@ Assisted-by: Claude:claude-sonnet-5-5
 ---
  sound/soc/codecs/Kconfig    |   9 +
  sound/soc/codecs/Makefile   |   2 +
- sound/soc/codecs/cod3026x.c | 528 ++++++++++++++++++++++++++++++++++++
- 3 files changed, 539 insertions(+)
+ sound/soc/codecs/cod3026x.c | 575 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 586 insertions(+)
  create mode 100644 sound/soc/codecs/cod3026x.c
 
 diff --git a/sound/soc/codecs/Kconfig b/sound/soc/codecs/Kconfig
@@ -62,10 +62,10 @@ index aa0396e5b..6ed2c9b41 100644
  obj-$(CONFIG_SND_SOC_CS_AMP_LIB)	+= snd-soc-cs-amp-lib.o
 diff --git a/sound/soc/codecs/cod3026x.c b/sound/soc/codecs/cod3026x.c
 new file mode 100644
-index 000000000..bd12842b5
+index 000000000..039deb72c
 --- /dev/null
 +++ b/sound/soc/codecs/cod3026x.c
-@@ -0,0 +1,528 @@
+@@ -0,0 +1,575 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Samsung COD3026x audio codec, playback paths (earpiece and headphones)
@@ -375,6 +375,53 @@ index 000000000..bd12842b5
 +	0x10, 0x96, TLV_DB_SCALE_ITEM(-5500, 50, 0),
 +};
 +
++/*
++ * Switches for the output pins. SOC_DAPM_PIN_SWITCH() is for controls of a
++ * card, its handlers read the card from the control; these belong to the
++ * component, so they find the DAPM context of the component themselves.
++ */
++static int cod_pin_switch_get(struct snd_kcontrol *kcontrol,
++			      struct snd_ctl_elem_value *ucontrol)
++{
++	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
++	struct snd_soc_dapm_context *dapm = snd_soc_component_to_dapm(component);
++	const char *pin = (const char *)kcontrol->private_value;
++
++	ucontrol->value.integer.value[0] =
++		snd_soc_dapm_get_pin_status(dapm, pin);
++
++	return 0;
++}
++
++static int cod_pin_switch_put(struct snd_kcontrol *kcontrol,
++			      struct snd_ctl_elem_value *ucontrol)
++{
++	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
++	struct snd_soc_dapm_context *dapm = snd_soc_component_to_dapm(component);
++	const char *pin = (const char *)kcontrol->private_value;
++	bool on = ucontrol->value.integer.value[0];
++
++	if (on == snd_soc_dapm_get_pin_status(dapm, pin))
++		return 0;
++
++	if (on)
++		snd_soc_dapm_enable_pin(dapm, pin);
++	else
++		snd_soc_dapm_disable_pin(dapm, pin);
++	snd_soc_dapm_sync(dapm);
++
++	return 1;
++}
++
++#define COD_PIN_SWITCH(xname, xpin) { \
++	.iface = SNDRV_CTL_ELEM_IFACE_MIXER, \
++	.name = xname, \
++	.info = snd_ctl_boolean_mono_info, \
++	.get = cod_pin_switch_get, \
++	.put = cod_pin_switch_put, \
++	.private_value = (unsigned long)xpin, \
++}
++
 +static const struct snd_kcontrol_new cod_controls[] = {
 +	SOC_DOUBLE_R_TLV("Headphone Volume", COD_30_VOL_HPL, COD_31_VOL_HPR,
 +			 0, 63, 1, cod_hp_tlv),
@@ -382,8 +429,8 @@ index 000000000..bd12842b5
 +		       cod_ep_tlv),
 +	SOC_DOUBLE_R_TLV("DAC Gain", COD_51_DAC_L_VOL, COD_52_DAC_R_VOL,
 +			 0, 0x97, 1, cod_dvol_tlv),
-+	SOC_DAPM_PIN_SWITCH("Earpiece"),
-+	SOC_DAPM_PIN_SWITCH("Headphone"),
++	COD_PIN_SWITCH("Earpiece Switch", "Earpiece"),
++	COD_PIN_SWITCH("Headphone Switch", "Headphone"),
 +};
 +
 +static const struct snd_soc_dapm_widget cod_widgets[] = {
