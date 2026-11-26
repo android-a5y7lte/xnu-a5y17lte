@@ -3487,3 +3487,13 @@ Tomorrow:
    and check phoc's `phoc_gesture_drag_begin` log.
 Other open items: Wi-Fi password must be re-entered in Phosh; SYSTEM whole-partition readback mismatch of the
 packaging flash still unexplained (system boots, fs clean; full e2fsck of a pulled copy not done); vibration silent, cause unknown.
+
+## 108. Wallpaper from the Yoga Tab 3 on the A5, live gsettings only (2026-11-26)
+
+The tablet's wallpaper is the postmarketos-artwork-wallpapers 26.06-r3 image (green mountains, 2000x2000 PNG, a bitmap).
+Converted to 8-bit RGB (no alpha) and installed on the A5 as /usr/share/backgrounds/a5-custom/yt3-wallpaper.png
+(root, 0644, sha256 48b54723...ebe7f). Set live on org.gnome.desktop.background picture-uri / picture-uri-dark and
+org.gnome.desktop.screensaver picture-uri (before: adwaita-l.jxl, adwaita-d.jxl, adwaita-timed.xml; undo with gsettings reset).
+Note: gsettings must use Phosh's own session bus (DBUS_SESSION_BUS_ADDRESS from /proc/<phosh pid>/environ, /tmp/dbus-*);
+/run/user/10000/bus does not exist. No package/rootfs change; fold into the device package if Jimmy keeps it.
+Jimmy confirmed: green mountains visible, "swipe works" (unclear if this also covers the home-screen swipe-up of EVIDENCE 107; to re-check).
