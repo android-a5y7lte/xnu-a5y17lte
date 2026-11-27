@@ -3622,3 +3622,20 @@ Jimmy: the physical Back key does nothing. evtest on the touch-key device (event
 The kernel driver does not allow changing its key codes at runtime (EVIOCGKEYCODE/V2: EINVAL), so a KEY_BACK test would need a DT change + boot image. `wev` (installed, then removed) in the Phosh session: 45 Back presses
 received by a Wayland client as `Escape (65307)` with press and release, i.e. the path kernel -> phoc -> client is fine. Jimmy afterwards: "it works in settings now" (no code change was made in between;
 the earlier failure was not reproduced, cause unknown). Recents key and Home still to be tried by hand. Nothing changed in the repo.
+
+## 116. YouTube did not load in Firefox: the network rewrites plain DNS for this phone (2026-11-27/28)
+Symptom (Jimmy): Wikipedia loads, YouTube does not. Cause found: DNS answers for google.com, youtube.com, facebook.com come back as 62.74.133.x addresses that do not answer (TCP 443 closed, also from the PC),
+from the home router 192.168.2.1 AND from 1.1.1.1/8.8.8.8/9.9.9.9 queried directly (nslookup on the phone); AAAA lookups for youtube.com return SERVFAIL (musl getaddrinfo then fails the whole lookup);
+the PC gets the real 142.251.x.x addresses from the same servers; wikipedia.org resolves correctly. The phone reaches the real Google IPs fine (TCP 443 to 142.251.151.4 open, wget with a Host header works) and
+DNS over HTTPS (https://1.1.1.1/dns-query, accept: application/dns-json) returns the real answers. So something on the path (router/ISP filter, maybe keyed to the phone's random Wi-Fi MAC 72:ac:ec:7f:f4:ca,
+permaddr placeholder 00:03:7f:50:00:01) tampers with plain UDP/53 answers for this client; not a phone, MTU or clock problem (MTU 1492 learned on the route, no OOM, 1 GB RAM free).
+Fix on the phone (live): `/usr/lib/firefox-esr/defaults/pref/a5y17lte-doh.js` (network.trr.mode 2, uri https://1.1.1.1/dns-query, bootstrapAddr 1.1.1.1) -> Firefox resolves through DoH, Jimmy: "youtube loads now".
+Not fixed: every other program (apk, wget, NetworkManager checks) still uses the tampered plain DNS; system-wide fix options: a local DoH/DoT stub (dnscrypt-proxy, stubby, unbound) or changing the router's filter.
+Mobile layout: installed `mobile-config-firefox` 5.5.2 (pmOS package: mobile UI tweaks, UA "Mobile;" by default, YouTube rule = Firefox-Android UA so m.youtube.com keeps the mobile site); it ships its own
+distribution/policies.json (so my earlier policies.json DoH file was removed in favour of the pref file above). Not yet in the packages (build-pmos.sh / device package) at this point.
+
+### 116b. Rootfs with device package 3-r13 built (2026-11-28), NOT flashed
+First try failed at pmbootstrap's `sudo mkdir` (the PC's sudo credential had expired: "a password is required"; the build is not usable without `sudo -v` first). Second run, rc=0: build/pmos/samsung-a5y17lte-root.img,
+2205155328 B, sha256 613fb52f2572718ba1669959cb5c1c15e37c10b903181f8aac4969777a0e8518; e2fsck -fn clean (24220 files, 467855/538368 blocks); 909 packages; device-samsung-a5y17lte 3-r13 (a5-phosh-session starts pipewire,
+wireplumber, pipewire-pulse), linux-postmarketos-exynos7880 7.2-r10, gnome-software 51.1 + plugin-apk2, firefox-esr 153.8.0 (no epiphany), phosh 0.59.0-r1; runlevel default has apk-polkit-server, polkit, greetd, usbnet,
+keyled, bluetooth, btfw. Without mobile-config-firefox and the DoH pref (still to be added to the build). Image is 2.2 GB: the 3-piece flash script still fits the phone's 1.4 GB /tmp (last piece 957 MB).
