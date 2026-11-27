@@ -502,6 +502,17 @@
 				regulator-max-microvolt = <2800000>;
 			};
 
+			/*
+			 * [D] BUCK3 = "vdd_g3d", the supply of the Mali (vendor DT: 0.5-1.3 V, boot-on,
+			 * always-on). S-Boot leaves it enabled at about 0.71 V (code 0x22); the GPU
+			 * operating point asks for 0.9 V.
+			 */
+			buck3: buck3 {
+				regulator-name = "vdd_g3d";
+				regulator-min-microvolt = <500000>;
+				regulator-max-microvolt = <1300000>;
+			};
+
 			/* [D] vtouch_3.3v (LDO35): the supply of the key backlight (EVIDENCE 38) */
 			ldo35: ldo35 {
 				regulator-name = "vtouch_3.3v";
@@ -731,4 +742,10 @@
 			sound-dai = <&audio_codec>;
 		};
 	};
+};
+
+/* Mali-T830 (EVIDENCE 118): the Panfrost module is loaded by hand, nothing autoloads it */
+&gpu {
+	mali-supply = <&buck3>;
+	status = "okay";
 };

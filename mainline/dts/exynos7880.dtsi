@@ -178,6 +178,21 @@
 	};
 
 	/*
+	 * TEMPORARY: the "switch" input of CMU_G3D comes from CMU_CCORE
+	 * ([P] CLK_CON_DIV_CLKCMU_G3D_SWITCH 0x10680460, gate 0x10680860), which has
+	 * no Linux driver yet; the Exynos7870 CMU_G3D driver names it
+	 * gout_mif_cmu_g3d_switch. Measured on the phone (EVIDENCE 118): divider
+	 * field 1 (/2) of BUS_PLL/2 = 799.5 MHz = 399.75 MHz, gate on. CMU_G3D
+	 * does not select it at boot (S-Boot runs the GPU from its own PLL).
+	 */
+	clk_ccore_g3d_switch: clock-ccore-g3d-switch {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <399750000>;
+		clock-output-names = "gout_mif_cmu_g3d_switch";
+	};
+
+	/*
 	 * TEMPORARY: UART_BTWIFIFM (the Bluetooth UART at 0x13810000, EVIDENCE 62/63) clock, no PERI/CCORE clock driver
 	 * yet. Measured on the phone: CCORE UART_BTWIFIFM mux bit 12 = 0 (BUS_PLL/2 = 799.5 MHz), div field 5 (/6),
 	 * so 133.25 MHz; the PERI gates are open (S-Boot). The pclk rate is only nominal (gate).
@@ -526,6 +541,37 @@
 				 <&clk_ccore_fsys_usb20drd>;
 		};
 
+		/*
+		 * [P] CMU_G3D at 0x11460000, same registers as the Exynos7870 one
+		 * (checked against S5E7880-cmusfr.h). S-Boot leaves the G3D power domain
+		 * on (PMU 0x106b4000 = 0xf, status 0x3000f) and the G3D PLL locked at
+		 * 343 MHz with every mux on it (EVIDENCE 118); nothing here powers the
+		 * domain, a runtime power-off would make the CMU registers unreadable.
+		 */
+		cmu_g3d: clock-controller@11460000 {
+			compatible = "samsung,exynos7880-cmu-g3d",
+				     "samsung,exynos7870-cmu-g3d";
+			reg = <0x11460000 0x1000>;
+			#clock-cells = <1>;
+
+			clock-names = "oscclk", "switch";
+			clocks = <&oscclk>, <&clk_ccore_g3d_switch>;
+		};
+
+		/* [D] mali@11400000: SPIs 282 (job), 283 (mmu), 281 (gpu); Mali-T830 MP3 */
+		gpu: gpu@11400000 {
+			compatible = "samsung,exynos7880-mali", "arm,mali-t830";
+			reg = <0x11400000 0x5000>;
+			interrupts = <GIC_SPI 282 IRQ_TYPE_LEVEL_HIGH>,
+				     <GIC_SPI 283 IRQ_TYPE_LEVEL_HIGH>,
+				     <GIC_SPI 281 IRQ_TYPE_LEVEL_HIGH>;
+			interrupt-names = "job", "mmu", "gpu";
+			clocks = <&cmu_g3d CLK_GOUT_G3D_CLK>;
+			clock-names = "core";
+			operating-points-v2 = <&gpu_opp_table>;
+			status = "disabled";
+		};
+
 		/* [D] gic: interrupt-controller@106E1000, 4 regions, PPI 9 */
 		gic: interrupt-controller@106e1000 {
 			compatible = "arm,cortex-a15-gic";
@@ -538,6 +584,22 @@
 			interrupt-controller;
 			#address-cells = <0>;
 			#interrupt-cells = <3>;
+		};
+	};
+
+	/*
+	 * Mali-T830 operating points. The vendor table
+	 * ([D] gpu_exynos7880.c gpu_dvfs_table_default) runs every frequency from
+	 * 343 MHz up to 1034 MHz at 900 mV; S-Boot leaves the G3D PLL at 343 MHz.
+	 * Only that first point is described: the PLL and the real CMU_CCORE
+	 * switch clock are not under Linux control yet.
+	 */
+	gpu_opp_table: opp-table-gpu {
+		compatible = "operating-points-v2";
+
+		opp-343000000 {
+			opp-hz = /bits/ 64 <343000000>;
+			opp-microvolt = <900000>;
 		};
 	};
 

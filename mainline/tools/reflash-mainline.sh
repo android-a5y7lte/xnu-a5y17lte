@@ -6,7 +6,8 @@
 # Writes the eMMC: only run it when Jimmy says so. Images: ~/a5-reflash (copies; hashes in SHA256SUMS).
 set -u
 R=${R:-$HOME/a5-reflash}
-BOOT_IMG=$R/a5y17lte-mainline-m16a-boot.img; BOOT_SHA=6321e56c6d80ad5da0a82d7d19ce39d852779c3c04e85214ae670f2f4e1b0339
+# BOOT_IMG / BOOT_SHA can be overridden: BOOT_IMG=~/a5-reflash/a5y17lte-mainline-m17a-boot.img BOOT_SHA=... reflash-mainline.sh boot
+BOOT_IMG=${BOOT_IMG:-$R/a5y17lte-mainline-m16a-boot.img}; BOOT_SHA=${BOOT_SHA:-6321e56c6d80ad5da0a82d7d19ce39d852779c3c04e85214ae670f2f4e1b0339}
 SYS_IMG=$R/samsung-a5y17lte-root.img;        SYS_SHA=a5841d237746d0222d06c5cffcc1e793d0f31423f3bcc161e5e454ee0fd52b46
 BY=/dev/block/platform/13540000.dwmmc0/by-name
 BOOT_SIZE=33554432; SYS_SIZE=5083496448

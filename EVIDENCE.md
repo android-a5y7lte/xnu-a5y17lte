@@ -3654,3 +3654,26 @@ phone before the dd), then a full read-back: sha256 identical (about 20 minutes;
 Booted: kernel 7.2.0-a5y17lte, pipewire + wireplumber + pipewire-pulse + gsd-media-keys all running by themselves (a5-phosh-session in device package 3-r14), sink Speakers 40 % unmuted, apk-polkit-server started,
 Firefox DoH pref file + mobile-config-firefox files present. ext4-grow to 1241088 blocks (4.5G, 2.6G free), wallpaper installed again from ~/a5-reflash/yt3-wallpaper.png (hash 48b54723...) and set live,
 store catalogue downloaded (`alpine-appstream-downloader /usr/share/swcatalog`, over the USB/PC route). SSH host key refreshed on the PC. wlan0 DOWN: Jimmy must enter the Wi-Fi password in Phosh.
+
+## 118. GPU bring-up prep: what S-Boot leaves on, and the m17a patch set (2026-11-28, PC-side only, nothing flashed)
+Jimmy: "start GPU/Panfrost bring-up prep ... do the PC-side work tonight ... do NOT flash anything yet". Starting points: MrLu1z's branch (read-only clone in the scratchpad; its CMU patch is
+mangled and invents CMU_MIF clocks, see the saved review) and the tree itself: **mainline 7.2 here already has `clk-exynos7870.c` with a complete CMU_G3D block and its binding, and Panfrost already
+knows `arm,mali-t830`**, so no new clock or GPU driver is needed.
+Vendor facts (Lineage kernel `drivers/soc/samsung/pwrcal/S5E7880`, `drivers/gpu/arm/t83x/.../gpu_exynos7880.c`, read-only; PMU/CMU numbers from S5E7880-pmusfr.h/-cmusfr.h): CMU_G3D base 0x11460000 with the same offsets as the 7870
+driver (PLL lock 0x000, PLL_CON0 0x100, muxes 0x200/0x204/0x208, dividers 0x400/0x404, gates 0x800-0x808); the "switch" input is CMU_CCORE's G3D switch (div 0x10680460, gate 0x10680860), not CMU_MIF;
+power domain control at PMU+0x4000 (config) / +0x4004 (status), "on" value 0xF (`PMU_G3D_SYS_PWR_REG` {0xF,...}); regulator `vdd_g3d` = **BUCK3** (0.5-1.3 V, boot-on, always-on; Jimmy's note said BUCK2); Mali-T830 MP3 at 0x11400000,
+SPI 282 job / 283 mmu / 281 gpu; the vendor DVFS table runs 343...1034 MHz all at 900 mV.
+Live reads on the phone (m16a/r14, read-only, domain on so the CMU is safe to read): PMU 0x106b4000 = 0xf, 0x106b4004 = 0x3000f (G3D domain ON); CCORE g3d switch div = 1 (/2), gate = 1 -> 399.75 MHz (BUS_PLL/2 = 799.5 / 2);
+CMU_G3D: PLL_CON0 = 0xa1570d01 (enabled, locked: M=343, P=13, S=1 -> 26 MHz x 343 / (13 x 2) = **343 MHz**), MUX_G3D_PLL = MUX_SWITCH_USER = bit 12 set, MUX_G3D bit 12 clear (core clock = the G3D PLL), DIV_BUS 0 (/1), DIV_APB 3 (/4),
+gates 0x800/0x804/0x808 = 0x3/0x1ff/0x7f (open); PMIC BUCK3 B3CTRL1 = 0x98 (enabled), B3CTRL2 = 0x22 (~0.71 V). So S-Boot leaves the GPU powered, clocked at exactly the vendor's lowest operating point.
+Design (m17a, `DECON=1 MILESTONE=m17a ./build-mainline.sh`): no new driver. Patches 0032 (binding: `samsung,exynos7880-cmu-g3d` + `samsung,exynos7870-cmu-g3d` fallback) and 0033 (binding: `samsung,exynos7880-mali` before `arm,mali-t830`);
+DT: fixed placeholder clock `gout_mif_cmu_g3d_switch` 399.75 MHz (the 7870 driver's parent name), `cmu_g3d` @11460000, `gpu` @11400000 (core clock CLK_GOUT_G3D_CLK, OPP table with 343 MHz / 900 mV only, `mali-supply` = buck3 = vdd_g3d);
+config: PM_DEVFREQ, DEVFREQ_GOV_SIMPLE_ONDEMAND, DRM_PANFROST=m (the module is loaded by hand, nothing autoloads it, and the r14 rootfs does not have it yet). **No power-domain node on purpose:** the domain is already on and a
+runtime power-off would make CMU_G3D unreadable (the clock driver reads its registers; reading a powered-down block hangs this SoC). Kernel package 7.2-r11 lists patches 0032/0033 (not built).
+Expected first-attempt blockers: GPU hang at the first job (voltage 0.9 V is set by the OPP, the PLL stays 343 MHz); the panfrost probe failing on a missing supply/clock; thermal is unmonitored (no TMU driver): keep tests short.
+Result (2026-11-28 01:20): `DECON=1 MILESTONE=m17a ./build-mainline.sh` rc=0, out/a5y17lte-mainline-m17a-boot.img, 16633872 B, sha256 4ce681f30ee08e667dec9e43eb3ef902a8b649777bb1d2976c05bee23ea1511b
+(copy with m16a/r14 in ~/a5-reflash, SHA256SUMS updated). Checks: the compiled DTB has `gpu@11400000` (compatible "samsung,exynos7880-mali","arm,mali-t830", SPIs 0x11a/0x11b/0x119 = 282/283/281, core clock = cmu_g3d index 6 =
+CLK_GOUT_G3D_CLK, mali-supply = buck3, OPP 343 MHz / 900 mV); .config has DRM_PANFROST=m, PM_DEVFREQ=y, DEVFREQ_GOV_SIMPLE_ONDEMAND=y; build/modules has panfrost.ko (depends: gpu-sched only) and gpu-sched.ko, vermagic
+"7.2.0-a5y17lte SMP preempt aarch64" like the other modules. NOT flashed. Tools: `mainline/tools/gpu-test.sh check|load` (check = read-only; load = sync, insmod gpu-sched + panfrost from build/modules, dmesg) and
+`BOOT_IMG=~/a5-reflash/a5y17lte-mainline-m17a-boot.img BOOT_SHA=4ce681f3...1511b mainline/tools/reflash-mainline.sh boot` for the BOOT-only flash.
+Plan for the morning: Jimmy puts the phone in TWRP; `reflash-mainline.sh check` then `boot` (BOOT only, m16a stays as the fallback); boot; `gpu-test.sh check` (the CMU_G3D clocks must show 343 MHz, buck3 ~0.7 V); only then `gpu-test.sh load`.

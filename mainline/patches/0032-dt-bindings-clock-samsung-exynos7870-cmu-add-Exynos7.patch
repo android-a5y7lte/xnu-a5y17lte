@@ -1,0 +1,33 @@
+From af57c373bd269b4ca6e467f9ac434f27e2da794a Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sat, 28 Nov 2026 01:12:18 +0200
+Subject: [PATCH 32/33] dt-bindings: clock: samsung,exynos7870-cmu: add
+ Exynos7880 CMU_G3D
+
+The G3D clock block of the Exynos7880 has the same registers as the one of
+the Exynos7870 (checked against the vendor register headers: PLL at 0x100,
+muxes at 0x200-0x208, dividers at 0x400/0x404, gates at 0x800-0x808), so the
+Exynos7870 compatible is the fallback, as for CMU_FSYS.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../devicetree/bindings/clock/samsung,exynos7870-cmu.yaml      | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/clock/samsung,exynos7870-cmu.yaml b/Documentation/devicetree/bindings/clock/samsung,exynos7870-cmu.yaml
+index 4e11ae99e..55bc10167 100644
+--- a/Documentation/devicetree/bindings/clock/samsung,exynos7870-cmu.yaml
++++ b/Documentation/devicetree/bindings/clock/samsung,exynos7870-cmu.yaml
+@@ -35,6 +35,9 @@ properties:
+       - items:
+           - const: samsung,exynos7880-cmu-fsys
+           - const: samsung,exynos7870-cmu-fsys
++      - items:
++          - const: samsung,exynos7880-cmu-g3d
++          - const: samsung,exynos7870-cmu-g3d
+ 
+   clocks:
+     minItems: 1
+-- 
+2.43.0
+

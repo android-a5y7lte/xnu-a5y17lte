@@ -1,0 +1,29 @@
+From 8062038d80aaac093271142fa36204f297ac8c73 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sat, 28 Nov 2026 01:12:18 +0200
+Subject: [PATCH 33/33] dt-bindings: gpu: arm,mali-midgard: add Exynos7880
+ Mali-T830
+
+The Exynos7880 has a Mali-T830 as the Exynos7870 does. Add its own
+compatible in front of arm,mali-t830.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ Documentation/devicetree/bindings/gpu/arm,mali-midgard.yaml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Documentation/devicetree/bindings/gpu/arm,mali-midgard.yaml b/Documentation/devicetree/bindings/gpu/arm,mali-midgard.yaml
+index a7192622e..d0ed35613 100644
+--- a/Documentation/devicetree/bindings/gpu/arm,mali-midgard.yaml
++++ b/Documentation/devicetree/bindings/gpu/arm,mali-midgard.yaml
+@@ -48,6 +48,7 @@ properties:
+       - items:
+           - enum:
+               - samsung,exynos7870-mali
++              - samsung,exynos7880-mali
+           - const: arm,mali-t830
+       - items:
+           - enum:
+-- 
+2.43.0
+

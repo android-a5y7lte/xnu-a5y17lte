@@ -7,7 +7,7 @@
 maintainer="Jimmy <fakeandroit@gmail.com>"
 pkgname=linux-postmarketos-exynos7880
 pkgver=7.2
-pkgrel=10
+pkgrel=11
 pkgdesc="Mainline kernel for Samsung Exynos 7880 devices (Galaxy A5 2017)"
 arch="aarch64"
 _carch="arm64"
@@ -65,6 +65,8 @@ source="
 	0029-ASoC-codecs-cod3026x-start-with-all-outputs-off.patch
 	0030-dt-bindings-input-touchscreen-zinitix-add-edge-margi.patch
 	0031-Input-zinitix-compensate-an-unused-band-at-the-scree.patch
+	0032-dt-bindings-clock-samsung-exynos7870-cmu-add-Exynos7.patch
+	0033-dt-bindings-gpu-arm-mali-midgard-add-Exynos7880-Mali.patch
 	exynos7880.dtsi
 	exynos7880-pinctrl.dtsi
 	exynos7880-a5y17lte.dts
