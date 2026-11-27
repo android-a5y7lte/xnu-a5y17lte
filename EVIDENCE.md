@@ -3532,3 +3532,10 @@ NOT yet in the kernel package (APKBUILD still r9 with patches through 0029; add 
 From TWRP (battery 25 %, Jimmy OK'd): out/a5y17lte-mainline-m16a-boot.img (sha256 6321e56c...b0339, 16435216 B) pushed to /tmp, hash checked on the
 phone, dd to by-name/BOOT (mmcblk0p10); read-back sha256 identical on the phone and over adb exec-out on the PC. SYSTEM/USERDATA untouched.
 Test next: swipe up from the bottom edge in Settings (should go home), left/right edge swipes.
+
+### 107e. m16a on the phone: edge margin fixed, swipe-up from an app works (2026-11-27)
+Booted m16a (BOOT only changed). Resolution registers read back 0x0473 / 0x07bb (1139 / 1979 = size-1 + 60). evtest over 49 strokes: Y range 0..1919,
+X range 10..1079 (was Y 30..1889). Bottom-edge swipes now start at Y=1909/1919 (inside the 30 px home-bar strip) and end at Y 4..27; top-edge swipes start at Y=0;
+left/right edge swipes reach X 10 and 1079. Jimmy: "it worked" (swipe up from Settings goes home).
+Side note: dmesg shows 13x "Zinitix-TS 3-0020: Failed to read in touchpoint struct" (I2C read errors on the bit-banged bus, seen from ~79 s uptime;
+not checked whether older images had them; touch itself works). Open: kernel package (APKBUILD r9) still lacks patches 0030/0031 (m16a is a boot image only).
