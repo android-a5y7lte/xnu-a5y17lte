@@ -3592,3 +3592,16 @@ Second fix (a5-phosh-session starts pipewire, wireplumber, pipewire-pulse in tha
 (sink alsa_output.platform-sound.stereo-fallback, Speakers port, 64 % from the saved state, unmuted); Jimmy: the volume keys work well (sink 64 % -> 58 % in the recorded window).
 A USB link drop of the phone at 22:58 (no enx interface on the PC for a few minutes, phone NOT rebooted: uptime unchanged) came back after Jimmy replugged; no oops/BUG in dmesg. Device package: file is in the repo (pkgrel still 12; bump to 3-r13 with the next rootfs build).
 Vibration un-parked by Jimmy ("lets fix vibrate").
+
+## 113. Vibration: the motor works under LineageOS; what is NOT the difference (2026-11-27)
+Jimmy: "it vibrated on lineage" (LineageOS 22.2, universal7880 unofficial, ~/Downloads/a5/boot.img + zip; Lineage kernel/device sources in ~/Downloads/android_kernel_samsung_universal7880 and
+android_device_samsung_*; read-only, vibrator parts only). So the motor and its circuit are fine; something in our setup differs.
+Lineage boot.img (unpacked copy in the scratchpad): kernel with 35 appended DTBs (rev00..rev05, HWID07, HWID08 for EUR/CAN/KOR, A7 etc.). Every A5 DT from rev01 on has
+`sec_vib { ldo_type = <1>; ldo_en = <&gpd2 3 1> }` (rev00: regulator VDD_MOTOR_3P3), identical to ours. Lineage's `drivers/motor/sec_vib.c` is the same as the Sailfish one:
+`gpio_direction_output(gpd2-3, 1/0)` only; the HAL is the stock vibrator@1.0-impl over /sys/class/timed_output/vibrator/enable; the S2MU004 haptic block is compiled out (`#if 0`).
+Lineage's default pin table sets gpd2-3: function 1 (output), pull-down, drive 0, value 0; ours already is output, pull-down, drive 2 (read live from GPD2 CON/PUD/DRV at 0x139b0120): same function.
+Tests that did NOT make it buzz (all m16a, Jimmy holding the phone): 3 s full-strength FF_RUMBLE twice; the same with PMIC LDO10 on (the only LDO that Lineage marks always-on and ours has off; reg 0x35 0x10 -> 0xd0, restored);
+three 2-3 s pulses fired by the phone itself while the USB cable was UNPLUGGED (battery only). PMIC LDO map read live (regs 0x2b-0x51); PMU pad-retention groups all read config/status 1; GPIO_MODE regs 0x1300/0x1320 = 0, 0x1340 = 1 (set by the mixer driver).
+Vendor release of pad retention (AUD, TOP, UART, MMC0-2, SPI, BOOTLDO: write bit 28 of each OPTION reg) happens in the vendor's low-power exit path; gpd1-4 (touch supply, same pad family) works on our boot, so the gpd2 group is probably not held.
+Untried and risky: writing PMU GPIO_MODE / retention bits blind (gpd2-1 is IF_PMIC_RSTB, gpd3-4 the panel reset: a wrong write can reset the PMIC interface or blank the panel).
+Decisive next step: boot Lineage once more and dump its live state while the motor runs (regulator_summary, /sys/kernel/debug/gpio, the GPD2 pad registers and the PMU registers via /dev/mem, PMIC LDO map), then diff against ours.
