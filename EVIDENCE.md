@@ -3712,3 +3712,13 @@ Fix (kernel branch a5y17lte, exported as patches 0034/0035, kernel package 7.2-r
 Test of the fixed module (~/a5-reflash/panfrost-fixed.ko, loaded by hand on a freshly rebooted phone at 45 s uptime, m17a kernel unchanged): mask right after the probe 00ff00ff; jobs of 20, 28, 60, 200, 1000, 2000 draws (64x64) and 100 draws (512x512) all correct; mask 00ff00ff afterwards; no sched timeout / js fault / unhandled fault in dmesg.
 An overnight soak of the fixed module follows (EVIDENCE below). Both patches are generic and probably worth sending upstream (the as_get ordering is an upstream bug independent of our board; the init part matters for any kernel without runtime PM).
 Alternative not chosen: CONFIG_PM=y for the whole kernel (would turn on runtime PM for every other driver). Tools: mainline/tools/gpu-soak.sh + mainline/tools/gpu/{gpu-stress.c,soak.sh,hog.py}; the phone has gcc/musl-dev/mesa-dev/mesa-demos/glmark2 installed live for this (not in the packages).
+
+## 121. Panfrost next steps prepared (2026-11-28 night)
+- **phoc/wlroots on the GPU, headless check** (a throwaway instance with `WLR_BACKENDS=headless WLR_RENDERER=gles2 WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128 MESA_LOADER_DRIVER_OVERRIDE=panfrost phoc -C /etc/phosh/phoc.ini -E "sleep 18"`, own XDG_RUNTIME_DIR in /tmp, the real session untouched):
+  "Using OpenGL ES 3.1 Mesa 26.3.1 / GL renderer: Mali-T830 MC3 (Panfrost)", the headless output was added, ran 25 s, no panfrost error in dmesg. Only "Failed to obtain a high priority context".
+- The display driver (`drivers/gpu/drm/tiny/exynos7880-decon.c`) uses `DRM_GEM_SHMEM_DRIVER_OPS`, i.e. it can import dmabufs of another device (sg_table import), which is what wlroots' multi-GPU path needs
+  (render on renderD128, scan out on the DECON card); untested.
+- `mainline/tools/phosh-gpu-test.sh try [seconds]`: switches /usr/bin/a5-phosh-session to gles2 on renderD128 (the original is kept in /home/user/a5-phosh-session.gpu-orig), restarts greetd, and after [seconds] a watchdog ON THE PHONE
+  restores the original and restarts greetd again; `restore` does it by hand. NOT run (needs Jimmy to look at the screen).
+- What a rootfs needs to have the fixed Panfrost: kernel package 7.2-r12 (patches 0034/0035 + CONFIG_DRM_PANFROST=m, panfrost.ko and gpu-sched.ko; built-in dependencies already in m17a) and a modules-load or a udev rule to load it; the module is not autoloaded on purpose so far.
+  Needs `sudo -v` on the PC for ./build-pmos.sh (the sudo credential expires).
