@@ -3616,3 +3616,9 @@ therefore has the store but an empty catalogue until `alpine-appstream-downloade
 ### 114b. Store verified, Firefox ESR instead of GNOME Web (2026-11-27)
 Jimmy: "store works, installed firefox and removed web". On the phone: `firefox-esr` installed through GNOME Software, `epiphany` (GNOME Web) removed; 1.7G used, 2.6G free.
 build-pmos.sh extra_packages: `epiphany` replaced by `firefox-esr` so a rebuilt rootfs matches the phone. (Firefox under software rendering without a GPU: performance is the known limit.)
+
+## 115. Back key check (2026-11-27)
+Jimmy: the physical Back key does nothing. evtest on the touch-key device (event2, a96t316 firmware 0x0d): 17 Back presses arrive as clean KEY_ESC press/release pairs (the recents key was not pressed in that run, 0 KEY_APPSELECT).
+The kernel driver does not allow changing its key codes at runtime (EVIOCGKEYCODE/V2: EINVAL), so a KEY_BACK test would need a DT change + boot image. `wev` (installed, then removed) in the Phosh session: 45 Back presses
+received by a Wayland client as `Escape (65307)` with press and release, i.e. the path kernel -> phoc -> client is fine. Jimmy afterwards: "it works in settings now" (no code change was made in between;
+the earlier failure was not reproduced, cause unknown). Recents key and Home still to be tried by hand. Nothing changed in the repo.
