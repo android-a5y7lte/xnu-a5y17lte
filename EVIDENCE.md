@@ -3544,3 +3544,12 @@ not checked whether older images had them; touch itself works). Open: kernel pac
 APKBUILD pkgrel 9 -> 10, patches 0030 (zinitix binding edge-margin) and 0031 (zinitix driver) added to source= (exported with git format-patch; the file names are
 cut at 52 characters: 0030-...-add-edge-margi.patch, 0031-...-at-the-scree.patch); build-pmos.sh's "every patch must be listed" check passes. Package and rootfs NOT rebuilt
 yet (the phone already runs the same code through the m16a boot image, the driver is built in); the next ./build-pmos.sh builds r10.
+
+## 109. Vibration restart: review of what is known (2026-11-27)
+Known: gpio-vibrator (gpd2-3, active high) probes, FF_RUMBLE rumbles drive the pad high for the effect length (EVIDENCE 45), no buzz on m9d, m14f, m15x
+and also not under the vendor kernel + sec_vib in TWRP; LDO34/LDO35 on made no difference. Contradiction: the BOOT was m14f both before and after the edge
+rootfs bump (EVIDENCE 102) while Jimmy remembers a buzz on the old Nura build, so either the old rootfs set something (e.g. a service or PMIC state) that the new one
+lacks, or the remembered buzz came from another situation (nothing in git ever had a vibrator driver before m9d, 2026-10-30).
+Live read-only checks on m16a: gpd2-3 "out lo" idle; PMU pad-retention area 0x3000-0x3038 readable at 0x3000/3008/3010-301c/3020-3030-303c only (others bus error): 0x3008=0x20000000,
+0x3010..0x301c and 0x3030..0x303c=0xffffffff, 0x3020/0x3024=1, 0x3028=0 (the audio retention release at 0x3028 bit 28 reads 0 although audio works, so these values are not a direct pad-state map).
+Open: which pad-retention/power group gpd2 belongs to (needs vendor pmu/pinctrl source), and what Jimmy actually felt on the old build.
