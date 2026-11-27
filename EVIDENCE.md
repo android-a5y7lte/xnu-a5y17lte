@@ -3612,3 +3612,7 @@ incl. apk-polkit-rs, alpine-appstream-downloader; 916 packages, still 2.9G free)
 main/community/testing, 11 MB) downloaded with `alpine-appstream-downloader /usr/share/swcatalog`. Launcher: org.gnome.Software. Not installed: flatpak + gnome-software-plugin-flatpak (available in the repos, optional).
 build-pmos.sh: `gnome-software,gnome-software-plugin-apk2` added to extra_packages and apk-polkit-server to the runlevel check loop (the catalogue still has to be downloaded on the phone; a fresh rootfs
 therefore has the store but an empty catalogue until `alpine-appstream-downloader /usr/share/swcatalog` has run once; not yet automated).
+
+### 114b. Store verified, Firefox ESR instead of GNOME Web (2026-11-27)
+Jimmy: "store works, installed firefox and removed web". On the phone: `firefox-esr` installed through GNOME Software, `epiphany` (GNOME Web) removed; 1.7G used, 2.6G free.
+build-pmos.sh extra_packages: `epiphany` replaced by `firefox-esr` so a rebuilt rootfs matches the phone. (Firefox under software rendering without a GPU: performance is the known limit.)
