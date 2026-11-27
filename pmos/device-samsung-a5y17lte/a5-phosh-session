@@ -9,4 +9,13 @@ export LIBGL_ALWAYS_SOFTWARE=1
 # Phosh's gsettings defaults (dark style, wallpaper, ...) are schema overrides for the
 # "Phosh" desktop, which gnome-session only names when told to (EVIDENCE 41)
 export XDG_CURRENT_DESKTOP=Phosh:GNOME
+# Nothing else starts the user's sound server before the session (EVIDENCE 112): gsd-media-keys and Phosh then
+# connect to a PulseAudio socket that does not exist yet, and the volume keys and the volume slider stay dead.
+# Start PipeWire, WirePlumber and pipewire-pulse first; the user service manager may need a moment to come up.
+n=0
+while [ "$n" -lt 20 ]; do
+	rc-service --user pipewire-pulse start >/dev/null 2>&1 && break
+	n=$((n + 1))
+	sleep 0.5
+done
 exec phosh-session

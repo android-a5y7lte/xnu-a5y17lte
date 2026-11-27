@@ -3574,3 +3574,14 @@ BOOT and SYSTEM; the phone is NOT to be touched until he says "re-flash mainline
 Prepared on the PC (nothing sent to the phone): copies of both images with SHA256SUMS in ~/a5-reflash (m16a boot 6321e56c...b0339, rootfs r10 6e52c180...b4cb438) and
 mainline/tools/reflash-mainline.sh (`check` = read-only look, `boot`, `system`; refuses to write if TWRP/by-name/partition sizes differ, e.g. after a repartition).
 After the re-flash: ext4-grow to 4.5G, Wi-Fi password again in Phosh, wallpaper again (live gsettings, EVIDENCE 108), host key refresh for 172.16.42.1.
+
+## 112. Mainline re-flashed after the LineageOS test; volume keys dead because the sound server starts too late (2026-11-27)
+Re-flash (Jimmy: "re-flash mainline"): TWRP 3.7.0, `mainline/tools/reflash-mainline.sh check` (BOOT 33554432 B, SYSTEM 5083496448 B, both image hashes), `boot` (m16a, verified on the phone and the PC),
+`system` (3 pieces through /tmp, then a full read-back: 6e52c180...b4cb438 = the r10 image). Booted: kernel 7.2.0-a5y17lte, ext4-grow to 1241088 blocks (4.5G, 2.9G free), wallpaper installed again
+(the PNG had to be fetched from the tablet again, sha256 of the converted file 48b54723...ebe7f as before; kept in ~/a5-reflash/yt3-wallpaper.png), Wi-Fi: Jimmy entered the password. Touch, mountains, swipe-up from an app: Jimmy "works".
+Touch IC registers read 0xffff over i2ctransfer while the driver runs (touch works anyway; the earlier 0x0473/0x07bb reads were on a quiet bus): not a fault.
+**Volume:** the 22:19 boot had NO pipewire/wireplumber/pipewire-pulse process (the user's openrc default runlevel is empty; nothing starts them), `pactl` was refused, the volume keys reached the kernel
+(49 EV_KEY events) but the volume stayed at 40 %. After `rc-service --user pipewire/wireplumber/pipewire-pulse start` the audio worked (tone heard, speaker, 40 %), the keys still did nothing until
+`gsd-media-keys` was killed and respawned: then 22 key events moved the sink to 70 %. Cause: the session components (gsd-media-keys, Phosh's volume slider) connect to PulseAudio once at startup.
+Fix in `pmos/device-samsung-a5y17lte/a5-phosh-session`: before `exec phosh-session`, loop (<= 10 s) on `rc-service --user pipewire-pulse start` (pulls in pipewire and wireplumber). Installed live in /usr/bin (backup /home/user/a5-phosh-session.orig); to be tested by a reboot, then device package 3-r13 + rootfs.
+(Why the 106b reboot test had audio without this is unknown; vibration stays parked.)
