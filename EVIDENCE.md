@@ -3639,3 +3639,11 @@ First try failed at pmbootstrap's `sudo mkdir` (the PC's sudo credential had exp
 2205155328 B, sha256 613fb52f2572718ba1669959cb5c1c15e37c10b903181f8aac4969777a0e8518; e2fsck -fn clean (24220 files, 467855/538368 blocks); 909 packages; device-samsung-a5y17lte 3-r13 (a5-phosh-session starts pipewire,
 wireplumber, pipewire-pulse), linux-postmarketos-exynos7880 7.2-r10, gnome-software 51.1 + plugin-apk2, firefox-esr 153.8.0 (no epiphany), phosh 0.59.0-r1; runlevel default has apk-polkit-server, polkit, greetd, usbnet,
 keyled, bluetooth, btfw. Without mobile-config-firefox and the DoH pref (still to be added to the build). Image is 2.2 GB: the 3-piece flash script still fits the phone's 1.4 GB /tmp (last piece 957 MB).
+
+### 116c. Rootfs with device package 3-r14 built (2026-11-28), NOT flashed yet
+Jimmy confirmed YouTube loads (m.youtube.com) and asked for: add the two Firefox changes, then flash. Device package 3-r14: `a5y17lte-doh.js` (Firefox DoH prefs) installed to
+/usr/lib/firefox-esr/defaults/pref/; build-pmos.sh extra_packages gains `mobile-config-firefox`. Build rc=0 (the PC's sudo credential had to be refreshed first): build/pmos/samsung-a5y17lte-root.img, 2205155328 B,
+sha256 a5841d237746d0222d06c5cffcc1e793d0f31423f3bcc161e5e454ee0fd52b46; e2fsck -fn clean (24290 files, 467938/538368 blocks); 910 packages; device-samsung-a5y17lte 3-r14, linux-postmarketos-exynos7880 7.2-r10,
+mobile-config-firefox 5.5.2-r1 (its policies.json present), firefox-esr 153.8.0, gnome-software 51.1, no epiphany; the DoH pref file and the a5-phosh-session PipeWire loop are in the image.
+~/a5-reflash now holds this image as samsung-a5y17lte-root.img (the r10 image is kept there as samsung-a5y17lte-root-r10.img); reflash-mainline.sh updated to the new hash (BOOT stays m16a).
+After the flash: ext4-grow, wallpaper (live gsettings), Wi-Fi password, store catalogue (`alpine-appstream-downloader /usr/share/swcatalog`), SSH host key refresh.

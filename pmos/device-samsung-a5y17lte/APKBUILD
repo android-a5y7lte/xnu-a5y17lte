@@ -3,7 +3,7 @@ maintainer="Jimmy <fakeandroit@gmail.com>"
 pkgname=device-samsung-a5y17lte
 pkgdesc="Samsung Galaxy A5 (2017)"
 pkgver=3
-pkgrel=13
+pkgrel=14
 url="https://github.com/android-a5y7lte/xnu-a5y17lte"
 license="MIT"
 arch="aarch64"
@@ -53,6 +53,7 @@ source="
 	a5y17lte-keyled.initd
 	a5y17lte-keyled.confd
 	a5y17lte-btfw.initd
+	a5y17lte-doh.js
 "
 
 build() {
@@ -69,6 +70,8 @@ package() {
 	install -Dm755 "$srcdir"/a5-phosh-session "$pkgdir"/usr/bin/a5-phosh-session
 	install -Dm644 "$srcdir"/a5y17lte-greetd.toml "$pkgdir"/etc/greetd/config.toml
 	install -Dm644 "$srcdir"/a5y17lte-phoc.ini "$pkgdir"/etc/phosh/phoc.ini
+	# Firefox resolves through DNS over HTTPS (the network tampers with plain DNS, EVIDENCE 116)
+	install -Dm644 "$srcdir"/a5y17lte-doh.js "$pkgdir"/usr/lib/firefox-esr/defaults/pref/a5y17lte-doh.js
 }
 
 openrc() {

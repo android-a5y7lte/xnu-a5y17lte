@@ -7,7 +7,7 @@
 set -u
 R=${R:-$HOME/a5-reflash}
 BOOT_IMG=$R/a5y17lte-mainline-m16a-boot.img; BOOT_SHA=6321e56c6d80ad5da0a82d7d19ce39d852779c3c04e85214ae670f2f4e1b0339
-SYS_IMG=$R/samsung-a5y17lte-root.img;        SYS_SHA=6e52c1805ead47707db552d629ed8e99abbc26c6eeb55054df0a93379c4cb438
+SYS_IMG=$R/samsung-a5y17lte-root.img;        SYS_SHA=a5841d237746d0222d06c5cffcc1e793d0f31423f3bcc161e5e454ee0fd52b46
 BY=/dev/block/platform/13540000.dwmmc0/by-name
 BOOT_SIZE=33554432; SYS_SIZE=5083496448
 die() { echo "STOP: $*" >&2; exit 1; }
