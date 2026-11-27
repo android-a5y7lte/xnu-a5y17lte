@@ -3567,3 +3567,10 @@ Software side exhausted: pad high for the effect length (EVIDENCE 45), same beha
 Checks: e2fsck -fn clean (23033 files, 389544/457472 blocks); 898 packages; linux-postmarketos-exynos7880 7.2-r10 in the image's apk db; /lib/modules/7.2.0-a5y17lte present;
 vermagic of cfg80211.ko in the image = build/modules = "7.2.0-a5y17lte SMP preempt aarch64" (the .ko files differ in bytes, rebuilt, same vermagic). The touch fix is built in, so the phone behaves
 the same with the m16a boot image whether SYSTEM is the old (r9) or the new rootfs; flashing it only makes the package state consistent. Vibration PARKED by Jimmy (EVIDENCE 109/109b).
+
+## 111. Pause for a LineageOS side test (2026-11-27)
+Jimmy flashed r10 rootfs to SYSTEM (hash-verified over the full 1873805312 B, EVIDENCE 110) and then announced a side test of unofficial LineageOS 22.2 (Android 15), which will overwrite
+BOOT and SYSTEM; the phone is NOT to be touched until he says "re-flash mainline". Before that he backs up EFS/MODEM/PERSIST from TWRP to /media/jimmy/OS/backupa5.
+Prepared on the PC (nothing sent to the phone): copies of both images with SHA256SUMS in ~/a5-reflash (m16a boot 6321e56c...b0339, rootfs r10 6e52c180...b4cb438) and
+mainline/tools/reflash-mainline.sh (`check` = read-only look, `boot`, `system`; refuses to write if TWRP/by-name/partition sizes differ, e.g. after a repartition).
+After the re-flash: ext4-grow to 4.5G, Wi-Fi password again in Phosh, wallpaper again (live gsettings, EVIDENCE 108), host key refresh for 172.16.42.1.
