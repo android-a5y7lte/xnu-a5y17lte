@@ -3585,3 +3585,10 @@ Touch IC registers read 0xffff over i2ctransfer while the driver runs (touch wor
 `gsd-media-keys` was killed and respawned: then 22 key events moved the sink to 70 %. Cause: the session components (gsd-media-keys, Phosh's volume slider) connect to PulseAudio once at startup.
 Fix in `pmos/device-samsung-a5y17lte/a5-phosh-session`: before `exec phosh-session`, loop (<= 10 s) on `rc-service --user pipewire-pulse start` (pulls in pipewire and wireplumber). Installed live in /usr/bin (backup /home/user/a5-phosh-session.orig); to be tested by a reboot, then device package 3-r13 + rootfs.
 (Why the 106b reboot test had audio without this is unknown; vibration stays parked.)
+
+### 112b. Volume fix verified over two reboots (2026-11-27)
+First fix (start only `pipewire-pulse`) failed after a reboot: `rc-service --user` does not start dependencies, only pipewire-pulse ran (pipewire, wireplumber stopped, `pactl` refused).
+Second fix (a5-phosh-session starts pipewire, wireplumber, pipewire-pulse in that order, each with a <= 10 s retry): after `sudo reboot` all three and gsd-media-keys run by themselves
+(sink alsa_output.platform-sound.stereo-fallback, Speakers port, 64 % from the saved state, unmuted); Jimmy: the volume keys work well (sink 64 % -> 58 % in the recorded window).
+A USB link drop of the phone at 22:58 (no enx interface on the PC for a few minutes, phone NOT rebooted: uptime unchanged) came back after Jimmy replugged; no oops/BUG in dmesg. Device package: file is in the repo (pkgrel still 12; bump to 3-r13 with the next rootfs build).
+Vibration un-parked by Jimmy ("lets fix vibrate").
