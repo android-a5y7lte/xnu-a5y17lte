@@ -3647,3 +3647,10 @@ sha256 a5841d237746d0222d06c5cffcc1e793d0f31423f3bcc161e5e454ee0fd52b46; e2fsck 
 mobile-config-firefox 5.5.2-r1 (its policies.json present), firefox-esr 153.8.0, gnome-software 51.1, no epiphany; the DoH pref file and the a5-phosh-session PipeWire loop are in the image.
 ~/a5-reflash now holds this image as samsung-a5y17lte-root.img (the r10 image is kept there as samsung-a5y17lte-root-r10.img); reflash-mainline.sh updated to the new hash (BOOT stays m16a).
 After the flash: ext4-grow, wallpaper (live gsettings), Wi-Fi password, store catalogue (`alpine-appstream-downloader /usr/share/swcatalog`), SSH host key refresh.
+
+## 117. Rootfs r14 flashed and set up (2026-11-28)
+From TWRP (Jimmy: "1 then 2"): `mainline/tools/reflash-mainline.sh system` wrote build/pmos/samsung-a5y17lte-root.img (a5841d23...52b46) in 3 pieces (152320 + 152320 + 233728 blocks, each hash-checked on the
+phone before the dd), then a full read-back: sha256 identical (about 20 minutes; the 2.2 GB image needs longer than the 1.9 GB one). BOOT stays m16a. `adb reboot` from TWRP (the phone was still in TWRP).
+Booted: kernel 7.2.0-a5y17lte, pipewire + wireplumber + pipewire-pulse + gsd-media-keys all running by themselves (a5-phosh-session in device package 3-r14), sink Speakers 40 % unmuted, apk-polkit-server started,
+Firefox DoH pref file + mobile-config-firefox files present. ext4-grow to 1241088 blocks (4.5G, 2.6G free), wallpaper installed again from ~/a5-reflash/yt3-wallpaper.png (hash 48b54723...) and set live,
+store catalogue downloaded (`alpine-appstream-downloader /usr/share/swcatalog`, over the USB/PC route). SSH host key refreshed on the PC. wlan0 DOWN: Jimmy must enter the Wi-Fi password in Phosh.
