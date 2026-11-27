@@ -1,0 +1,49 @@
+From 386ef4a13162924ea6f9d97afdd4be756efe5425 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sat, 28 Nov 2026 01:53:09 +0200
+Subject: [PATCH 34/35] drm/panfrost: enable the MMU interrupts at init
+
+panfrost_mmu_reset() is the only place that unmasks the MMU interrupts,
+and it runs when the device is runtime-resumed. The probe marks the device
+active without resuming it, so on a kernel without CONFIG_PM, or when the
+device never suspends, the interrupt mask stays 0 from the probe on.
+
+The first job that needs the tiler heap to grow then raises a page fault on
+the heap that is never delivered: the fragment job hangs until the
+scheduler timeout, the GPU is reset (which finally unmasks the interrupt)
+and the job is lost. Seen on an Exynos7880 (Mali-T830) with CONFIG_PM=n:
+jobs of more than about 26 draws hung, the mask read 0 after the probe.
+
+Clear and unmask the MMU interrupts at the end of panfrost_mmu_init().
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/gpu/drm/panfrost/panfrost_mmu.c | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/drivers/gpu/drm/panfrost/panfrost_mmu.c b/drivers/gpu/drm/panfrost/panfrost_mmu.c
+index 4a3162c3b..e14f9483a 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_mmu.c
++++ b/drivers/gpu/drm/panfrost/panfrost_mmu.c
+@@ -970,6 +970,18 @@ int panfrost_mmu_init(struct panfrost_device *pfdev)
+ 		return err;
+ 	}
+ 
++	/*
++	 * The MMU interrupts are normally enabled by panfrost_mmu_reset(), which
++	 * runs when the device is runtime-resumed. The probe marks the device as
++	 * active instead of resuming it, and without CONFIG_PM (or with a bootloader
++	 * that left the GPU powered and the device never suspends) that reset never
++	 * happens, so the interrupt mask stays 0. The first job that needs the tiler
++	 * heap to grow then raises a page fault that is never delivered, and the
++	 * fragment job times out after 500 ms.
++	 */
++	mmu_write(pfdev, MMU_INT_CLEAR, ~0);
++	mmu_write(pfdev, MMU_INT_MASK, ~0);
++
+ 	return 0;
+ }
+ 
+-- 
+2.43.0
+

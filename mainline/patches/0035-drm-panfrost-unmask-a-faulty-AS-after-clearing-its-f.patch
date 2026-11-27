@@ -1,0 +1,41 @@
+From a5b2727fceb393059c490210fb4bfa06d66d2d7c Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sat, 28 Nov 2026 01:53:16 +0200
+Subject: [PATCH 35/35] drm/panfrost: unmask a faulty AS after clearing its
+ faulty flag
+
+panfrost_mmu_as_get() re-enables an address space after an unhandled
+page fault: it clears the pending interrupts, unmasks them, and then
+clears the AS bit in as_faulty_mask. But the mask it writes is
+~as_faulty_mask computed BEFORE the bit is cleared, so the interrupts of
+that AS stay masked in the hardware while the driver believes the AS is
+healthy again.
+
+From then on every page fault of that AS (for example the growth of the
+tiler heap) is never delivered and the job times out; the GPU reset after
+the timeout unmasks the interrupt, but the next unhandled fault repeats
+the cycle. Clear the flag first, then write the mask.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/gpu/drm/panfrost/panfrost_mmu.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/panfrost/panfrost_mmu.c b/drivers/gpu/drm/panfrost/panfrost_mmu.c
+index e14f9483a..a5901ffc3 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_mmu.c
++++ b/drivers/gpu/drm/panfrost/panfrost_mmu.c
+@@ -283,9 +283,9 @@ int panfrost_mmu_as_get(struct panfrost_device *pfdev, struct panfrost_mmu *mmu)
+ 			 * disabled. We need to re-enable the MMU after
+ 			 * clearing+unmasking the AS interrupts.
+ 			 */
++			pfdev->as_faulty_mask &= ~mask;
+ 			mmu_write(pfdev, MMU_INT_CLEAR, mask);
+ 			mmu_write(pfdev, MMU_INT_MASK, ~pfdev->as_faulty_mask);
+-			pfdev->as_faulty_mask &= ~mask;
+ 			panfrost_mmu_enable(pfdev, mmu);
+ 		}
+ 
+-- 
+2.43.0
+
