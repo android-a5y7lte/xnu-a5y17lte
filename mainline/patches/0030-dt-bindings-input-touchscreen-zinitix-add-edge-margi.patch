@@ -1,0 +1,39 @@
+From 249fc5b1489052ac2089de4e4403176f83907318 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Fri, 27 Nov 2026 15:49:54 +0200
+Subject: [PATCH 30/31] dt-bindings: input: touchscreen: zinitix: add
+ edge-margin
+
+Some panels with these controllers leave a band of coordinate units unused
+at each edge of the glass: a touch at the very edge is reported that many
+units inside. Add an optional property that tells the driver the size of
+the band.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../bindings/input/touchscreen/zinitix,bt400.yaml        | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/input/touchscreen/zinitix,bt400.yaml b/Documentation/devicetree/bindings/input/touchscreen/zinitix,bt400.yaml
+index f1ce837b1..999c13e34 100644
+--- a/Documentation/devicetree/bindings/input/touchscreen/zinitix,bt400.yaml
++++ b/Documentation/devicetree/bindings/input/touchscreen/zinitix,bt400.yaml
+@@ -80,6 +80,15 @@ properties:
+     $ref: /schemas/types.yaml#/definitions/uint32
+     enum: [1, 2]
+ 
++  zinitix,edge-margin:
++    description: Number of coordinate units the controller leaves unused at
++      each edge of the screen, so that it reports a touch at the very edge
++      of the glass as this many units inside. The driver asks the controller
++      for a range larger by twice the margin and subtracts the margin from
++      the reported coordinates. Defaults to 0.
++    $ref: /schemas/types.yaml#/definitions/uint32
++    default: 0
++
+   linux,keycodes:
+     description:
+       This property specifies an array of keycodes assigned to the
+-- 
+2.43.0
+

@@ -3539,3 +3539,8 @@ X range 10..1079 (was Y 30..1889). Bottom-edge swipes now start at Y=1909/1919 (
 left/right edge swipes reach X 10 and 1079. Jimmy: "it worked" (swipe up from Settings goes home).
 Side note: dmesg shows 13x "Zinitix-TS 3-0020: Failed to read in touchpoint struct" (I2C read errors on the bit-banged bus, seen from ~79 s uptime;
 not checked whether older images had them; touch itself works). Open: kernel package (APKBUILD r9) still lacks patches 0030/0031 (m16a is a boot image only).
+
+### 107f. Kernel package 7.2-r10 (2026-11-27)
+APKBUILD pkgrel 9 -> 10, patches 0030 (zinitix binding edge-margin) and 0031 (zinitix driver) added to source= (exported with git format-patch; the file names are
+cut at 52 characters: 0030-...-add-edge-margi.patch, 0031-...-at-the-scree.patch); build-pmos.sh's "every patch must be listed" check passes. Package and rootfs NOT rebuilt
+yet (the phone already runs the same code through the m16a boot image, the driver is built in); the next ./build-pmos.sh builds r10.
