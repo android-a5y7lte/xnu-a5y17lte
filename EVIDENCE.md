@@ -3513,3 +3513,17 @@ Raw `evtest /dev/input/event0` recording on the A5 (Settings open, Jimmy swiping
   itself holds the vendor ZT7538 driver, and reading that tree directly is outside what Jimmy allowed (Timeshift copy only).
 Plan: find out whether the margin is a controller register (vendor driver) or fixed; fix in the kernel (rescale Y/X so the
 inset area maps to the full range), measure left/right edges first.
+
+### 107c. Cause and fix: constant 30-unit edge band in the ZT7538 (2026-11-27)
+
+Vendor driver (read-only from ~/hadk, Jimmy OK'd; own words): `zinitix_bt532_ts.c` reports the raw x/y of the controller with
+no scaling, declares the abs range as resolution + ABS_PT_OFFSET(-1), takes `zinitix,x_resolution/y_resolution` (1080/1920) only for
+that range and for `cap_info.MaxX/MaxY`; the resolution registers 0x00C0/0x00C1 are #defined but never written (the controller keeps what its
+own firmware config holds). Mainline zinitix.c writes them (1079/1919 read back live: 0x0437 / 0x077f; 0x0186 reads 1).
+Live test (RAM write via i2ctransfer, gone at reboot): raising 0xC1 from 1919 to 1979 moved the bottom-edge start from Y=1889 to
+Y=1949 (+60) while the top stayed at 30: the band is a constant 30 units per side, not a fraction. X shows the same inset
+(left-edge touches start at 37-43, right-edge at ~1047 of 1079). Later samples of a moving finger can exceed the edge start (up to res-6).
+Fix (kernel branch a5y17lte, patches 0030 binding `zinitix,edge-margin`, 0031 driver): ask the controller for a range larger by 2 x margin and
+subtract the margin from the reported coordinates (clamped to 0..max); DT `zinitix,edge-margin = <30>` for the A5. Edge start then maps to
+Y=1919 / X=0 or 1079. Boot image m16a (`DECON=1 MILESTONE=m16a ./build-mainline.sh`, built-in driver: boot image only, no rootfs change).
+NOT yet in the kernel package (APKBUILD still r9 with patches through 0029; add 0030/0031 on the next package bump).

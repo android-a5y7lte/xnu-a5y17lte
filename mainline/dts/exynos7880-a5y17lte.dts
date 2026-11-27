@@ -178,6 +178,7 @@
 			vdd-supply = <&tsp_avdd>;
 			touchscreen-size-x = <1080>;
 			touchscreen-size-y = <1920>;
+			zinitix,edge-margin = <30>;
 		};
 	};
 
