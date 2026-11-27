@@ -3497,3 +3497,19 @@ org.gnome.desktop.screensaver picture-uri (before: adwaita-l.jxl, adwaita-d.jxl,
 Note: gsettings must use Phosh's own session bus (DBUS_SESSION_BUS_ADDRESS from /proc/<phosh pid>/environ, /tmp/dbus-*);
 /run/user/10000/bus does not exist. No package/rootfs change; fold into the device package if Jimmy keeps it.
 Jimmy confirmed: green mountains visible, "swipe works" (unclear if this also covers the home-screen swipe-up of EVIDENCE 107; to re-check).
+
+### 107b. Measured: the touch controller never reports the outer 30 rows (2026-11-26/27)
+
+Raw `evtest /dev/input/event0` recording on the A5 (Settings open, Jimmy swiping from the very bottom edge), 8 strokes, 1073 lines:
+- ABS_MT_POSITION_Y observed range 30..1889 (declared 0..1919). Every stroke started at the glass edge begins at exactly Y=1889;
+  the three full-height upward swipes end at exactly Y=30. So the bottom 30 and the top 30 rows are dead (symmetric inset).
+- Phosh's home-bar drag handle is 15 logical px = 30 physical px at scale 2 = Y 1890..1919: not reachable. The lock screen
+  works because its swipe is a carousel that takes a swipe anywhere. Swipe-up from Settings (an app) fails for the same reason.
+- ABS_MT_POSITION_X observed only 476..734 (swipes were mid-screen): the left/right inset is NOT measured yet.
+- Mainline zinitix.c passes the raw x/y through touchscreen_report_pos() and writes the resolution registers
+  (0x00C0/0x00C1) from touchscreen-size-x/y (1080/1920); the 30-row margin is therefore done by the IC (or its firmware),
+  not by the kernel driver.
+- Vendor reference: the Timeshift snapshot (2026-11-11_22-00-01) is gone (/timeshift/snapshots is empty); only ~/hadk
+  itself holds the vendor ZT7538 driver, and reading that tree directly is outside what Jimmy allowed (Timeshift copy only).
+Plan: find out whether the margin is a controller register (vendor driver) or fixed; fix in the kernel (rescale Y/X so the
+inset area maps to the full range), measure left/right edges first.
