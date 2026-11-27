@@ -3553,3 +3553,11 @@ lacks, or the remembered buzz came from another situation (nothing in git ever h
 Live read-only checks on m16a: gpd2-3 "out lo" idle; PMU pad-retention area 0x3000-0x3038 readable at 0x3000/3008/3010-301c/3020-3030-303c only (others bus error): 0x3008=0x20000000,
 0x3010..0x301c and 0x3030..0x303c=0xffffffff, 0x3020/0x3024=1, 0x3028=0 (the audio retention release at 0x3028 bit 28 reads 0 although audio works, so these values are not a direct pad-state map).
 Open: which pad-retention/power group gpd2 belongs to (needs vendor pmu/pinctrl source), and what Jimmy actually felt on the old build.
+
+### 109b. Vendor gpd2 pin code read, long pulse test (2026-11-27)
+Vendor pinctrl (~/hadk, read-only, Jimmy OK'd): gpd2 is a normal bank_type_4 bank, 6 pins at 0x120 with eint offset 0x24, the same layout as mainline's exynos7870/7880 table;
+the vendor pin driver has no pad-retention code, and the vendor DT has no pin config for gpd2-3 (only the sec_vib node: ldo_type 1, ldo_en gpd2 3; revision 00 used the VDD_MOTOR_3P3 regulator
+= LDO35). So the pad/pinctrl side is not the difference to Android; no PMU retention experiment needed.
+Long pulse (m16a): python EVIOCSFF FF_RUMBLE strong/weak 0xffff, 3000 ms, played on /dev/input/event1 (gpio-vibrator) twice (01:27:12 and 01:27:43) without errors; Jimmy,
+holding the phone: "no buzz, nothing felt". (The first attempt that evening crashed on my own device-name parsing and proves nothing.)
+Software side exhausted: pad high for the effect length (EVIDENCE 45), same behaviour as the vendor driver in TWRP, LDO34/35 irrelevant. Remaining: Jimmy's memory of what vibrated on the old build; the motor or its connector.
