@@ -3527,3 +3527,8 @@ Fix (kernel branch a5y17lte, patches 0030 binding `zinitix,edge-margin`, 0031 dr
 subtract the margin from the reported coordinates (clamped to 0..max); DT `zinitix,edge-margin = <30>` for the A5. Edge start then maps to
 Y=1919 / X=0 or 1079. Boot image m16a (`DECON=1 MILESTONE=m16a ./build-mainline.sh`, built-in driver: boot image only, no rootfs change).
 NOT yet in the kernel package (APKBUILD still r9 with patches through 0029; add 0030/0031 on the next package bump).
+
+### 107d. m16a flashed to BOOT (2026-11-27)
+From TWRP (battery 25 %, Jimmy OK'd): out/a5y17lte-mainline-m16a-boot.img (sha256 6321e56c...b0339, 16435216 B) pushed to /tmp, hash checked on the
+phone, dd to by-name/BOOT (mmcblk0p10); read-back sha256 identical on the phone and over adb exec-out on the PC. SYSTEM/USERDATA untouched.
+Test next: swipe up from the bottom edge in Settings (should go home), left/right edge swipes.
