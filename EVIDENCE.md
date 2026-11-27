@@ -3605,3 +3605,10 @@ three 2-3 s pulses fired by the phone itself while the USB cable was UNPLUGGED (
 Vendor release of pad retention (AUD, TOP, UART, MMC0-2, SPI, BOOTLDO: write bit 28 of each OPTION reg) happens in the vendor's low-power exit path; gpd1-4 (touch supply, same pad family) works on our boot, so the gpd2 group is probably not held.
 Untried and risky: writing PMU GPIO_MODE / retention bits blind (gpd2-1 is IF_PMIC_RSTB, gpd3-4 the panel reset: a wrong write can reset the PMIC interface or blank the panel).
 Decisive next step: boot Lineage once more and dump its live state while the motor runs (regulator_summary, /sys/kernel/debug/gpio, the GPD2 pad registers and the PMU registers via /dev/mem, PMIC LDO map), then diff against ours.
+
+## 114. App store on the phone (2026-11-27, Jimmy: "park it and install software ... app store?")
+Vibration parked again (EVIDENCE 113). Installed on the running phone (live apk, SYSTEM write at Jimmy's request): `gnome-software` 51.1 + `gnome-software-plugin-apk2` 0.0.3 (18 packages,
+incl. apk-polkit-rs, alpine-appstream-downloader; 916 packages, still 2.9G free). `apk-polkit-server` added to the default runlevel and started; the app catalogue (AppStream metadata of Alpine edge
+main/community/testing, 11 MB) downloaded with `alpine-appstream-downloader /usr/share/swcatalog`. Launcher: org.gnome.Software. Not installed: flatpak + gnome-software-plugin-flatpak (available in the repos, optional).
+build-pmos.sh: `gnome-software,gnome-software-plugin-apk2` added to extra_packages and apk-polkit-server to the runlevel check loop (the catalogue still has to be downloaded on the phone; a fresh rootfs
+therefore has the store but an empty catalogue until `alpine-appstream-downloader /usr/share/swcatalog` has run once; not yet automated).
