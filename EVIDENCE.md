@@ -3561,3 +3561,9 @@ the vendor pin driver has no pad-retention code, and the vendor DT has no pin co
 Long pulse (m16a): python EVIOCSFF FF_RUMBLE strong/weak 0xffff, 3000 ms, played on /dev/input/event1 (gpio-vibrator) twice (01:27:12 and 01:27:43) without errors; Jimmy,
 holding the phone: "no buzz, nothing felt". (The first attempt that evening crashed on my own device-name parsing and proves nothing.)
 Software side exhausted: pad high for the effect length (EVIDENCE 45), same behaviour as the vendor driver in TWRP, LDO34/35 irrelevant. Remaining: Jimmy's memory of what vibrated on the old build; the motor or its connector.
+
+## 110. Rootfs rebuilt with kernel package 7.2-r10, NOT flashed (2026-11-27)
+`./build-pmos.sh` (about 2 minutes: ccache, only zinitix changed): build/pmos/samsung-a5y17lte-root.img, 1873805312 B, sha256 6e52c1805ead47707db552d629ed8e99abbc26c6eeb55054df0a93379c4cb438.
+Checks: e2fsck -fn clean (23033 files, 389544/457472 blocks); 898 packages; linux-postmarketos-exynos7880 7.2-r10 in the image's apk db; /lib/modules/7.2.0-a5y17lte present;
+vermagic of cfg80211.ko in the image = build/modules = "7.2.0-a5y17lte SMP preempt aarch64" (the .ko files differ in bytes, rebuilt, same vermagic). The touch fix is built in, so the phone behaves
+the same with the m16a boot image whether SYSTEM is the old (r9) or the new rootfs; flashing it only makes the package state consistent. Vibration PARKED by Jimmy (EVIDENCE 109/109b).
