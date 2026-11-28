@@ -1,28 +1,28 @@
-From 60ec82e0ffa81878d52517eee9379b0119ee2779 Mon Sep 17 00:00:00 2001
+From aaf2081330646260b1e5af8ceec8d033792b5190 Mon Sep 17 00:00:00 2001
 From: Jimmy <fakeandroit@gmail.com>
 Date: Sat, 28 Nov 2026 10:27:16 +0200
-Subject: [PATCH 2/3] clk: samsung: clk-cpu: add the Exynos7880 CPU clock
+Subject: [PATCH 1/2] clk: samsung: clk-cpu: add the Exynos7880 CPU clock
  layout
 
 The Exynos7880 CMU_CPUCLx selects the CPU clock with a mux at 0x208
 (bit 12: PLL path or the CCORE switch path, status in 0x608). Add a
 layout that, like the Exynos850 one, moves the cores to the switch path
-while the PLL relocks. The divider that feeds the derived clocks (ACLK,
-PCLK, ATCLK, ...) is raised before a frequency increase and lowered
-after a decrease, so those clocks never exceed the rates the bootloader
-runs them at.
+while the PLL relocks. The divider at 0x400 is in the path of the cores
+themselves, so the per-rate configuration normally keeps it at ratio 1;
+the hook raises it before a frequency increase and lowers it after a
+decrease should a table ask for another value.
 
 Assisted-by: Claude:claude-sonnet-5-5
 ---
- drivers/clk/samsung/clk-cpu.c | 124 ++++++++++++++++++++++++++++++++++
+ drivers/clk/samsung/clk-cpu.c | 123 ++++++++++++++++++++++++++++++++++
  drivers/clk/samsung/clk-cpu.h |   2 +
- 2 files changed, 126 insertions(+)
+ 2 files changed, 125 insertions(+)
 
 diff --git a/drivers/clk/samsung/clk-cpu.c b/drivers/clk/samsung/clk-cpu.c
-index ffc33e5de..470211b38 100644
+index ffc33e5de..434fa1657 100644
 --- a/drivers/clk/samsung/clk-cpu.c
 +++ b/drivers/clk/samsung/clk-cpu.c
-@@ -577,6 +577,125 @@ static int exynos_cpuclk_determine_rate(struct clk_hw *hw,
+@@ -577,6 +577,124 @@ static int exynos_cpuclk_determine_rate(struct clk_hw *hw,
  	return 0;
  }
  
@@ -30,12 +30,11 @@ index ffc33e5de..470211b38 100644
 +
 +/*
 + * CMU_CPUCL0/1 of the Exynos7880: the CPU clock is the output of CLK_CON_MUX_CLK_CPUCLx (0x208, select
-+ * bit 12: 0 = PLL path, 1 = CCORE switch path; status in 0x608, bits 13:12 = 1 << select). Like on the
-+ * Exynos850 the dividers inside the block (CLK_CON_DIV_CLK_CPUCLx_1 at 0x400 divides everything below the
-+ * mux: ACLK, PCLK, ATCLK, ...) only protect the derived clocks: the cores run at the mux output. While the
-+ * PLL relocks the cores run from the switch path (799.5 MHz at boot), the divider is raised before a
-+ * frequency increase and lowered after a decrease, so the derived clocks never exceed the rate S-Boot runs
-+ * them at (CPU 1014 MHz, DIV_1 ratio 1).
++ * bit 12: 0 = PLL path, 1 = CCORE switch path; status in 0x608, bits 13:12 = 1 << select). While the PLL
++ * relocks the cores run from the switch path (799.5 MHz at boot). CLK_CON_DIV_CLK_CPUCLx_1 (0x400) is in
++ * the path of the cores themselves, not only of the derived clocks (a ratio of 2 halves the CPU speed), so
++ * the per-rate cfg data normally holds 0 (ratio 1); the divider is raised before an increase and lowered
++ * after a decrease if a table ever asks for another value.
 + */
 +#define E7880_MUX_SEL_ALT	BIT(12)
 +#define E7880_MUX_STAT_SHIFT	12
@@ -148,7 +147,7 @@ index ffc33e5de..470211b38 100644
  /* Common recalc rate callback usable for all types of CPU clocks */
  static unsigned long exynos_cpuclk_recalc_rate(struct clk_hw *hw,
  					       unsigned long parent_rate)
-@@ -638,6 +757,11 @@ static const struct exynos_cpuclk_chip exynos_clkcpu_chips[] = {
+@@ -638,6 +756,11 @@ static const struct exynos_cpuclk_chip exynos_clkcpu_chips[] = {
  		.pre_rate_cb	= exynos850_cpuclk_pre_rate_change,
  		.post_rate_cb	= exynos850_cpuclk_post_rate_change,
  	},
