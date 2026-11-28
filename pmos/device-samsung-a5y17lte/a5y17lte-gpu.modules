@@ -1,0 +1,2 @@
+# Mali-T830 GPU (EVIDENCE 120): panfrost + gpu-sched; needs kernel 7.2-r12 (patches 0034/0035)
+panfrost
