@@ -179,7 +179,7 @@
 			touchscreen-size-x = <1080>;
 			touchscreen-size-y = <1920>;
 			zinitix,edge-margin = <30>;
-			zinitix,release-debounce-ms = <25>;
+			zinitix,release-debounce-ms = <50>;
 		};
 	};
 
