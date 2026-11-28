@@ -3821,3 +3821,12 @@ Open: the crackle was heard under real use (Phosh, GNOME Software), not under sy
 ## 134. PipeWire realtime through the pipewire group (2026-11-28)
 The pipewire package already ships /etc/security/limits.d/25-pw-rlimits.conf (@pipewire: rtprio 95, nice -19, memlock) and the group pipewire (gid 105) exists but was empty. `addgroup user pipewire` on the phone: a NEW login then has `ulimit -r` 95 / `-e` 39 (pam_limits works through base-session), and a hand-started PipeWire's data-loop.0 thread becomes SCHED_FIFO (was SCHED_OTHER). 5 ms latency under 6 busy loops: still 0 xrun lines (no reproduction of the crackle yet).
 Made permanent in build-pmos.sh (install_user_groups now includes pipewire); NOT yet built or tested on a fresh rootfs. The running phone needs a new login (greetd restart or reboot) so the user services inherit the limits.
+
+## 135. Audio crackle bisect (2026-11-28)
+- Realtime PipeWire (EVIDENCE 134) did NOT cure the crackle; PipeWire's buffer is ~680 ms, so scheduling is not the cause.
+- Direct `aplay -D hw:0,0` (PipeWire stopped), 48 kHz S16 stereo, large and small buffer: clean. Through PipeWire: crackle (tone and YouTube).
+- PipeWire format is the same (S16_LE, 2 ch, 48000, period 1024 x 32, tsched on). Its own log shows 0 xruns/underruns in every run (also under load, 2-40 ms latency, CPU on `performance`).
+- wireplumber rule `api.alsa.disable-tsched = true`: crackle gone but sound "like fast-forward"/wrong speed (IRQ-driven wakeups give wrong position). `disable-mmap`: no change.
+- `api.alsa.period-size = 256, period-num = 8` (~/.config/wireplumber/wireplumber.conf.d/51-a5-alsa.conf on the phone, still there): one tone was clean right after the restart, later tones (48 and 44.1 kHz, also on `performance`) crackled again; YouTube still crackles.
+- Hypothesis now: PL330 cyclic DMA / I2S position reporting (hw_ptr granularity or residue) that PipeWire's timer-driven writes depend on; aplay is immune (IRQ/blocking writes). Next: read the DMA residue/pointer behaviour in the pl330 driver and the I2S dai, test `snd_pcm` pointer from a small C program (hw_ptr vs time), try `api.alsa.headroom`.
+- Side effect found: my test scripts left the sink volume at 0; restored to 0.48.
