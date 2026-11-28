@@ -3856,3 +3856,6 @@ m19b = m19a + 0040: out/a5y17lte-mainline-m19b-boot.img, sha256 8e1521ec…8d48e
 
 ## 140. m19b: the sound card runs at 48 kHz (2026-11-28)
 m19b flashed (BOOT only, hash verified on phone and PC). Boot log: no WARN/Call trace. mainline/tools/pcm-position.c, PipeWire stopped: 48002/47999 frames/s (fitted 47999.5), no xruns, step sizes <= 64 frames (was 81328 frames/s with 1.69 x too fast, EVIDENCE 136).
+
+## 141. Audio confirmed clean (2026-11-28)
+Jimmy, on m19b: the PipeWire tone and YouTube are clean (no crackle, normal speed). Root cause chain: I2S RCLK from the APB clock (81.3 kHz instead of 48 kHz) -> PipeWire could not follow the card's clock. The PipeWire changes tried on the way (realtime through group `pipewire`, wireplumber 256 x 8 periods) were NOT needed; the realtime group stays as a harmless improvement, the period rule is to be removed from the phone.
