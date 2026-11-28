@@ -42,8 +42,8 @@ for p in "$DEV" "$K"; do
 done
 cp "$ROOT"/mainline/patches/*.patch "$ROOT"/mainline/dts/exynos7880*.dts* "$PMA/device/testing/$K/"
 cp "$LINUX/.config" "$PMA/device/testing/$K/config-postmarketos-exynos7880.aarch64"
-# pmaports of 2026-11-24 dropped audio and video from the default groups of the user; Phosh and PipeWire open /dev/dri and /dev/snd
-sed -i 's/^install_user_groups=.*/install_user_groups=audio,netdev,plugdev,video,wheel/' "$PMA/pmaports.cfg"
+# pmaports of 2026-11-24 dropped audio and video from the default groups of the user; Phosh and PipeWire open /dev/dri and /dev/snd; the pipewire group gets PipeWire its realtime rlimits through pam_limits (limits.d/25-pw-rlimits.conf, EVIDENCE 134)
+sed -i 's/^install_user_groups=.*/install_user_groups=audio,netdev,pipewire,plugdev,video,wheel/' "$PMA/pmaports.cfg"
 # every patch must be listed in the APKBUILD
 for p in "$ROOT"/mainline/patches/*.patch; do
 	grep -q "^	$(basename "$p")$" "$ROOT/pmos/$K/APKBUILD" || { echo "not in $K/APKBUILD: $p"; exit 1; }
