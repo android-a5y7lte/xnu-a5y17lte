@@ -1,6 +1,7 @@
 // PCM position test: how does the reported playback position (written - delay) move against real time?
 #include <alsa/asoundlib.h>
 #include <math.h>
+#include <stdlib.h>
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,6 +15,7 @@ int main(int argc,char**argv){
  snd_pcm_hw_params_set_channels(h,hp,2);unsigned r=48000;snd_pcm_hw_params_set_rate_near(h,hp,&r,0);
  snd_pcm_uframes_t p=per;snd_pcm_hw_params_set_period_size_near(h,hp,&p,0);unsigned n=np;snd_pcm_hw_params_set_periods_near(h,hp,&n,0);
  int e=snd_pcm_hw_params(h,hp);if(e<0){printf("hw_params: %s\n",snd_strerror(e));return 1;}
+ if(getenv("POKE")){snd_pcm_prepare(h);system(getenv("POKE"));}
  snd_pcm_uframes_t buf;snd_pcm_hw_params_get_buffer_size(hp,&buf);snd_pcm_hw_params_get_period_size(hp,&p,0);
  printf("rate %u period %lu buffer %lu\n",r,(unsigned long)p,(unsigned long)buf);
  snd_pcm_sw_params_t*sp;snd_pcm_sw_params_alloca(&sp);snd_pcm_sw_params_current(h,sp);
@@ -38,6 +40,7 @@ int main(int argc,char**argv){
  for(int i=s0;i<m;i++){sx+=T[i];sy+=P[i];sxx+=T[i]*T[i];sxy+=T[i]*P[i];}
  double a=(c*sxy-sx*sy)/(c*sxx-sx*sx),b=(sy-a*sx)/c;double mx=0,mn=0;int back=0;long big=0;double lastd=0;int nstep=0;
  for(int i=s0;i<m;i++){double res=P[i]-(a*T[i]+b);if(res>mx)mx=res;if(res<mn)mn=res;if(i>s0){if(P[i]<P[i-1])back++;if(P[i]!=P[i-1])nstep++;}}
+ for(int w=0;w<secs;w++){int a=-1,b=-1;for(int i=0;i<m;i++){if(a<0&&T[i]>=w)a=i;if(T[i]<w+1)b=i;}if(a>=0&&b>a)printf("  t=%d..%ds: %.0f frames/s\n",w,w+1,(P[b]-P[a])/(T[b]-T[a]));}
  printf("samples %d, xruns %ld, fitted rate %.1f frames/s (nominal %u), residual %.0f .. %.0f frames, went backwards %d times, position changed in %d of %d samples\n",m,xr,a,r,mn,mx,back,nstep,c);
  // step-size histogram of position changes
  int h1=0,h2=0,h3=0,h4=0;for(int i=s0+1;i<m;i++){long d=(long)(P[i]-P[i-1]);if(d<=0)continue;if(d<=8)h1++;else if(d<=64)h2++;else if(d<=300)h3++;else h4++;}
