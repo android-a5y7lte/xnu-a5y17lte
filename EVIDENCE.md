@@ -3872,3 +3872,6 @@ m19c = m19b + 0041/0042 + DT: out/a5y17lte-mainline-m19c-boot.img, sha256 847199
 ## 144. m19c did not stop the double taps; m19d (2026-11-28)
 m19c booted fine; Jimmy: 30 taps on "4", it still doubles. evtest on m19c: bounces still there, e.g. id 49 down, up 7.5 ms later, id 50 down 7.5 ms after that (no 25 ms hold seen). Reason: the controller does not only report an UP; sometimes the contact is just missing from one scan, and INPUT_MT_DROP_UNUSED in input_mt_sync_frame() then lifts the slot at once. Also one gap was ~40 ms (id 47 -> 48).
 m19d: patch 0042 reworked (checkpatch clean): per-slot `active` flag, a contact missing from a scan is treated as a held-back lift-off too, a lift-off for a slot that was never active is ignored; DT `zinitix,release-debounce-ms = <50>`. Kernel package pkgrel 17. Image out/a5y17lte-mainline-m19d-boot.img, sha256 a62e5c29…799b3, NOT flashed (m19c on the phone now).
+
+## 145. m19d fixes the double taps (2026-11-28)
+m19d flashed (BOOT only, hash verified on phone and PC), boots clean. Jimmy: "4" and "7" tapped 30 times each, no doubles. (m19c, 25 ms hold for explicit lift-offs only, still doubled; the controller also leaves a contact out of single scans.) Not checked: whether taps feel slower (release is held back up to 50 ms), fast typing of the same key twice.
