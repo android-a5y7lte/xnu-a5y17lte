@@ -3758,3 +3758,19 @@ MMU_INT_MASK stays 00ff00ff. The same loop on the unfixed module failed from the
 - Phosh and squeekboard do NOT use GL: they map no EGL/gallium and open no render node (GTK3 on Wayland has no GL renderer: always cairo on the CPU). So in the GPU session only phoc's compositing and GTK4 apps are accelerated; Phosh's own shell drawing stays software. Nothing wrong to fix here.
 - Firefox is the only client that faults the GPU (EVIDENCE 123 notes); its launcher is overridden on the phone only (~/.local/share/applications/org.mozilla.firefox-esr.desktop: LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=swrast), not in the packages.
 - Conclusion: the general lag is mostly the CPU at ~1 GHz (EVIDENCE 124) plus Phosh's software drawing; the GPU is not the bottleneck.
+
+## 126. CPU clock and CPU supply dump: S-Boot's state, read-only (2026-11-28)
+- Method: /tmp/cpudump.py on the phone (r15 + m17b, normal boot, as root): mmap of /dev/mem, read-only, one 32-bit read at a time, each register name written and fsynced to a file BEFORE the read (so a hang would show where). No hang; both CMU_CPUCL0 (0x10900000) and CMU_CPUCL1 (0x10800000) are always on and readable. BUCK1/BUCK3 read with `i2cget -f -y 1 0x66 <reg>` (SMBus byte read on the bus the PMIC driver owns).
+- Both clusters identical:
+  | reg | offset | value |
+  | PLL_LOCK | 0x000 | 0x000001c2 |
+  | PLL_CON0 | 0x100 | 0xa0750300 = enabled, locked, M=117 P=3 S=0 -> fout = 26 MHz x 117 / 3 = **1014 MHz** |
+  | PLL_CON1 | 0x104 | 0x0100f380 |
+  | MUX_PLL / MUX_SWITCH_USER / MUX_CLK | 0x200 / 0x204 / 0x208 | 0x00201000 / 0x00201000 / 0x00200000 (STAT 0x600/0x604/0x608: 0x2000 / 0x2000 / 0x1000) = the PLL path, not the CCORE switch path |
+  | DIV_1 / DIV_2 | 0x400 / 0x404 | 0 / 0 |
+  | DIV_ACLK / PCLK / ATCLK / PCLKDBG | 0x408..0x414 | 1 / 7 / 7 / 7 |
+  | DIV_CNTCLK / RUNMON / HPM / PLL | 0x418..0x424 | 3 / 3 / 7 / 1 |
+- The PLL input is 26 MHz (vendor rate table: 1794 MHz = M207 P3 S0, 1001 MHz = M154 P4 S0, same as 26 x M / (P x 2^S)). The 1014 MHz equals the measured ~1000 MHz of EVIDENCE 124 and vendor table row 9 (800 mV). The core clock is the PLL output directly (DIV_1/DIV_2 = 0).
+- PMIC S2MPU05 at 0x66 on i2c-1 (i2c-gpio-pmic): B1CTRL2 (0x1b, BUCK1 = CPU supply) = 0x3f = code 63 -> 400 mV + 63 x 6.25 mV = 793.75 mV (vendor: 800 mV at 1014 MHz, the sub-6.25 mV rounding is the register step). B3CTRL2 (0x21, vdd_g3d) = 0x50 = 900 mV, which checks the formula against the GPU's known 900 mV. B1CTRL1 = 0x59, B2CTRL1/2 = 0xd8/0x38, B3CTRL1 = 0x98 (enable fields differ between rails; BUCK1's low byte 0x59 is not the 0xC0 "on" pattern of BUCK2, so its enable mode needs a look at the datasheet-equivalent in the vendor driver before the DT node sets always-on).
+- Voltage codes for the vendor OPP table (code = (uV - 400000) / 6250): 1200 mV = 0x80, 1100 mV = 0x70, 900 mV = 0x50, 800 mV = 0x40 (we saw 0x3f), 700 mV = 0x30.
+- Meaning for the driver: S-Boot sets the PLL at 1014 MHz, locked, and the PLL path is selected; changing frequency means (a) raise BUCK1 first when going up, (b) move to a known rate by relocking the PLL (the vendor way uses the CCORE switch path while the PLL relocks: set CPUCLn_MUX_CLK to the switch input, program PLL_CON0 M/P/S, wait for lock, switch back), (c) lower BUCK1 after going down. Nothing was written to the phone.
