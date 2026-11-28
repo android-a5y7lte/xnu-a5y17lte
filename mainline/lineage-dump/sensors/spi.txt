@@ -1,0 +1,30 @@
+total 0
+lrwxrwxrwx 1 root root 0 2026-11-28 22:56 spi0.0 -> ../../../devices/13920000.spi/spi_master/spi0/spi0.0
+lrwxrwxrwx 1 root root 0 2026-11-28 22:56 spi1.0 -> ../../../devices/100c0000.spi/spi_master/spi1/spi1.0
+lrwxrwxrwx 1 root root 0 2026-11-28 22:56 spi2.0 -> ../../../devices/13930000.spi/spi_master/spi2/spi2.0
+== /sys/bus/spi/devices/spi0.0
+/sys/devices/13920000.spi/spi_master/spi0/spi0.0
+spi:ese_p3
+bind
+spi0.0
+uevent
+../../../../../bus/spi/drivers/p3
+== /sys/bus/spi/devices/spi1.0
+/sys/devices/100c0000.spi/spi_master/spi1/spi1.0
+spi:et5xx
+bind
+spi1.0
+uevent
+../../../../../bus/spi/drivers/egis_fingerprint
+== /sys/bus/spi/devices/spi2.0
+/sys/devices/13930000.spi/spi_master/spi2/spi2.0
+spi:STM32F
+bind
+spi2.0
+uevent
+../../../../../bus/spi/drivers/ssp
+egis_fingerprint
+fimc_is_spi0
+fimc_is_spi1
+p3
+ssp

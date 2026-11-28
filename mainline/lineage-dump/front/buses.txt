@@ -1,0 +1,15 @@
+/dev/i2c-0 /dev/i2c-1 /dev/i2c-10 /dev/i2c-2 /dev/i2c-20 /dev/i2c-3 /dev/i2c-4 /dev/i2c-5 /dev/i2c-6 /dev/i2c-7 /dev/i2c-8 /dev/i2c-9 
+/system/bin/i2cdump
+/system/bin/i2cget
+/system/bin/i2cdetect
+/system/bin/toybox
+i2c-4: /sys/devices/138c0000.hsi2c devs: 4-0010 
+i2c-8: /sys/devices/13880000.i2c devs: 8-0051 
+ gpio-132 (wlan-en-gpio        ) out hi    
+ gpio-135 (nfc_firm            ) out lo    
+ gpio-136 (bten_gpio           ) out hi    
+ gpio-137 (scl                 ) in  hi    
+ gpio-139 (sda                 ) in  hi    
+ gpio-142 (btwake_gpio         ) out lo    
+ gpio-143 (etspi_ldo_en        ) out lo    
+ gpio-144 (etspi_sleep         ) out lo    

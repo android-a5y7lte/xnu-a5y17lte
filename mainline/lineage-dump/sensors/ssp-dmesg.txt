@@ -1,0 +1,120 @@
+1627:[    4.576414] ssp spi2.0: Error applying setting, reverse things back
+1628:[    4.576449] [SSP]            ssp_probe( 514): 
+1629:[    4.576468] [SSP] mcu_int1=16
+1630:[    4.576479] [SSP] mcu_int2=30
+1631:[    4.576508] [SSP] ap_int=118
+1632:[    4.576524] [SSP] rst=163
+1633:[    4.576535] [SSP] boot0=120
+1636:[    4.576579] [SSP] acc-posi[5] acc-dot[-1] mag-posi[7]
+1639:[    4.576601] [SSP] hi-thresh[55] low-thresh[40]
+1641:[    4.576612] [SSP] detect-hi[250] detect-low[130]
+1643:[    4.576626] [SSP] acc-type = 1
+1644:[    4.576636] [SSP] pressure-type = 1
+1645:[    4.576644] [SSP] mag-type = 1
+1646:[    4.576652] [SSP] this project = 0
+1647:[    4.576659] [SSP]         ssp_parse_dt( 445): project is default
+1652:[    4.576925] [SSP]  initialize_variable(  74): initialize_variable.
+1653:[    4.577106] [SSP] init accelerometer_sensor iio dev, type = 1
+1654:[    4.577334] [SSP] init geomagnetic_sensor iio dev, type = 2
+1655:[    4.577437] [SSP] init gyro_sensor iio dev, type = 4
+1656:[    4.577563] [SSP] init light_sensor iio dev, type = 5
+1657:[    4.577696] [SSP] init pressure_sensor iio dev, type = 6
+1658:[    4.577823] [SSP] init proximity_sensor iio dev, type = 8
+1659:[    4.577950] [SSP] init uncal_geomagnetic_sensor iio dev, type = 14
+1660:[    4.578039] [SSP] init uncal_gyro_sensor iio dev, type = 16
+1661:[    4.578132] [SSP] init sig_motion_sensor iio dev, type = 17
+1662:[    4.578220] [SSP] init step_det_sensor iio dev, type = 18
+1663:[    4.578304] [SSP] init step_cnt_sensor iio dev, type = 19
+1664:[    4.578394] [SSP] init geomagnetic_rotation_vector_sensor iio dev, type = 20
+1665:[    4.578485] [SSP] init tilt_detector iio dev, type = 22
+1666:[    4.578572] [SSP] init pickup_gesture iio dev, type = 25
+1667:[    4.578663] [SSP] init geomagnetic_power iio dev, type = 30
+1668:[    4.578749] [SSP] init interrupt_gyro_sensor iio dev, type = 31
+1669:[    4.578837] [SSP] init scontext_iio iio dev, type = 32
+1670:[    4.578924] [SSP] init light_cct_sensor iio dev, type = 34
+1671:[    4.579082] [SSP] requesting IRQ 570
+1672:[    4.579678] [SSP] initialize_mobeam
+1673:[    4.579816] input: ssp_context as /devices/virtual/input/input6
+1742:[    5.085557] [SSP]           ssp_enable(  24): enable = 1, is_shutdown = 1
+1744:[    5.086212] [SSP]      parse_dataframe( 207): Reset MSG received from MCU
+1745:[    5.086224] [SSP]      parse_dataframe( 211): skip reset msg
+1746:[    5.091987] [SSP] MCU Firm Rev : Old = 18011800, New = 18011800
+1747:[    5.092000] [SSP]       initialize_mcu( 134): is_shutdown = 0
+1748:[    5.098453] [SSP]       initialize_mcu( 136): MCU device ID = 85, reading ID = 85
+1749:[    5.098463] [SSP]  set_sensor_position( 574): 
+1750:[    5.104913] [SSP] Sensor Posision A : 5, G : 5, M: 7, P: 0
+1751:[    5.127716] [SSP] state: 10011110010010011110100000101110110
+1752:[    5.127729] [SSP] state2: 0000000000000000000011010111111
+1753:[    5.134093] [SSP] set_pdc_matrix: finished
+1754:[    5.140401] [SSP]: set_light_coef - -830 1100 -1180 1000 925 3521 2095
+1755:[    5.146751] [SSP] MCU Firm Rev : New = 18011800
+1756:[    5.146765] [SSP]            ssp_probe( 629): probe success!
+2887:[    9.598668] init: Parsing file /apex/com.android.sdkext/etc/derive_classpath.rc...
+2934:[    9.882955] init: starting service 'derive_classpath'...
+2935:[    9.886724] init: ... started service 'derive_classpath' has pid 3183
+2936:[    9.886779] init: SVC_EXEC service 'derive_classpath' pid 3183 (uid 1000 gid 1000+1 context default) started; waiting...
+2937:[    9.933665] init: Service 'derive_classpath' (pid 3183) exited with status 0 waiting took 0.048000 seconds
+2938:[    9.933702] init: Sending signal 9 to service 'derive_classpath' (pid 3183) process group...
+3497:[   10.885695] [SSP]      debug_work_func( 452): (8) - Sensor state: 0x4f24f4176, RC: 0, CC: 0 DC: 0 TC: 0
+3503:[   10.886611] [SSP]: gyro_open_calibration - Can't open calibration file -13
+3509:[   10.893060] [SSP] Set gyro cal data 0, 0, 0
+4474:[   16.885610] [SSP]      debug_work_func( 452): (1) - Sensor state: 0x4f24f4176, RC: 0, CC: 0 DC: 0 TC: 0
+4820:[   22.885639] [SSP]      debug_work_func( 452): (0) - Sensor state: 0x4f24f4176, RC: 0, CC: 0 DC: 0 TC: 0
+4840:[   23.032473] [SSP] cmd = -2146894847, sensor_type = 1
+4841:[   23.032491] [SSP] batch 1: delay 160000000, timeout 2000000000, flag 0, ret 1
+4842:[   23.032911] [SSP]   set_sensors_enable( 266): new_enable = 2, old_enable = 0
+4843:[   23.039485] [SSP] Set accel cal data 0, 0, 0
+4844:[   23.039504] [SSP]        enable_sensor(  58): ADD accelerometer_sensor , type 1 DELAY 160000000 ns
+4845:[   23.039517] [SSP]     send_instruction( 358): Inst = 0xa1, Sensor Type = 0x1, data = 160
+4846:[   23.045916] [SSP]        enable_sensor(  80): delay 160, timeout 2000, flag=0, ret1
+4862:[   23.204604] [SSP] [M] SetSystemTime 0:0:0.0
+5457:[   27.219391] [SSP] cmd = -2146894847, sensor_type = 1
+5458:[   27.219414] [SSP]     send_instruction( 358): Inst = 0xa4, Sensor Type = 0x1, data = 66
+5459:[   27.225819] [SSP] batch 1: delay 66667000, timeout 100000000, flag 0, ret 1
+5460:[   27.226286] [SSP]                flush( 489): Sensor Type = 0x1, data = 0
+5461:[   27.230648] [SSP]     report_meta_data( 196): what: 1, sensor: 1
+5462:[   27.230676] [SSP] [M] change rate2
+5469:[   27.371468] [SSP] [M] ctimer = 60
+5499:[   27.952027] [SSP] cmd = -2146894840, sensor_type = 8
+5500:[   27.952046] [SSP] batch 8: delay 20000000, timeout 0, flag 0, ret 0
+5501:[   27.952290] [SSP]   set_sensors_enable( 266): new_enable = 258, old_enable = 2
+5502:[   27.958716] [SSP] Proximity Threshold - 55, 40, 250, 130
+5503:[   27.958738] [SSP]        enable_sensor(  58): ADD proximity_sensor , type 8 DELAY 20000000 ns
+5504:[   27.965112] [SSP] Proximity Threshold - 55, 40, 250, 130
+5505:[   27.965131] [SSP]        enable_sensor(  62): send threshold hi 55, low 40 
+5507:[   27.965151] [SSP]     send_instruction( 358): Inst = 0xa1, Sensor Type = 0x8, data = 20
+5508:[   27.971524] [SSP]        enable_sensor(  80): delay 20, timeout 0, flag=0, ret1
+5509:[   27.971631] [SSP] [M] #>THSET 55 40 250 130
+5516:[   28.032731] [SSP] [M] #>rCALIBSTAT = 0x0
+5523:[   28.159855] [SSP] Proximity Sensor Detect : 0, raw : 4
+5524:[   28.159892] [SSP] [M] #>NONE_MODE 4
+5536:[   28.885622] [SSP]      debug_work_func( 452): (61) - Sensor state: 0x4f24f4176, RC: 0, CC: 0 DC: 0 TC: 0
+5537:[   28.885751] [SSP] 1 : 6, 9, 4077 (66ms, 100ms)
+5538:[   28.885761] [SSP] 8 : 0, 4 (20ms)
+5681:[   31.471843] [SSP] cmd = -2146894843, sensor_type = 5
+5682:[   31.471860] [SSP] batch 5: delay 200000000, timeout 0, flag 0, ret 0
+5683:[   31.472381] [SSP]   set_sensors_enable( 266): new_enable = 290, old_enable = 258
+5684:[   31.472399] [SSP]        enable_sensor(  58): ADD light_sensor , type 5 DELAY 200000000 ns
+5685:[   31.472411] [SSP]     send_instruction( 358): Inst = 0xa1, Sensor Type = 0x5, data = 200
+5687:[   31.479769] [SSP]        enable_sensor(  80): delay 200, timeout 0, flag=0, ret1
+5695:[   31.507571] [SSP]   set_sensors_enable( 266): new_enable = 258, old_enable = 290
+5696:[   31.507590] [SSP]    ssp_remove_sensor( 168): remove sensor = 32, current state = 258
+5697:[   31.507602] [SSP]     send_instruction( 358): Inst = 0xa2, Sensor Type = 0x5, data = 200
+5701:[   31.518766] [SSP] [M] #>LIGO 0x0
+5863:[   34.885592] [SSP]      debug_work_func( 452): (101) - Sensor state: 0x4f24f4176, RC: 0, CC: 0 DC: 0 TC: 0
+5864:[   34.885610] [SSP] 1 : 2, 15, 3822 (66ms, 100ms)
+5865:[   34.885619] [SSP] 8 : 0, 4 (20ms)
+5871:[   35.101237] [SSP]   set_sensors_enable( 266): new_enable = 2, old_enable = 258
+5872:[   35.101254] [SSP]    ssp_remove_sensor( 168): remove sensor = 256, current state = 2
+5873:[   35.101266] [SSP]     send_instruction( 358): Inst = 0xa2, Sensor Type = 0x8, data = 20
+5874:[   35.133310] [SSP] [M] #>Prox close
+5987:[   37.776517] [SSP] [M] AR-0,-1,4081,60,-1
+6134:[   40.885628] [SSP]      debug_work_func( 452): (101) - Sensor state: 0x4f24f4176, RC: 0, CC: 0 DC: 0 TC: 0
+6135:[   40.885646] [SSP] 1 : 14, 5, 4080 (66ms, 100ms)
+6185:[   46.065818] [SSP]      debug_work_func( 452): (86) - Sensor state: 0x4f24f4176, RC: 0, CC: 0 DC: 0 TC: 0
+6186:[   46.065835] [SSP] 1 : 10, 12, 4077 (66ms, 100ms)
+6203:[   49.794389] [SSP] [M] AR-2,-2,4080,60,-1
+6205:[   52.065639] [SSP]      debug_work_func( 452): (100) - Sensor state: 0x4f24f4176, RC: 0, CC: 0 DC: 0 TC: 0
+6206:[   52.065657] [SSP] 1 : 1, 1, 4077 (66ms, 100ms)
+6274:[   58.065594] [SSP]      debug_work_func( 452): (100) - Sensor state: 0x4f24f4176, RC: 0, CC: 0 DC: 0 TC: 0
+6275:[   58.065612] [SSP] 1 : 4, -2, 4084 (66ms, 100ms)

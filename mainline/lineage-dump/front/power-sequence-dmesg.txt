@@ -1,0 +1,47 @@
+2855:[   11.312098] [@] pin_ctrl(act(5), pin(0), val(1), nm(VDDIO_1.8V_CAM)
+2876:[   11.516701] [@] pin_ctrl(act(5), pin(0), val(0), nm(VDDIO_1.8V_CAM)
+2879:[   11.517225] [@] pin_ctrl(act(5), pin(0), val(1), nm(VDDIO_1.8V_CAM)
+3258:[   12.664085] [@] pin_ctrl(act(5), pin(0), val(0), nm(VDDIO_1.8V_CAM)
+6170:[  167.831257] [@][0][SEN:D] fimc_is_sensor_open():0
+6171:[  167.831957] [@] pin_ctrl(act(1), pin(131), val(0), nm(pdaf sen_rst low)
+6172:[  167.832056] [@] pin_ctrl(act(1), pin(134), val(1), nm(pdaf gpio_cam_avdd_en)
+6173:[  167.832066] [@] pin_ctrl(act(1), pin(145), val(1), nm(pdaf gpio_core_en)
+6174:[  167.832075] [@] pin_ctrl(act(1), pin(138), val(1), nm(pdaf gpio_cam_af_en)
+6175:[  167.832084] [@] pin_ctrl(act(5), pin(0), val(1), nm(VDDIO_1.8V_CAM)
+6176:[  167.832093] [@] pin_ctrl(act(1), pin(131), val(1), nm(pdaf sen_rst high)
+6177:[  167.832102] [@] pin_ctrl(act(4), pin(0), val(2), nm(pin)
+6304:[  169.226327] [@]SETFILE version : 161212_S5K3P8_PD_LSI_21631 2018/03/23/14:39 E7880
+6548:[  169.515527] [@]SETFILE version : 161212_S5K3P8_PD_LSI_21631 2018/03/23/14:39 E7880
+7043:[  299.060791] [@] pin_ctrl(act(1), pin(138), val(0), nm(pdaf gpio_cam_af_en)
+7044:[  299.060801] [@] pin_ctrl(act(4), pin(0), val(1), nm(pin)
+7045:[  299.060810] [@] pin_ctrl(act(0), pin(0), val(1), nm(pin_none)
+7046:[  299.060818] [@] pin_ctrl(act(1), pin(131), val(0), nm(pdaf sen_rst)
+7047:[  299.060827] [@] pin_ctrl(act(5), pin(0), val(0), nm(VDDIO_1.8V_CAM)
+7048:[  299.060836] [@] pin_ctrl(act(1), pin(145), val(0), nm(pdaf gpio_core_en)
+7049:[  299.060844] [@] pin_ctrl(act(1), pin(134), val(0), nm(pdaf gpio_cam_avdd_en)
+7570:[  378.653736] [@][0][SEN:D] fimc_is_sensor_open():0
+7571:[  378.654103] [@] pin_ctrl(act(1), pin(131), val(0), nm(pdaf sen_rst low)
+7572:[  378.654117] [@] pin_ctrl(act(1), pin(134), val(1), nm(pdaf gpio_cam_avdd_en)
+7573:[  378.654126] [@] pin_ctrl(act(1), pin(145), val(1), nm(pdaf gpio_core_en)
+7574:[  378.654134] [@] pin_ctrl(act(1), pin(138), val(1), nm(pdaf gpio_cam_af_en)
+7575:[  378.654143] [@] pin_ctrl(act(5), pin(0), val(1), nm(VDDIO_1.8V_CAM)
+7576:[  378.654152] [@] pin_ctrl(act(1), pin(131), val(1), nm(pdaf sen_rst high)
+7577:[  378.654160] [@] pin_ctrl(act(4), pin(0), val(2), nm(pin)
+7658:[  379.019176] [@]SETFILE version : 161212_S5K3P8_PD_LSI_21631 2018/03/23/14:39 E7880
+7915:[  379.337713] [@]SETFILE version : 161212_S5K3P8_PD_LSI_21631 2018/03/23/14:39 E7880
+8102:[  381.070197] [@] pin_ctrl(act(1), pin(138), val(0), nm(pdaf gpio_cam_af_en)
+8103:[  381.070216] [@] pin_ctrl(act(4), pin(0), val(1), nm(pin)
+8104:[  381.070234] [@] pin_ctrl(act(0), pin(0), val(1), nm(pin_none)
+8105:[  381.070251] [@] pin_ctrl(act(1), pin(131), val(0), nm(pdaf sen_rst)
+8106:[  381.070268] [@] pin_ctrl(act(5), pin(0), val(0), nm(VDDIO_1.8V_CAM)
+8107:[  381.070285] [@] pin_ctrl(act(1), pin(145), val(0), nm(pdaf gpio_core_en)
+8108:[  381.070302] [@] pin_ctrl(act(1), pin(134), val(0), nm(pdaf gpio_cam_avdd_en)
+8142:[  381.165603] [@][1][SEN:D] fimc_is_sensor_open():0
+8143:[  381.167891] [@] pin_ctrl(act(1), pin(140), val(0), nm(sen_rst low)
+8144:[  381.167923] [@] pin_ctrl(act(1), pin(133), val(1), nm(gpio_cam_avdd_en)
+8145:[  381.167936] [@] pin_ctrl(act(1), pin(141), val(1), nm(gpio_core_en)
+8146:[  381.167948] [@] pin_ctrl(act(5), pin(0), val(1), nm(VDDIO_1.8V_CAM)
+8147:[  381.167960] [@] pin_ctrl(act(1), pin(140), val(1), nm(sen_rst high)
+8148:[  381.167972] [@] pin_ctrl(act(4), pin(0), val(2), nm(pin)
+8229:[  381.358510] [@]SETFILE version : 190412_S5K3P8_LSI_21631 2019/04/12/18:38 E7880
+8467:[  381.651751] [@]SETFILE version : 190412_S5K3P8_LSI_21631 2019/04/12/18:38 E7880

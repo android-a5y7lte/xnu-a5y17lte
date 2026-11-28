@@ -1,0 +1,4 @@
+/system/etc/classpaths
+/system/etc/classpaths/systemserverclasspath.pb
+/system/etc/classpaths/bootclasspath.pb
+NG

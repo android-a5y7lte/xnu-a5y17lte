@@ -1,0 +1,5 @@
+ gpio-16  (mcu_ap_int1         ) in  hi IRQ
+ gpio-30  (mcu_ap_int2         ) in  hi    
+ gpio-118 (ap_mcu_int          ) out hi    
+ gpio-120 (mcu_boot0           ) out lo    
+ gpio-163 (mcu_rst             ) out hi    

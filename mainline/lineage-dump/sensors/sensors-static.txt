@@ -1,0 +1,21 @@
+== accelerometer_sensor: name=K6DS3TR vendor=STM files=calibration lowpassfilter name power raw_data reactive_alert selftest subsystem uevent vendor 
+== barometer_sensor: name=LPS25H vendor=STM files=calibration eeprom_check name power sea_level_pressure subsystem temperature uevent vendor 
+== gyro_sensor: name=K6DS3TR vendor=STM files=name power power_off power_on selftest selftest_dps subsystem temperature uevent vendor 
+== light_sensor: name=TMD3725 vendor=AMS files=coef lux name power raw_data subsystem uevent vendor 
+== magnetic_sensor: name=AK09916C vendor=AKM files=adc ak09911_asa dac hw_offset logging_data matrix name power raw_data selftest status subsystem uevent vendor 
+== proximity_sensor: name=TMD3725 vendor=AMS files=barcode_emul_en name power prox_avg prox_probe prox_trim raw_data subsystem thresh_detect_high thresh_detect_low thresh_high thresh_low uevent vendor 
+== ssp_sensor: name= vendor= files=accel_poll_delay debug_enable enable enable_irq game_rot_poll_delay gyro_poll_delay light_poll_delay mag_poll_delay mcu_dump mcu_name mcu_reset mcu_rev mcu_sleep_test mcu_test mcu_update mcu_update2 mcu_update_ums pickup_poll_delay power pressure_poll_delay prox_poll_delay rot_poll_delay send_instruction sensor_axis sensor_dot sensor_dump sensor_state sig_motion_poll_delay ssp_flush step_cnt_poll_delay step_det_poll_delay subsystem tilt_poll_delay uevent uncal_gyro_poll_delay uncal_mag_poll_delay 
+
+ssp_sensor:
+mcu_rev=ST0118011800,ST0118011800
+mcu_name=STM32F410TBY6TR
+mcu_test=STM32F410TBY6TR,NG,OK
+mcu_reset=OK
+
+accelerometer_sensor/raw_data: 9,6,4077
+gyro_sensor/temperature: 0
+magnetic_sensor/raw_data: -1,-1,-1
+proximity_sensor/raw_data: 8
+light_sensor/lux: 0,0,0,0,0,0
+light_sensor/raw_data: 0,0,0,0,0,0
+barometer_sensor/temperature: 42.50
