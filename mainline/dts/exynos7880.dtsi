@@ -15,6 +15,7 @@
 
 #include <dt-bindings/clock/samsung,exynos7870-cmu.h>
 #include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/sound/samsung-i2s.h>
 
 / {
 	compatible = "samsung,exynos7880";
@@ -279,6 +280,17 @@
 		clock-output-names = "dispaud_apb_fixed";
 	};
 
+	/*
+	 * The I2S block's RCLK source mux (IISMOD bit 10, EVIDENCE 137/138): 0 = the APB bus clock (166.56 MHz here: DISPAUD_BUS 333 MHz / 2),
+	 * 1 = the MI2S clock from AUD_PLL (98.304 MHz = 2048 x 48 kHz). The driver must use the second one.
+	 */
+	clk_dispaud_i2s_bus: clock-dispaud-i2s-bus {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <166560000>;
+		clock-output-names = "dispaud_i2s_bus_fixed";
+	};
+
 	clk_dispaud_mi2s: clock-dispaud-mi2s {
 		compatible = "fixed-clock";
 		#clock-cells = <0>;
@@ -456,13 +468,16 @@
 
 		/* [D] i2s0: i2s@148a0000, SPI 69, tx/rx on adma 0/2; the vendor block is "samsung,i2s-v5", mainline's Exynos7 driver is the nearest match (to be checked) */
 		i2s0: i2s@148a0000 {
-			compatible = "samsung,exynos7-i2s";
+			compatible = "samsung,exynos5420-i2s";
 			reg = <0x148a0000 0x100>;
 			interrupts = <GIC_SPI 69 IRQ_TYPE_LEVEL_HIGH>;
 			dmas = <&adma 0>, <&adma 2>;
 			dma-names = "tx", "rx";
-			clocks = <&clk_dispaud_apb>, <&clk_dispaud_mi2s>, <&clk_dispaud_mi2s>;
+			clocks = <&clk_dispaud_apb>, <&clk_dispaud_i2s_bus>, <&clk_dispaud_mi2s>;
 			clock-names = "iis", "i2s_opclk0", "i2s_opclk1";
+			#clock-cells = <1>;
+			assigned-clocks = <&i2s0 CLK_I2S_RCLK_SRC>;
+			assigned-clock-parents = <&clk_dispaud_mi2s>;
 			#sound-dai-cells = <1>;
 			status = "disabled";
 		};
