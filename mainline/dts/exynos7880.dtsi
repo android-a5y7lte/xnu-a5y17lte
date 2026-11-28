@@ -62,6 +62,8 @@
 			compatible = "arm,cortex-a53";
 			reg = <0x0>;
 			enable-method = "psci";
+			clocks = <&cmu_cpucl0 CLK_CPUCL0_CLK>;
+			operating-points-v2 = <&cpucl0_opp_table>;
 		};
 
 		cpu1: cpu@1 {
@@ -69,6 +71,8 @@
 			compatible = "arm,cortex-a53";
 			reg = <0x1>;
 			enable-method = "psci";
+			clocks = <&cmu_cpucl0 CLK_CPUCL0_CLK>;
+			operating-points-v2 = <&cpucl0_opp_table>;
 		};
 
 		cpu2: cpu@2 {
@@ -76,6 +80,8 @@
 			compatible = "arm,cortex-a53";
 			reg = <0x2>;
 			enable-method = "psci";
+			clocks = <&cmu_cpucl0 CLK_CPUCL0_CLK>;
+			operating-points-v2 = <&cpucl0_opp_table>;
 		};
 
 		cpu3: cpu@3 {
@@ -83,6 +89,8 @@
 			compatible = "arm,cortex-a53";
 			reg = <0x3>;
 			enable-method = "psci";
+			clocks = <&cmu_cpucl0 CLK_CPUCL0_CLK>;
+			operating-points-v2 = <&cpucl0_opp_table>;
 		};
 
 		cpu4: cpu@100 {
@@ -90,6 +98,8 @@
 			compatible = "arm,cortex-a53";
 			reg = <0x100>;
 			enable-method = "psci";
+			clocks = <&cmu_cpucl1 CLK_CPUCL1_CLK>;
+			operating-points-v2 = <&cpucl1_opp_table>;
 		};
 
 		cpu5: cpu@101 {
@@ -97,6 +107,8 @@
 			compatible = "arm,cortex-a53";
 			reg = <0x101>;
 			enable-method = "psci";
+			clocks = <&cmu_cpucl1 CLK_CPUCL1_CLK>;
+			operating-points-v2 = <&cpucl1_opp_table>;
 		};
 
 		cpu6: cpu@102 {
@@ -104,6 +116,8 @@
 			compatible = "arm,cortex-a53";
 			reg = <0x102>;
 			enable-method = "psci";
+			clocks = <&cmu_cpucl1 CLK_CPUCL1_CLK>;
+			operating-points-v2 = <&cpucl1_opp_table>;
 		};
 
 		cpu7: cpu@103 {
@@ -111,6 +125,8 @@
 			compatible = "arm,cortex-a53";
 			reg = <0x103>;
 			enable-method = "psci";
+			clocks = <&cmu_cpucl1 CLK_CPUCL1_CLK>;
+			operating-points-v2 = <&cpucl1_opp_table>;
 		};
 	};
 
@@ -190,6 +206,28 @@
 		#clock-cells = <0>;
 		clock-frequency = <399750000>;
 		clock-output-names = "gout_mif_cmu_g3d_switch";
+	};
+
+	/*
+	 * CMU_CCORE CLKCMU_CPUCL0_SWITCH (the clock the CPU cluster runs from while its PLL relocks): no CCORE
+	 * clock driver yet. Measured on the phone (EVIDENCE 126): divider 0 (/1) of BUS_PLL/2 = 799.5 MHz, gate on.
+	 */
+	clk_ccore_cpucl0_switch: clock-ccore-cpucl0-switch {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <799500000>;
+		clock-output-names = "gout_mif_cmu_cpucl0_switch";
+	};
+
+	/*
+	 * CMU_CCORE CLKCMU_CPUCL1_SWITCH (the clock the CPU cluster runs from while its PLL relocks): no CCORE
+	 * clock driver yet. Measured on the phone (EVIDENCE 126): divider 0 (/1) of BUS_PLL/2 = 799.5 MHz, gate on.
+	 */
+	clk_ccore_cpucl1_switch: clock-ccore-cpucl1-switch {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <799500000>;
+		clock-output-names = "gout_mif_cmu_cpucl1_switch";
 	};
 
 	/*
@@ -541,6 +579,24 @@
 				 <&clk_ccore_fsys_usb20drd>;
 		};
 
+		cmu_cpucl0: clock-controller@10900000 {
+			compatible = "samsung,exynos7880-cmu-cpucl0";
+			reg = <0x10900000 0x1000>;
+			#clock-cells = <1>;
+
+			clock-names = "oscclk", "switch";
+			clocks = <&oscclk>, <&clk_ccore_cpucl0_switch>;
+		};
+
+		cmu_cpucl1: clock-controller@10800000 {
+			compatible = "samsung,exynos7880-cmu-cpucl1";
+			reg = <0x10800000 0x1000>;
+			#clock-cells = <1>;
+
+			clock-names = "oscclk", "switch";
+			clocks = <&oscclk>, <&clk_ccore_cpucl1_switch>;
+		};
+
 		/*
 		 * [P] CMU_G3D at 0x11460000, same registers as the Exynos7870 one
 		 * (checked against S5E7880-cmusfr.h). S-Boot leaves the G3D power domain
@@ -594,6 +650,135 @@
 	 * Only that first point is described: the PLL and the real CMU_CCORE
 	 * switch clock are not under Linux control yet.
 	 */
+	/*
+	 * CPU operating points (vendor table, arch/arm64/boot/dts/exynos7880.dtsi of the reference tree: 17 steps up to
+	 * 2002 MHz at 1.2 V). Capped at 1482 MHz / 1.1 V for now: no thermal driver yet, the faster steps (1586-2002 MHz) come
+	 * after thermal testing. S-Boot leaves both clusters at 1014 MHz / 800 mV (EVIDENCE 124, 126).
+	 */
+	cpucl0_opp_table: opp-table-cpucl0 {
+		compatible = "operating-points-v2";
+		opp-shared;
+		/* conservative transition time: PLL relock + supply settling */
+		clock-latency-ns = <300000>;
+
+		opp-1482000000 {
+			opp-hz = /bits/ 64 <1482000000>;
+			opp-microvolt = <1100000>;
+		};
+
+		opp-1352000000 {
+			opp-hz = /bits/ 64 <1352000000>;
+			opp-microvolt = <900000>;
+		};
+
+		opp-1241500000 {
+			opp-hz = /bits/ 64 <1241500000>;
+			opp-microvolt = <900000>;
+		};
+
+		opp-1144000000 {
+			opp-hz = /bits/ 64 <1144000000>;
+			opp-microvolt = <900000>;
+		};
+
+		opp-1014000000 {
+			opp-hz = /bits/ 64 <1014000000>;
+			opp-microvolt = <800000>;
+		};
+
+		opp-962000000 {
+			opp-hz = /bits/ 64 <962000000>;
+			opp-microvolt = <800000>;
+		};
+
+		opp-845000000 {
+			opp-hz = /bits/ 64 <845000000>;
+			opp-microvolt = <800000>;
+		};
+
+		opp-756600000 {
+			opp-hz = /bits/ 64 <756600000>;
+			opp-microvolt = <800000>;
+		};
+
+		opp-676000000 {
+			opp-hz = /bits/ 64 <676000000>;
+			opp-microvolt = <800000>;
+		};
+
+		opp-546000000 {
+			opp-hz = /bits/ 64 <546000000>;
+			opp-microvolt = <800000>;
+		};
+
+		opp-448500000 {
+			opp-hz = /bits/ 64 <448500000>;
+			opp-microvolt = <800000>;
+		};
+	};
+
+	cpucl1_opp_table: opp-table-cpucl1 {
+		compatible = "operating-points-v2";
+		opp-shared;
+		/* conservative transition time: PLL relock + supply settling */
+		clock-latency-ns = <300000>;
+
+		opp-1482000000 {
+			opp-hz = /bits/ 64 <1482000000>;
+			opp-microvolt = <1100000>;
+		};
+
+		opp-1352000000 {
+			opp-hz = /bits/ 64 <1352000000>;
+			opp-microvolt = <900000>;
+		};
+
+		opp-1241500000 {
+			opp-hz = /bits/ 64 <1241500000>;
+			opp-microvolt = <900000>;
+		};
+
+		opp-1144000000 {
+			opp-hz = /bits/ 64 <1144000000>;
+			opp-microvolt = <900000>;
+		};
+
+		opp-1014000000 {
+			opp-hz = /bits/ 64 <1014000000>;
+			opp-microvolt = <800000>;
+		};
+
+		opp-962000000 {
+			opp-hz = /bits/ 64 <962000000>;
+			opp-microvolt = <800000>;
+		};
+
+		opp-845000000 {
+			opp-hz = /bits/ 64 <845000000>;
+			opp-microvolt = <800000>;
+		};
+
+		opp-756600000 {
+			opp-hz = /bits/ 64 <756600000>;
+			opp-microvolt = <800000>;
+		};
+
+		opp-676000000 {
+			opp-hz = /bits/ 64 <676000000>;
+			opp-microvolt = <800000>;
+		};
+
+		opp-546000000 {
+			opp-hz = /bits/ 64 <546000000>;
+			opp-microvolt = <800000>;
+		};
+
+		opp-448500000 {
+			opp-hz = /bits/ 64 <448500000>;
+			opp-microvolt = <800000>;
+		};
+	};
+
 	gpu_opp_table: opp-table-gpu {
 		compatible = "operating-points-v2";
 

@@ -507,6 +507,19 @@
 			 * always-on). S-Boot leaves it enabled at about 0.71 V (code 0x22); the GPU
 			 * operating point asks for 0.9 V.
 			 */
+			/*
+			 * CPU supply of both clusters. S-Boot leaves it at 793.75 mV (code 0x3f) in enable mode 01 (B1CTRL1 = 0x59);
+			 * no always-on/boot-on on purpose: regulator_enable() would rewrite the enable field to 11 (EVIDENCE 126).
+			 * Window 700 mV (vendor lowest) .. 1100 mV (cap of the OPP table); settling time for the ramp.
+			 */
+			buck1: buck1 {
+				regulator-name = "vdd_cpu";
+				regulator-min-microvolt = <700000>;
+				regulator-max-microvolt = <1100000>;
+				regulator-settling-time-up-us = <150>;
+				regulator-settling-time-down-us = <150>;
+			};
+
 			buck3: buck3 {
 				regulator-name = "vdd_g3d";
 				regulator-min-microvolt = <500000>;
@@ -748,4 +761,36 @@
 &gpu {
 	mali-supply = <&buck3>;
 	status = "okay";
+};
+
+&cpu0 {
+	cpu-supply = <&buck1>;
+};
+
+&cpu1 {
+	cpu-supply = <&buck1>;
+};
+
+&cpu2 {
+	cpu-supply = <&buck1>;
+};
+
+&cpu3 {
+	cpu-supply = <&buck1>;
+};
+
+&cpu4 {
+	cpu-supply = <&buck1>;
+};
+
+&cpu5 {
+	cpu-supply = <&buck1>;
+};
+
+&cpu6 {
+	cpu-supply = <&buck1>;
+};
+
+&cpu7 {
+	cpu-supply = <&buck1>;
 };

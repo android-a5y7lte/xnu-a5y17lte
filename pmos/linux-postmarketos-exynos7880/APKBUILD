@@ -7,7 +7,7 @@
 maintainer="Jimmy <fakeandroit@gmail.com>"
 pkgname=linux-postmarketos-exynos7880
 pkgver=7.2
-pkgrel=13
+pkgrel=14
 pkgdesc="Mainline kernel for Samsung Exynos 7880 devices (Galaxy A5 2017)"
 arch="aarch64"
 _carch="arm64"
@@ -70,6 +70,9 @@ source="
 	0034-drm-panfrost-enable-the-MMU-interrupts-at-init.patch
 	0035-drm-panfrost-unmask-a-faulty-AS-after-clearing-its-f.patch
 	0036-drm-tiny-exynos7880-decon-accept-source-buffers-with.patch
+	0037-dt-bindings-clock-samsung-exynos7870-cmu-add-Exynos7.patch
+	0038-clk-samsung-clk-cpu-add-the-Exynos7880-CPU-clock-lay.patch
+	0039-clk-samsung-exynos7870-add-the-Exynos7880-CMU_CPUCL0.patch
 	exynos7880.dtsi
 	exynos7880-pinctrl.dtsi
 	exynos7880-a5y17lte.dts

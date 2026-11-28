@@ -1,0 +1,184 @@
+From 60ec82e0ffa81878d52517eee9379b0119ee2779 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sat, 28 Nov 2026 10:27:16 +0200
+Subject: [PATCH 2/3] clk: samsung: clk-cpu: add the Exynos7880 CPU clock
+ layout
+
+The Exynos7880 CMU_CPUCLx selects the CPU clock with a mux at 0x208
+(bit 12: PLL path or the CCORE switch path, status in 0x608). Add a
+layout that, like the Exynos850 one, moves the cores to the switch path
+while the PLL relocks. The divider that feeds the derived clocks (ACLK,
+PCLK, ATCLK, ...) is raised before a frequency increase and lowered
+after a decrease, so those clocks never exceed the rates the bootloader
+runs them at.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/clk/samsung/clk-cpu.c | 124 ++++++++++++++++++++++++++++++++++
+ drivers/clk/samsung/clk-cpu.h |   2 +
+ 2 files changed, 126 insertions(+)
+
+diff --git a/drivers/clk/samsung/clk-cpu.c b/drivers/clk/samsung/clk-cpu.c
+index ffc33e5de..470211b38 100644
+--- a/drivers/clk/samsung/clk-cpu.c
++++ b/drivers/clk/samsung/clk-cpu.c
+@@ -577,6 +577,125 @@ static int exynos_cpuclk_determine_rate(struct clk_hw *hw,
+ 	return 0;
+ }
+ 
++/* ---- Exynos7880 ---------------------------------------------------------- */
++
++/*
++ * CMU_CPUCL0/1 of the Exynos7880: the CPU clock is the output of CLK_CON_MUX_CLK_CPUCLx (0x208, select
++ * bit 12: 0 = PLL path, 1 = CCORE switch path; status in 0x608, bits 13:12 = 1 << select). Like on the
++ * Exynos850 the dividers inside the block (CLK_CON_DIV_CLK_CPUCLx_1 at 0x400 divides everything below the
++ * mux: ACLK, PCLK, ATCLK, ...) only protect the derived clocks: the cores run at the mux output. While the
++ * PLL relocks the cores run from the switch path (799.5 MHz at boot), the divider is raised before a
++ * frequency increase and lowered after a decrease, so the derived clocks never exceed the rate S-Boot runs
++ * them at (CPU 1014 MHz, DIV_1 ratio 1).
++ */
++#define E7880_MUX_SEL_ALT	BIT(12)
++#define E7880_MUX_STAT_SHIFT	12
++#define E7880_MUX_STAT_MASK	0x3
++#define E7880_MUX_STAT_PLL	0x1
++#define E7880_MUX_STAT_ALT	0x2
++#define E7880_DIV_RATIO_MASK	GENMASK(2, 0)
++#define E7880_DIV_BUSY_MASK	BIT(25)
++#define E7880_OSCCLK		(26 * MHZ)
++
++static const struct exynos_cpuclk_regs e7880_cpuclk_regs = {
++	.mux		= 0x208,
++	.mux_stat	= 0x608,
++	.divs		= { 0x400 },
++};
++
++static int e7880_cpuclk_set_div(struct exynos_cpuclk *cpuclk, unsigned long div)
++{
++	const struct exynos_cpuclk_regs * const regs = cpuclk->chip->regs;
++	void __iomem *reg = cpuclk->base + regs->divs[0];
++	u32 val;
++
++	val = readl(reg);
++	val = (val & ~E7880_DIV_RATIO_MASK) | (div & E7880_DIV_RATIO_MASK);
++	writel(val, reg);
++	wait_until_divider_stable(reg, E7880_DIV_BUSY_MASK);
++
++	return 0;
++}
++
++static const struct exynos_cpuclk_cfg_data *
++e7880_cpuclk_find_cfg(struct exynos_cpuclk *cpuclk, unsigned long rate)
++{
++	const struct exynos_cpuclk_cfg_data *cfg_data = cpuclk->cfg;
++
++	for (; cfg_data->prate; cfg_data++)
++		if (cfg_data->prate * 1000 == rate)
++			return cfg_data;
++
++	return NULL;
++}
++
++static int e7880_cpuclk_pre_rate_change(struct clk_notifier_data *ndata,
++					struct exynos_cpuclk *cpuclk)
++{
++	const struct exynos_cpuclk_regs * const regs = cpuclk->chip->regs;
++	const struct exynos_cpuclk_cfg_data *cfg_data;
++	void __iomem *base = cpuclk->base;
++	unsigned long flags;
++	u32 mux_reg;
++
++	/* No actions are needed when switching to or from OSCCLK parent */
++	if (ndata->new_rate == E7880_OSCCLK || ndata->old_rate == E7880_OSCCLK)
++		return 0;
++
++	cfg_data = e7880_cpuclk_find_cfg(cpuclk, ndata->new_rate);
++	if (!cfg_data)
++		return -EINVAL;
++
++	spin_lock_irqsave(cpuclk->lock, flags);
++
++	/* Going up: divide the derived clocks more before the cores get faster */
++	if (ndata->new_rate > ndata->old_rate)
++		e7880_cpuclk_set_div(cpuclk, cfg_data->div0);
++
++	/* Run the cores from the switch path while the PLL relocks */
++	mux_reg = readl(base + regs->mux);
++	writel(mux_reg | E7880_MUX_SEL_ALT, base + regs->mux);
++	wait_until_mux_stable(base + regs->mux_stat, E7880_MUX_STAT_SHIFT,
++			      E7880_MUX_STAT_MASK, E7880_MUX_STAT_ALT);
++
++	spin_unlock_irqrestore(cpuclk->lock, flags);
++
++	return 0;
++}
++
++static int e7880_cpuclk_post_rate_change(struct clk_notifier_data *ndata,
++					 struct exynos_cpuclk *cpuclk)
++{
++	const struct exynos_cpuclk_regs * const regs = cpuclk->chip->regs;
++	const struct exynos_cpuclk_cfg_data *cfg_data;
++	void __iomem *base = cpuclk->base;
++	unsigned long flags;
++	u32 mux_reg;
++
++	if (ndata->new_rate == E7880_OSCCLK || ndata->old_rate == E7880_OSCCLK)
++		return 0;
++
++	cfg_data = e7880_cpuclk_find_cfg(cpuclk, ndata->new_rate);
++	if (!cfg_data)
++		return -EINVAL;
++
++	spin_lock_irqsave(cpuclk->lock, flags);
++
++	/* Back to the PLL path */
++	mux_reg = readl(base + regs->mux);
++	writel(mux_reg & ~E7880_MUX_SEL_ALT, base + regs->mux);
++	wait_until_mux_stable(base + regs->mux_stat, E7880_MUX_STAT_SHIFT,
++			      E7880_MUX_STAT_MASK, E7880_MUX_STAT_PLL);
++
++	/* Going down: the derived clocks may run faster again now */
++	if (ndata->new_rate <= ndata->old_rate)
++		e7880_cpuclk_set_div(cpuclk, cfg_data->div0);
++
++	spin_unlock_irqrestore(cpuclk->lock, flags);
++
++	return 0;
++}
++
+ /* Common recalc rate callback usable for all types of CPU clocks */
+ static unsigned long exynos_cpuclk_recalc_rate(struct clk_hw *hw,
+ 					       unsigned long parent_rate)
+@@ -638,6 +757,11 @@ static const struct exynos_cpuclk_chip exynos_clkcpu_chips[] = {
+ 		.pre_rate_cb	= exynos850_cpuclk_pre_rate_change,
+ 		.post_rate_cb	= exynos850_cpuclk_post_rate_change,
+ 	},
++	[CPUCLK_LAYOUT_E7880] = {
++		.regs		= &e7880_cpuclk_regs,
++		.pre_rate_cb	= e7880_cpuclk_pre_rate_change,
++		.post_rate_cb	= e7880_cpuclk_post_rate_change,
++	},
+ };
+ 
+ /* helper function to register a CPU clock */
+diff --git a/drivers/clk/samsung/clk-cpu.h b/drivers/clk/samsung/clk-cpu.h
+index 892843611..f8f37f31c 100644
+--- a/drivers/clk/samsung/clk-cpu.h
++++ b/drivers/clk/samsung/clk-cpu.h
+@@ -19,12 +19,14 @@
+  * @CPUCLK_LAYOUT_E5433: Exynos5433 compatible layout
+  * @CPUCLK_LAYOUT_E850_CL0: Exynos850 cluster 0 compatible layout
+  * @CPUCLK_LAYOUT_E850_CL1: Exynos850 cluster 1 compatible layout
++ * @CPUCLK_LAYOUT_E7880: Exynos7880 cluster 0 and 1 compatible layout
+  */
+ enum exynos_cpuclk_layout {
+ 	CPUCLK_LAYOUT_E4210,
+ 	CPUCLK_LAYOUT_E5433,
+ 	CPUCLK_LAYOUT_E850_CL0,
+ 	CPUCLK_LAYOUT_E850_CL1,
++	CPUCLK_LAYOUT_E7880,
+ };
+ 
+ /**
+-- 
+2.43.0
+

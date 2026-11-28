@@ -1,0 +1,189 @@
+From 71ac8415605ac35cf83995a566f055eb84628ac6 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sat, 28 Nov 2026 10:27:16 +0200
+Subject: [PATCH 3/3] clk: samsung: exynos7870: add the Exynos7880 CMU_CPUCL0/1
+ clocks
+
+Register the CPU cluster clock blocks of the Exynos7880: the 1417x PLL
+with a rate table (26 MHz input, VCO kept at 1 to 2 GHz), the PLL and
+switch-user muxes, and the CPU clock using the new CPUCLK_LAYOUT_E7880.
+The bootloader leaves both clusters at 1014 MHz (M=117 P=3 S=0).
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/clk/samsung/clk-exynos7870.c | 145 +++++++++++++++++++++++++++
+ 1 file changed, 145 insertions(+)
+
+diff --git a/drivers/clk/samsung/clk-exynos7870.c b/drivers/clk/samsung/clk-exynos7870.c
+index fd39ec778..ff98fa419 100644
+--- a/drivers/clk/samsung/clk-exynos7870.c
++++ b/drivers/clk/samsung/clk-exynos7870.c
+@@ -13,6 +13,7 @@
+ #include <dt-bindings/clock/samsung,exynos7870-cmu.h>
+ 
+ #include "clk.h"
++#include "clk-cpu.h"
+ #include "clk-exynos-arm64.h"
+ 
+ /*
+@@ -1249,6 +1250,144 @@ static const struct samsung_cmu_info g3d_cmu_info __initconst = {
+ 	.nr_clk_ids		= G3D_NR_CLK,
+ };
+ 
++/*
++ * Register offsets for CMU_CPUCL0 (0x10900000) and CMU_CPUCL1 (0x10800000, same layout)
++ */
++#define PLL_LOCKTIME_CPUCL_PLL		0x0000
++#define PLL_CON0_CPUCL_PLL		0x0100
++#define CLK_CON_MUX_CPUCL_PLL		0x0200
++#define CLK_CON_MUX_CPUCL_SWITCH_USER	0x0204
++#define CLK_CON_MUX_CPUCL_CLK		0x0208
++#define CLK_CON_DIV_CPUCL_CLK_1		0x0400
++#define CLK_CON_DIV_CPUCL_CLK_2		0x0404
++#define CLK_CON_DIV_CPUCL_ACLK		0x0408
++#define CLK_CON_DIV_CPUCL_PCLK		0x040c
++#define CLK_CON_DIV_CPUCL_ATCLK		0x0410
++#define CLK_CON_DIV_CPUCL_PCLKDBG	0x0414
++#define CLK_CON_DIV_CPUCL_CNTCLK	0x0418
++#define CLK_CON_DIV_CPUCL_RUN_MONITOR	0x041c
++#define CLK_CON_DIV_CPUCL_HPM		0x0420
++#define CLK_CON_DIV_CPUCL_PLL		0x0424
++
++static const unsigned long cpucl_clk_regs[] __initconst = {
++	PLL_LOCKTIME_CPUCL_PLL,
++	PLL_CON0_CPUCL_PLL,
++	CLK_CON_MUX_CPUCL_PLL,
++	CLK_CON_MUX_CPUCL_SWITCH_USER,
++	CLK_CON_MUX_CPUCL_CLK,
++	CLK_CON_DIV_CPUCL_CLK_1,
++	CLK_CON_DIV_CPUCL_CLK_2,
++	CLK_CON_DIV_CPUCL_ACLK,
++	CLK_CON_DIV_CPUCL_PCLK,
++	CLK_CON_DIV_CPUCL_ATCLK,
++	CLK_CON_DIV_CPUCL_PCLKDBG,
++	CLK_CON_DIV_CPUCL_CNTCLK,
++	CLK_CON_DIV_CPUCL_RUN_MONITOR,
++	CLK_CON_DIV_CPUCL_HPM,
++	CLK_CON_DIV_CPUCL_PLL,
++};
++
++/*
++ * PLL (26 MHz input): rate = 26 MHz * M / (P * 2^S). The VCO (26 MHz * M / P) is kept between 1 and 2 GHz,
++ * like the vendor table (lowest VCO seen there: 1001 MHz). 1014 MHz is what S-Boot leaves running.
++ */
++static const struct samsung_pll_rate_table cpucl_pll_rates[] __initconst = {
++	PLL_35XX_RATE(26 * MHZ, 1482000000, 171, 3, 0),
++	PLL_35XX_RATE(26 * MHZ, 1352000000, 156, 3, 0),
++	PLL_35XX_RATE(26 * MHZ, 1241500000, 191, 4, 0),
++	PLL_35XX_RATE(26 * MHZ, 1144000000, 132, 3, 0),
++	PLL_35XX_RATE(26 * MHZ, 1014000000, 117, 3, 0),
++	PLL_35XX_RATE(26 * MHZ,  962000000, 222, 3, 1),
++	PLL_35XX_RATE(26 * MHZ,  845000000, 195, 3, 1),
++	PLL_35XX_RATE(26 * MHZ,  756600000, 291, 5, 1),
++	PLL_35XX_RATE(26 * MHZ,  676000000, 156, 3, 1),
++	PLL_35XX_RATE(26 * MHZ,  546000000, 126, 3, 1),
++	PLL_35XX_RATE(26 * MHZ,  448500000, 207, 3, 2),
++};
++
++/*
++ * CLK_CON_DIV_CLK_CPUCLx_1 (value = ratio - 1) for each CPU rate (kHz): ratio 1 up to the 1014 MHz S-Boot runs
++ * at, ratio 2 above, so ACLK/PCLK/ATCLK/... never exceed their boot rates.
++ */
++static const struct exynos_cpuclk_cfg_data cpucl_cfg_data[] __initconst = {
++	{ 1482000, 1 }, { 1352000, 1 }, { 1241500, 1 }, { 1144000, 1 },
++	{ 1014000, 0 }, {  962000, 0 }, {  845000, 0 }, {  756600, 0 },
++	{  676000, 0 }, {  546000, 0 }, {  448500, 0 },
++	{ 0 }
++};
++
++PNAME(mout_cpucl0_pll_p)		= { "oscclk", "fout_cpucl0_pll" };
++PNAME(mout_cpucl0_switch_user_p)	= { "oscclk", "gout_mif_cmu_cpucl0_switch" };
++
++static const struct samsung_pll_clock cpucl0_pll_clks[] __initconst = {
++	PLL(pll_1417x, CLK_FOUT_CPUCL0_PLL, "fout_cpucl0_pll", "oscclk",
++	    PLL_LOCKTIME_CPUCL_PLL, PLL_CON0_CPUCL_PLL, cpucl_pll_rates),
++};
++
++static const struct samsung_mux_clock cpucl0_mux_clks[] __initconst = {
++	MUX_F(CLK_MOUT_CPUCL0_PLL, "mout_cpucl0_pll", mout_cpucl0_pll_p,
++	      CLK_CON_MUX_CPUCL_PLL, 12, 1,
++	      CLK_SET_RATE_PARENT | CLK_SET_RATE_NO_REPARENT | CLK_RECALC_NEW_RATES, 0),
++	MUX_F(CLK_MOUT_CPUCL0_SWITCH_USER, "mout_cpucl0_switch_user",
++	      mout_cpucl0_switch_user_p, CLK_CON_MUX_CPUCL_SWITCH_USER, 12, 1,
++	      CLK_SET_RATE_PARENT, 0),
++};
++
++/* The core clock: mux CLK_CON_MUX_CPUCL_CLK is driven by the notifiers of the CPU clock (clk-cpu.c) */
++static const struct samsung_cpu_clock cpucl0_cpu_clks[] __initconst = {
++	CPU_CLK(CLK_CPUCL0_CLK, "cpucl0_clk", CLK_MOUT_CPUCL0_PLL,
++		CLK_MOUT_CPUCL0_SWITCH_USER, 0, 0x0, CPUCLK_LAYOUT_E7880,
++		cpucl_cfg_data),
++};
++
++static const struct samsung_cmu_info cpucl0_cmu_info __initconst = {
++	.pll_clks		= cpucl0_pll_clks,
++	.nr_pll_clks		= ARRAY_SIZE(cpucl0_pll_clks),
++	.mux_clks		= cpucl0_mux_clks,
++	.nr_mux_clks		= ARRAY_SIZE(cpucl0_mux_clks),
++	.cpu_clks		= cpucl0_cpu_clks,
++	.nr_cpu_clks		= ARRAY_SIZE(cpucl0_cpu_clks),
++	.clk_regs		= cpucl_clk_regs,
++	.nr_clk_regs		= ARRAY_SIZE(cpucl_clk_regs),
++	.nr_clk_ids		= CPUCL0_NR_CLK,
++};
++
++PNAME(mout_cpucl1_pll_p)		= { "oscclk", "fout_cpucl1_pll" };
++PNAME(mout_cpucl1_switch_user_p)	= { "oscclk", "gout_mif_cmu_cpucl1_switch" };
++
++static const struct samsung_pll_clock cpucl1_pll_clks[] __initconst = {
++	PLL(pll_1417x, CLK_FOUT_CPUCL1_PLL, "fout_cpucl1_pll", "oscclk",
++	    PLL_LOCKTIME_CPUCL_PLL, PLL_CON0_CPUCL_PLL, cpucl_pll_rates),
++};
++
++static const struct samsung_mux_clock cpucl1_mux_clks[] __initconst = {
++	MUX_F(CLK_MOUT_CPUCL1_PLL, "mout_cpucl1_pll", mout_cpucl1_pll_p,
++	      CLK_CON_MUX_CPUCL_PLL, 12, 1,
++	      CLK_SET_RATE_PARENT | CLK_SET_RATE_NO_REPARENT | CLK_RECALC_NEW_RATES, 0),
++	MUX_F(CLK_MOUT_CPUCL1_SWITCH_USER, "mout_cpucl1_switch_user",
++	      mout_cpucl1_switch_user_p, CLK_CON_MUX_CPUCL_SWITCH_USER, 12, 1,
++	      CLK_SET_RATE_PARENT, 0),
++};
++
++/* The core clock: mux CLK_CON_MUX_CPUCL_CLK is driven by the notifiers of the CPU clock (clk-cpu.c) */
++static const struct samsung_cpu_clock cpucl1_cpu_clks[] __initconst = {
++	CPU_CLK(CLK_CPUCL1_CLK, "cpucl1_clk", CLK_MOUT_CPUCL1_PLL,
++		CLK_MOUT_CPUCL1_SWITCH_USER, 0, 0x0, CPUCLK_LAYOUT_E7880,
++		cpucl_cfg_data),
++};
++
++static const struct samsung_cmu_info cpucl1_cmu_info __initconst = {
++	.pll_clks		= cpucl1_pll_clks,
++	.nr_pll_clks		= ARRAY_SIZE(cpucl1_pll_clks),
++	.mux_clks		= cpucl1_mux_clks,
++	.nr_mux_clks		= ARRAY_SIZE(cpucl1_mux_clks),
++	.cpu_clks		= cpucl1_cpu_clks,
++	.nr_cpu_clks		= ARRAY_SIZE(cpucl1_cpu_clks),
++	.clk_regs		= cpucl_clk_regs,
++	.nr_clk_regs		= ARRAY_SIZE(cpucl_clk_regs),
++	.nr_clk_ids		= CPUCL1_NR_CLK,
++};
++
+ /*
+  * Register offsets for CMU_ISP (0x144d0000)
+  */
+@@ -1790,6 +1929,12 @@ static const struct of_device_id exynos7870_cmu_of_match[] = {
+ 	{
+ 		.compatible = "samsung,exynos7870-cmu-mif",
+ 		.data = &mif_cmu_info,
++	}, {
++		.compatible = "samsung,exynos7880-cmu-cpucl0",
++		.data = &cpucl0_cmu_info,
++	}, {
++		.compatible = "samsung,exynos7880-cmu-cpucl1",
++		.data = &cpucl1_cmu_info,
+ 	}, {
+ 		.compatible = "samsung,exynos7870-cmu-dispaud",
+ 		.data = &dispaud_cmu_info,
+-- 
+2.43.0
+

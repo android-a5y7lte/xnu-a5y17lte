@@ -1,0 +1,84 @@
+From 950df6c0b7dca36e3011d3acb64f1d024361e088 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sat, 28 Nov 2026 10:27:16 +0200
+Subject: [PATCH 1/3] dt-bindings: clock: samsung,exynos7870-cmu: add
+ Exynos7880 CMU_CPUCL0/1
+
+The Exynos7880 has two Cortex-A53 clusters, each with its own CMU
+(CMU_CPUCL0 at 0x10900000, CMU_CPUCL1 at 0x10800000, same layout) with
+a PLL, a PLL/switch mux and the CPU clock mux. Document both blocks and
+their clocks: the 26 MHz reference and the switch clock from CMU_CCORE
+that the cores run from while the PLL relocks. Add the clock IDs.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../clock/samsung,exynos7870-cmu.yaml         | 22 +++++++++++++++++++
+ .../clock/samsung,exynos7870-cmu.h            | 14 ++++++++++++
+ 2 files changed, 36 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/clock/samsung,exynos7870-cmu.yaml b/Documentation/devicetree/bindings/clock/samsung,exynos7870-cmu.yaml
+index 55bc10167..744b7eb5c 100644
+--- a/Documentation/devicetree/bindings/clock/samsung,exynos7870-cmu.yaml
++++ b/Documentation/devicetree/bindings/clock/samsung,exynos7870-cmu.yaml
+@@ -38,6 +38,9 @@ properties:
+       - items:
+           - const: samsung,exynos7880-cmu-g3d
+           - const: samsung,exynos7870-cmu-g3d
++      - enum:
++          - samsung,exynos7880-cmu-cpucl0
++          - samsung,exynos7880-cmu-cpucl1
+ 
+   clocks:
+     minItems: 1
+@@ -133,6 +136,25 @@ allOf:
+             - const: oscclk
+             - const: switch
+ 
++  - if:
++      properties:
++        compatible:
++          contains:
++            enum:
++              - samsung,exynos7880-cmu-cpucl0
++              - samsung,exynos7880-cmu-cpucl1
++    then:
++      properties:
++        clocks:
++          items:
++            - description: External reference clock (26 MHz)
++            - description: CPU cluster switch clock (from CMU_CCORE)
++
++        clock-names:
++          items:
++            - const: oscclk
++            - const: switch
++
+   - if:
+       properties:
+         compatible:
+diff --git a/include/dt-bindings/clock/samsung,exynos7870-cmu.h b/include/dt-bindings/clock/samsung,exynos7870-cmu.h
+index 57d04bbe3..596ee551e 100644
+--- a/include/dt-bindings/clock/samsung,exynos7870-cmu.h
++++ b/include/dt-bindings/clock/samsung,exynos7870-cmu.h
+@@ -321,4 +321,18 @@
+ #define CLK_GOUT_PERI_WDT_CPUCL1_PCLK		47
+ #define PERI_NR_CLK				48
+ 
++/* CMU_CPUCL0 (Exynos7880) */
++#define CLK_FOUT_CPUCL0_PLL			0
++#define CLK_MOUT_CPUCL0_PLL			1
++#define CLK_MOUT_CPUCL0_SWITCH_USER		2
++#define CLK_CPUCL0_CLK			3
++#define CPUCL0_NR_CLK				4
++
++/* CMU_CPUCL1 (Exynos7880) */
++#define CLK_FOUT_CPUCL1_PLL			0
++#define CLK_MOUT_CPUCL1_PLL			1
++#define CLK_MOUT_CPUCL1_SWITCH_USER		2
++#define CLK_CPUCL1_CLK			3
++#define CPUCL1_NR_CLK				4
++
+ #endif /* _DT_BINDINGS_CLOCK_EXYNOS7870_H */
+-- 
+2.43.0
+
