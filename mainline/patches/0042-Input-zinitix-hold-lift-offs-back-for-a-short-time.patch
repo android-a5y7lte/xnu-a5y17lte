@@ -1,0 +1,259 @@
+From d24832c9efbbb70c05799fd91a6b8e9e6173da22 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sat, 28 Nov 2026 18:36:09 +0200
+Subject: [PATCH 2/2] Input: zinitix - hold lift-offs back for a short time
+
+On the Samsung Galaxy A5 (2017) the controller drops a contact for one
+scan (about 8 ms) and then reports it again as a new touch at the same
+place, so one tap on the keyboard becomes two key presses. When
+zinitix,release-debounce-ms is set, keep the slot alive after a lift-off
+and let a contact that reappears within that time near the same place
+continue the old touch; end the touch when the time runs out.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/input/touchscreen/zinitix.c | 150 ++++++++++++++++++++++++++--
+ 1 file changed, 139 insertions(+), 11 deletions(-)
+
+diff --git a/drivers/input/touchscreen/zinitix.c b/drivers/input/touchscreen/zinitix.c
+index b6fe04c71..ddc6c9a5b 100644
+--- a/drivers/input/touchscreen/zinitix.c
++++ b/drivers/input/touchscreen/zinitix.c
+@@ -9,10 +9,12 @@
+ #include <linux/irq.h>
+ #include <linux/kernel.h>
+ #include <linux/module.h>
++#include <linux/mutex.h>
+ #include <linux/of.h>
+ #include <linux/property.h>
+ #include <linux/regulator/consumer.h>
+ #include <linux/slab.h>
++#include <linux/workqueue.h>
+ 
+ /* Register Map */
+ 
+@@ -152,6 +154,13 @@ struct touch_event {
+ 	struct point_coord point_coord[MAX_SUPPORTED_FINGER_NUM];
+ };
+ 
++/* a lift-off held back while we wait for the contact to reappear */
++struct zinitix_pending_up {
++	bool pending;
++	u16 x, y, width;
++	unsigned long deadline;
++};
++
+ struct bt541_ts_data {
+ 	struct i2c_client *client;
+ 	struct input_dev *input_dev;
+@@ -159,6 +168,10 @@ struct bt541_ts_data {
+ 	struct regulator_bulk_data supplies[2];
+ 	u32 zinitix_mode;
+ 	u32 edge_margin;
++	u32 up_debounce_ms;
++	struct mutex ts_lock;
++	struct delayed_work up_work;
++	struct zinitix_pending_up up[MAX_SUPPORTED_FINGER_NUM];
+ 	u32 keycodes[MAX_SUPPORTED_BUTTON_NUM];
+ 	int num_keycodes;
+ 	bool have_versioninfo;
+@@ -402,9 +415,38 @@ static int zinitix_send_power_on_sequence(struct bt541_ts_data *bt541)
+ 	return 0;
+ }
+ 
++static void zinitix_slot_pos(struct bt541_ts_data *bt541, int slot,
++			     u16 x, u16 y, u16 width)
++{
++	input_mt_slot(bt541->input_dev, slot);
++	input_mt_report_slot_state(bt541->input_dev, MT_TOOL_FINGER, true);
++	touchscreen_report_pos(bt541->input_dev, &bt541->prop, x, y, true);
++	input_report_abs(bt541->input_dev, ABS_MT_TOUCH_MAJOR, width);
++}
++
++static void zinitix_slot_release(struct bt541_ts_data *bt541, int slot)
++{
++	input_mt_slot(bt541->input_dev, slot);
++	input_mt_report_slot_state(bt541->input_dev, MT_TOOL_FINGER, false);
++}
++
++/* keep the slots whose lift-off is held back alive in this frame */
++static void zinitix_hold_pending(struct bt541_ts_data *bt541)
++{
++	int i;
++
++	for (i = 0; i < MAX_SUPPORTED_FINGER_NUM; i++) {
++		struct zinitix_pending_up *u = &bt541->up[i];
++
++		if (u->pending)
++			zinitix_slot_pos(bt541, i, u->x, u->y, u->width);
++	}
++}
++
+ static void zinitix_report_finger(struct bt541_ts_data *bt541, int slot,
+ 				  const struct point_coord *p)
+ {
++	struct zinitix_pending_up *u = &bt541->up[slot];
+ 	u16 x, y;
+ 
+ 	if (unlikely(!(p->sub_status &
+@@ -419,20 +461,94 @@ static void zinitix_report_finger(struct bt541_ts_data *bt541, int slot,
+ 	y = clamp_t(int, le16_to_cpu(p->y) - (int)bt541->edge_margin,
+ 		    0, bt541->prop.max_y);
+ 
+-	input_mt_slot(bt541->input_dev, slot);
+-	if (input_mt_report_slot_state(bt541->input_dev, MT_TOOL_FINGER,
+-				       !(p->sub_status & SUB_BIT_UP))) {
+-		touchscreen_report_pos(bt541->input_dev,
+-				       &bt541->prop, x, y, true);
+-		input_report_abs(bt541->input_dev,
+-				 ABS_MT_TOUCH_MAJOR, p->width);
+-		dev_dbg(&bt541->client->dev, "finger %d %s (%u, %u)\n",
+-			slot, p->sub_status & SUB_BIT_DOWN ? "down" : "move",
+-			x, y);
+-	} else {
++	if (p->sub_status & SUB_BIT_UP) {
++		if (bt541->up_debounce_ms) {
++			/*
++			 * The controller can drop a contact for one scan and
++			 * report it again as a new touch, which user space
++			 * sees as a second tap. Hold the lift-off back and
++			 * let a reappearing contact continue the touch.
++			 */
++			u->pending = true;
++			u->x = x;
++			u->y = y;
++			u->width = p->width;
++			u->deadline = jiffies +
++				      msecs_to_jiffies(bt541->up_debounce_ms);
++			mod_delayed_work(system_wq, &bt541->up_work,
++					 msecs_to_jiffies(bt541->up_debounce_ms));
++			return;
++		}
++		zinitix_slot_release(bt541, slot);
+ 		dev_dbg(&bt541->client->dev, "finger %d up (%u, %u)\n",
+ 			slot, x, y);
++		return;
++	}
++
++	if (u->pending) {
++		u->pending = false;
++		if (abs((int)x - u->x) > 60 || abs((int)y - u->y) > 60) {
++			/* a different touch at another place: end the old one first */
++			zinitix_slot_release(bt541, slot);
++			input_mt_sync_frame(bt541->input_dev);
++			input_sync(bt541->input_dev);
++		}
++	}
++
++	zinitix_slot_pos(bt541, slot, x, y, p->width);
++	dev_dbg(&bt541->client->dev, "finger %d %s (%u, %u)\n",
++		slot, p->sub_status & SUB_BIT_DOWN ? "down" : "move", x, y);
++}
++
++static void zinitix_up_work(struct work_struct *work)
++{
++	struct bt541_ts_data *bt541 =
++		container_of(work, struct bt541_ts_data, up_work.work);
++	unsigned long now, next = 0;
++	bool any = false;
++	int i;
++
++	mutex_lock(&bt541->ts_lock);
++	now = jiffies;
++	for (i = 0; i < MAX_SUPPORTED_FINGER_NUM; i++) {
++		struct zinitix_pending_up *u = &bt541->up[i];
++
++		if (!u->pending)
++			continue;
++		if (time_after_eq(now, u->deadline)) {
++			u->pending = false;
++			zinitix_slot_release(bt541, i);
++			any = true;
++		} else if (!next || time_before(u->deadline, next)) {
++			next = u->deadline;
++		}
++	}
++	if (any) {
++		zinitix_hold_pending(bt541);
++		input_mt_sync_frame(bt541->input_dev);
++		input_sync(bt541->input_dev);
+ 	}
++	if (next)
++		mod_delayed_work(system_wq, &bt541->up_work, next - now);
++	mutex_unlock(&bt541->ts_lock);
++}
++
++/* end every held-back touch now (the device is being stopped) */
++static void zinitix_flush_pending(struct bt541_ts_data *bt541)
++{
++	int i;
++
++	cancel_delayed_work_sync(&bt541->up_work);
++	mutex_lock(&bt541->ts_lock);
++	for (i = 0; i < MAX_SUPPORTED_FINGER_NUM; i++) {
++		if (bt541->up[i].pending) {
++			bt541->up[i].pending = false;
++			zinitix_slot_release(bt541, i);
++		}
++	}
++	input_mt_sync_frame(bt541->input_dev);
++	input_sync(bt541->input_dev);
++	mutex_unlock(&bt541->ts_lock);
+ }
+ 
+ static void zinitix_report_keys(struct bt541_ts_data *bt541, u16 icon_events)
+@@ -456,6 +572,8 @@ static irqreturn_t zinitix_ts_irq_handler(int irq, void *bt541_handler)
+ 
+ 	memset(&touch_event, 0, sizeof(struct touch_event));
+ 
++	mutex_lock(&bt541->ts_lock);
++
+ 	error = zinitix_read_data(bt541->client, ZINITIX_POINT_STATUS_REG,
+ 				  &touch_event, sizeof(struct touch_event));
+ 	if (error) {
+@@ -483,11 +601,13 @@ static irqreturn_t zinitix_ts_irq_handler(int irq, void *bt541_handler)
+ 			zinitix_report_finger(bt541, i, p);
+ 	}
+ 
++	zinitix_hold_pending(bt541);
+ 	input_mt_sync_frame(bt541->input_dev);
+ 	input_sync(bt541->input_dev);
+ 
+ out:
+ 	zinitix_write_cmd(bt541->client, ZINITIX_CLEAR_INT_STATUS_CMD);
++	mutex_unlock(&bt541->ts_lock);
+ 	return IRQ_HANDLED;
+ }
+ 
+@@ -529,6 +649,7 @@ static int zinitix_stop(struct bt541_ts_data *bt541)
+ 	int error;
+ 
+ 	disable_irq(bt541->client->irq);
++	zinitix_flush_pending(bt541);
+ 
+ 	error = regulator_bulk_disable(ARRAY_SIZE(bt541->supplies),
+ 				       bt541->supplies);
+@@ -631,6 +752,8 @@ static int zinitix_ts_probe(struct i2c_client *client)
+ 		return -ENOMEM;
+ 
+ 	bt541->client = client;
++	mutex_init(&bt541->ts_lock);
++	INIT_DELAYED_WORK(&bt541->up_work, zinitix_up_work);
+ 	i2c_set_clientdata(client, bt541);
+ 
+ 	error = zinitix_init_regulators(bt541);
+@@ -693,6 +816,11 @@ static int zinitix_ts_probe(struct i2c_client *client)
+ 				     &bt541->edge_margin))
+ 		bt541->edge_margin = 0;
+ 
++	/* optional: hold a lift-off back this long so a one-scan dropout is not a second tap */
++	if (device_property_read_u32(&client->dev, "zinitix,release-debounce-ms",
++				     &bt541->up_debounce_ms))
++		bt541->up_debounce_ms = 0;
++
+ 	if (bt541->zinitix_mode != 2) {
+ 		/*
+ 		 * If there are devices that don't support mode 2, support
+-- 
+2.43.0
+

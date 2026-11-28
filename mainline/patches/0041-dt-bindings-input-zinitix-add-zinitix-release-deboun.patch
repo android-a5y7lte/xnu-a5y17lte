@@ -1,0 +1,38 @@
+From fe4cf3f13416e5b56318970998b08ea395582a8f Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sat, 28 Nov 2026 18:36:08 +0200
+Subject: [PATCH 1/2] dt-bindings: input: zinitix: add
+ zinitix,release-debounce-ms
+
+Some boards have a controller that drops a contact for one scan and
+reports it again as a new touch, which user space sees as a second tap.
+Add an optional time to hold a lift-off back.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../bindings/input/touchscreen/zinitix,bt400.yaml        | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/input/touchscreen/zinitix,bt400.yaml b/Documentation/devicetree/bindings/input/touchscreen/zinitix,bt400.yaml
+index 999c13e34..c5da33c52 100644
+--- a/Documentation/devicetree/bindings/input/touchscreen/zinitix,bt400.yaml
++++ b/Documentation/devicetree/bindings/input/touchscreen/zinitix,bt400.yaml
+@@ -89,6 +89,15 @@ properties:
+     $ref: /schemas/types.yaml#/definitions/uint32
+     default: 0
+ 
++  zinitix,release-debounce-ms:
++    description: Time in milliseconds to hold a lift-off back. Some boards
++      have a controller that drops a contact for one scan and reports it
++      again as a new touch; a contact that reappears within this time at
++      about the same place then continues the old touch instead of being a
++      second tap. Defaults to 0 (report every lift-off at once).
++    $ref: /schemas/types.yaml#/definitions/uint32
++    default: 0
++
+   linux,keycodes:
+     description:
+       This property specifies an array of keycodes assigned to the
+-- 
+2.43.0
+
