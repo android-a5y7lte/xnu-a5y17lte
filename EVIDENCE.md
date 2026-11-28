@@ -3722,3 +3722,8 @@ Alternative not chosen: CONFIG_PM=y for the whole kernel (would turn on runtime 
   restores the original and restarts greetd again; `restore` does it by hand. NOT run (needs Jimmy to look at the screen).
 - What a rootfs needs to have the fixed Panfrost: kernel package 7.2-r12 (patches 0034/0035 + CONFIG_DRM_PANFROST=m, panfrost.ko and gpu-sched.ko; built-in dependencies already in m17a) and a modules-load or a udev rule to load it; the module is not autoloaded on purpose so far.
   Needs `sudo -v` on the PC for ./build-pmos.sh (the sudo credential expires).
+
+### 120b. Soak result of the fixed Panfrost module (2026-11-28 night)
+Fixed module (panfrost-fixed.ko, patches 0034/0035) on a freshly booted m17a, loaded at 45 s uptime, soak loop running since 60 s (jobs of 20/28/60/200 draws at 64x64 and 60 draws at 512x512 every round,
+random 5-60 s gaps, 8 busy CPU threads every 5th round, a 700 MB memory hog every 7th, page-cache fill every 11th): iterations and uptime at the last check: 131 4651  (iterations, seconds), **0 failing jobs, 0 sched timeouts / js faults / unhandled page faults**,
+MMU_INT_MASK stays 00ff00ff. The same loop on the unfixed module failed from the first job over 26 draws (first iteration at 39 s of uptime).
