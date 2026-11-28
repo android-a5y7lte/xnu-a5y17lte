@@ -9,7 +9,8 @@ def con(bank, pin, fn):
 def dat(bank, pin, val):
     v = rd(bank + 4) & ~(1 << pin); wr(bank + 4, v | (val << pin))
 def out(bank, pin, val): dat(bank, pin, val); con(bank, pin, 1)
-GPD3, GPD4, GPD5, GPE0, GPF0 = 0x140, 0x160, 0x180, 0x1a0, 0x1c0
+GPD3, GPD4, GPD5, GPE0 = 0x140, 0x160, 0x180, 0x1a0
+GPF0 = int(os.environ.get("BANK", "0x1c0"), 0)
 def pmic(reg, val):
     subprocess.run(["i2cset", "-f", "-y", "1", "0x66", hex(reg), hex(val)], check=True)
 def us(n): time.sleep(n / 1e6)
