@@ -3853,3 +3853,6 @@ Test after flashing: mainline/tools/pcm-position.c with PipeWire stopped must re
 m19a booted but still ran at 81.3 kHz: the boot log has a clk_disable/clk_unprepare WARN in i2s_set_sysclk() called from simple_init_dai(): simple-audio-card calls snd_soc_dai_set_sysclk(RCLKSRC_0) for the I2S's first DT clock, and the driver then reset IISMOD[10] to 0 (APB clock) and released an op_clk the clock provider had not enabled, undoing the assigned-clock-parents.
 Patch 0040 (ASoC: samsung: i2s: keep the RCLK source chosen in the DT): ignore RCLKSRC_0/1 requests when the CLK_I2S_RCLK_SRC clock is exposed (the same rule i2s_set_fmt() already follows). Kernel package pkgrel 15 (not built as a package yet).
 m19b = m19a + 0040: out/a5y17lte-mainline-m19b-boot.img, sha256 8e1521ec…8d48e, NOT flashed. Check: no WARN, pcm-position ~48000 frames/s.
+
+## 140. m19b: the sound card runs at 48 kHz (2026-11-28)
+m19b flashed (BOOT only, hash verified on phone and PC). Boot log: no WARN/Call trace. mainline/tools/pcm-position.c, PipeWire stopped: 48002/47999 frames/s (fitted 47999.5), no xruns, step sizes <= 64 frames (was 81328 frames/s with 1.69 x too fast, EVIDENCE 136).
