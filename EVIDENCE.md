@@ -3812,3 +3812,8 @@ Test: burst of fixed work on cpu0 after 0.7 s idle, median of 9 (extra time over
 - schedutil: jumps to ~900 MHz in 2 ms but needs 60-85 ms to reach 1482; 11 ms burst = 35.8 ms (worse than ondemand), 108 ms burst slightly better (111 vs 118).
 - ondemand 60 with scaling_min_freq 676 MHz: 3 ms burst +4 ms, 11 ms +9; with 1014 MHz: +1.5 / +6 / +6 ms (idle power cost not measured).
 - Conclusion: ondemand beats schedutil for short input bursts; lower up_threshold and a higher minimum clock shave a few ms, none removes the ~one-sample (8 ms) delay.
+
+## 133. Audio underrun test, first round (m18d, 2026-11-28)
+Method: stop the user's PipeWire services, run pipewire/wireplumber/pipewire-pulse by hand with PIPEWIRE_DEBUG=2 and a log file, play a 45 s tone with paplay (sink muted) while 6 busy loops run, count xrun/underrun lines. PULSE_LATENCY_MSEC 40, 10, 5, 2: 0 xrun lines every time. No PipeWire diagnostic tools on the phone, and /proc/asound has no pcm entries, so xruns can only be seen in the PipeWire log.
+Realtime: with `ulimit -r 95` + setpriv (chrt -f works as user), the data-loop thread still reported SCHED_OTHER; module-rt logged "could not set nice-level to -11: Permission denied" (RLIMIT_NICE is 0). Not yet understood whether that blocks the RT switch. Services were restored through rc-service afterwards.
+Open: the crackle was heard under real use (Phosh, GNOME Software), not under synthetic load; a log-based test may miss non-xrun causes (I2S/PL330 buffer position, 512 x fs clock). Next: reproduce while an app is scrolling, set rlimit rtprio+nice for the user in the device package (limits.conf / rc_ulimit), check data-loop becomes SCHED_FIFO, compare.
