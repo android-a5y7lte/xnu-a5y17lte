@@ -3727,3 +3727,10 @@ Alternative not chosen: CONFIG_PM=y for the whole kernel (would turn on runtime 
 Fixed module (panfrost-fixed.ko, patches 0034/0035) on a freshly booted m17a, loaded at 45 s uptime, soak loop running since 60 s (jobs of 20/28/60/200 draws at 64x64 and 60 draws at 512x512 every round,
 random 5-60 s gaps, 8 busy CPU threads every 5th round, a 700 MB memory hog every 7th, page-cache fill every 11th): iterations and uptime at the last check: 131 4651  (iterations, seconds), **0 failing jobs, 0 sched timeouts / js faults / unhandled page faults**,
 MMU_INT_MASK stays 00ff00ff. The same loop on the unfixed module failed from the first job over 26 draws (first iteration at 39 s of uptime).
+
+## 122. Panfrost fix PERMANENT: rootfs r15 flashed (2026-11-28 morning)
+- Built `./build-pmos.sh`: device pkg 3-r15 (adds /etc/modules-load.d/a5y17lte-gpu.conf = `panfrost`), kernel pkg 7.2-r12 (patches 0034/0035). Image 2205155328 B, sha256 1645fc52a2afc05b618a87db6a6fa88ba13db48bbb84235cb95e2148bcfda286, e2fsck clean; copies in ~/a5-reflash (-r15, -r14, -r10). Jimmy gave the OK for the SYSTEM write.
+- Flashed from TWRP with `reflash-mainline.sh system` (now takes SYS_IMG/SYS_SHA env overrides): written in 3 pieces, whole-partition read-back = 1645fc52…. BOOT untouched (m17a, read back 4ce681f3… before).
+- First boot: panfrost + gpu_sched loaded BY THEMSELVES at 9.4 s ("Initialized panfrost 1.6.0 for 11400000.gpu"), /dev/dri/renderD128 present, clock 343 MHz. Only message of note: "Failed to register cooling device" (no thermal zone for the GPU; harmless). Phosh still renders in software (WLR_RENDERER=pixman, GSK=cairo): the GPU is not used by the desktop yet.
+- Soak on the autoloaded module (gpu-stress cases 20/28/60/200 draws, 512 px): every case ok including the 28-draw case that hung before the fix; timeouts=0 faults=0, 0 kernel GPU errors (first 4 iterations; soak left running).
+- Redone after the flash: ext4-grow to 1241088 blocks (4.5G), wallpaper (3 gsettings keys), new SSH host key accepted. Still to do by Jimmy: Wi-Fi password; store catalogue.
