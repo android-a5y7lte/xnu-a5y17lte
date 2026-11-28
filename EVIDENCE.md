@@ -3859,3 +3859,7 @@ m19b flashed (BOOT only, hash verified on phone and PC). Boot log: no WARN/Call 
 
 ## 141. Audio confirmed clean (2026-11-28)
 Jimmy, on m19b: the PipeWire tone and YouTube are clean (no crackle, normal speed). Root cause chain: I2S RCLK from the APB clock (81.3 kHz instead of 48 kHz) -> PipeWire could not follow the card's clock. The PipeWire changes tried on the way (realtime through group `pipewire`, wireplumber 256 x 8 periods) were NOT needed; the realtime group stays as a harmless improvement, the period rule is to be removed from the phone.
+
+## 142. Phosh session ends on its own (2026-11-28, open)
+Twice the Phosh session vanished with greetd showing its login screen (first while Firefox played YouTube, second ~10 min after boot, idle). No kernel message, no OOM/segfault, no log file anywhere (Phosh's stdout/stderr go nowhere). Restarting pipewire/wireplumber/pipewire-pulse by hand while Phosh runs does NOT kill it (tested once with a log), so that earlier guess is not confirmed.
+Live on the phone only (not in git): /usr/bin/a5-phosh-session redirects `exec phosh-session >> /tmp/phosh-session.log 2>&1` to catch the next crash (copy of the original in /root/a5-phosh-session.orig). Read /tmp/phosh-session.log after the next drop; revert before the next rootfs.
