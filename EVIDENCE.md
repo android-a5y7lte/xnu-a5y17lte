@@ -3848,3 +3848,8 @@ Needs the vendor ASoC machine driver (not in the k7880 tree) or experiments with
 Writing IISMOD bit 10 (xor 0x400) with /dev/mem 2 s into a running stream: the position rate goes 81328 -> 69262 -> 47999 frames/s (exact 48 kHz, stable for 3+ s). Bits 11 and 22 (the exynos7 layout in i2s.c) only stop the I2S. So this I2S has the exynos5420 (v6) register layout (rclksrc 10, mss 11, cdclkcon 12), not the exynos7 one the DT used.
 m19a (DECON=1 MILESTONE=m19a, 16707600 B, sha256 12945390…7b095, NOT flashed): i2s0 compatible = samsung,exynos5420-i2s; the I2S clock provider is enabled (#clock-cells) and `assigned-clock-parents` picks the MI2S clock for the RCLK_SRC mux; i2s_opclk0 = new fixed clock (APB bus, 166.56 MHz), i2s_opclk1 = the 98.304 MHz MI2S clock, so the driver divides the right clock (PSR 8 -> 48 kHz).
 Test after flashing: mainline/tools/pcm-position.c with PipeWire stopped must report ~48000 frames/s, then a tone / YouTube through PipeWire.
+
+## 139. m19a result and m19b (2026-11-28)
+m19a booted but still ran at 81.3 kHz: the boot log has a clk_disable/clk_unprepare WARN in i2s_set_sysclk() called from simple_init_dai(): simple-audio-card calls snd_soc_dai_set_sysclk(RCLKSRC_0) for the I2S's first DT clock, and the driver then reset IISMOD[10] to 0 (APB clock) and released an op_clk the clock provider had not enabled, undoing the assigned-clock-parents.
+Patch 0040 (ASoC: samsung: i2s: keep the RCLK source chosen in the DT): ignore RCLKSRC_0/1 requests when the CLK_I2S_RCLK_SRC clock is exposed (the same rule i2s_set_fmt() already follows). Kernel package pkgrel 15 (not built as a package yet).
+m19b = m19a + 0040: out/a5y17lte-mainline-m19b-boot.img, sha256 8e1521ec…8d48e, NOT flashed. Check: no WARN, pcm-position ~48000 frames/s.

@@ -1,0 +1,40 @@
+From 6ff45a1ad2c9fcbb5a6bf53a5c2203a91f8214e2 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sat, 28 Nov 2026 17:09:51 +0200
+Subject: [PATCH] ASoC: samsung: i2s: keep the RCLK source chosen in the DT
+
+When the CLK_I2S_RCLK_SRC clock is exposed (#clock-cells), the RCLK source
+mux is configured through assigned-clock-parents, and i2s_set_fmt() already
+leaves it alone for that reason. A machine driver or simple-audio-card that
+calls snd_soc_dai_set_sysclk(RCLKSRC_0) then reset the mux to the first
+clock and released a clock the provider had not enabled.
+
+Ignore the RCLKSRC requests in that case.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ sound/soc/samsung/i2s.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/sound/soc/samsung/i2s.c b/sound/soc/samsung/i2s.c
+index f80f697a5..58a8a5b60 100644
+--- a/sound/soc/samsung/i2s.c
++++ b/sound/soc/samsung/i2s.c
+@@ -549,6 +549,14 @@ static int i2s_set_sysclk(struct snd_soc_dai *dai, int clk_id, unsigned int rfs,
+ 
+ 	case SAMSUNG_I2S_RCLKSRC_0: /* clock corrsponding to IISMOD[10] := 0 */
+ 	case SAMSUNG_I2S_RCLKSRC_1: /* clock corrsponding to IISMOD[10] := 1 */
++		/*
++		 * With the CLK_I2S_RCLK_SRC clock exposed, the RCLK source is
++		 * chosen in the DT (assigned-clock-parents) and must not be
++		 * overwritten by a machine driver asking for RCLKSRC_0.
++		 */
++		if (priv->clk_data.clks)
++			goto done;
++
+ 		mask = 1 << i2s_regs->rclksrc_off;
+ 
+ 		if ((priv->quirks & QUIRK_NO_MUXPSR)
+-- 
+2.43.0
+
