@@ -658,124 +658,134 @@
 	cpucl0_opp_table: opp-table-cpucl0 {
 		compatible = "operating-points-v2";
 		opp-shared;
+		/*
+		 * Both clusters use one supply (BUCK1): each OPP asks for <target min max> with the cap as max, so the
+		 * regulator core can combine the two clusters' requests (the highest minimum wins). An exact <target>
+		 * from both would conflict as soon as the clusters differ (EVIDENCE 128).
+		 */
 		/* conservative transition time: PLL relock + supply settling */
 		clock-latency-ns = <300000>;
 
 		opp-1482000000 {
 			opp-hz = /bits/ 64 <1482000000>;
-			opp-microvolt = <1100000>;
+			opp-microvolt = <1100000 1100000 1100000>;
 		};
 
 		opp-1352000000 {
 			opp-hz = /bits/ 64 <1352000000>;
-			opp-microvolt = <900000>;
+			opp-microvolt = <900000 900000 1100000>;
 		};
 
 		opp-1241500000 {
 			opp-hz = /bits/ 64 <1241500000>;
-			opp-microvolt = <900000>;
+			opp-microvolt = <900000 900000 1100000>;
 		};
 
 		opp-1144000000 {
 			opp-hz = /bits/ 64 <1144000000>;
-			opp-microvolt = <900000>;
+			opp-microvolt = <900000 900000 1100000>;
 		};
 
 		opp-1014000000 {
 			opp-hz = /bits/ 64 <1014000000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 
 		opp-962000000 {
 			opp-hz = /bits/ 64 <962000000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 
 		opp-845000000 {
 			opp-hz = /bits/ 64 <845000000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 
 		opp-756600000 {
 			opp-hz = /bits/ 64 <756600000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 
 		opp-676000000 {
 			opp-hz = /bits/ 64 <676000000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 
 		opp-546000000 {
 			opp-hz = /bits/ 64 <546000000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 
 		opp-448500000 {
 			opp-hz = /bits/ 64 <448500000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 	};
 
 	cpucl1_opp_table: opp-table-cpucl1 {
 		compatible = "operating-points-v2";
 		opp-shared;
+		/*
+		 * Both clusters use one supply (BUCK1): each OPP asks for <target min max> with the cap as max, so the
+		 * regulator core can combine the two clusters' requests (the highest minimum wins). An exact <target>
+		 * from both would conflict as soon as the clusters differ (EVIDENCE 128).
+		 */
 		/* conservative transition time: PLL relock + supply settling */
 		clock-latency-ns = <300000>;
 
 		opp-1482000000 {
 			opp-hz = /bits/ 64 <1482000000>;
-			opp-microvolt = <1100000>;
+			opp-microvolt = <1100000 1100000 1100000>;
 		};
 
 		opp-1352000000 {
 			opp-hz = /bits/ 64 <1352000000>;
-			opp-microvolt = <900000>;
+			opp-microvolt = <900000 900000 1100000>;
 		};
 
 		opp-1241500000 {
 			opp-hz = /bits/ 64 <1241500000>;
-			opp-microvolt = <900000>;
+			opp-microvolt = <900000 900000 1100000>;
 		};
 
 		opp-1144000000 {
 			opp-hz = /bits/ 64 <1144000000>;
-			opp-microvolt = <900000>;
+			opp-microvolt = <900000 900000 1100000>;
 		};
 
 		opp-1014000000 {
 			opp-hz = /bits/ 64 <1014000000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 
 		opp-962000000 {
 			opp-hz = /bits/ 64 <962000000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 
 		opp-845000000 {
 			opp-hz = /bits/ 64 <845000000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 
 		opp-756600000 {
 			opp-hz = /bits/ 64 <756600000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 
 		opp-676000000 {
 			opp-hz = /bits/ 64 <676000000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 
 		opp-546000000 {
 			opp-hz = /bits/ 64 <546000000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 
 		opp-448500000 {
 			opp-hz = /bits/ 64 <448500000>;
-			opp-microvolt = <800000>;
+			opp-microvolt = <800000 800000 1100000>;
 		};
 	};
 
