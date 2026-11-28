@@ -1,0 +1,42 @@
+From c7577e67efb2b9faebf48183c4b6cfb8da0f2d40 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sat, 28 Nov 2026 09:15:10 +0200
+Subject: [PATCH] drm/tiny: exynos7880-decon: accept source buffers with padded
+ rows
+
+The plane check required the pitch of the framebuffer to be exactly
+width * 4. That limit belongs to the screen side (the DMA channel is
+set up for a packed panel-sized buffer); the copy into it already uses
+the pitch of the source. GPU-allocated buffers (Panfrost/GBM, 1080 px
+rows aligned) have a larger pitch and were rejected with -EINVAL in
+the atomic check, so a compositor rendering on the GPU could not bring
+up the output. Accept any pitch of at least width * 4.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/gpu/drm/tiny/exynos7880-decon.c | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/tiny/exynos7880-decon.c b/drivers/gpu/drm/tiny/exynos7880-decon.c
+index 9f531bf93..bf97303c5 100644
+--- a/drivers/gpu/drm/tiny/exynos7880-decon.c
++++ b/drivers/gpu/drm/tiny/exynos7880-decon.c
+@@ -183,9 +183,13 @@ static int exynos7880_decon_pipe_check(struct drm_simple_display_pipe *pipe,
+ 	if (!fb)
+ 		return 0;
+ 
+-	/* the DMA channel is set up for a packed buffer of the size of the panel */
++	/*
++	 * The DMA channel is set up for a packed buffer of the size of the panel, but that is the
++	 * screen side: the copy to it honours the pitch of the source, so a GPU-allocated buffer
++	 * with padded rows (Mali: 1080 px -> aligned pitch) is fine.
++	 */
+ 	if (fb->width != decon->mode.hdisplay || fb->height != decon->mode.vdisplay ||
+-	    fb->pitches[0] != fb->width * 4)
++	    fb->pitches[0] < fb->width * 4)
+ 		return -EINVAL;
+ 
+ 	return 0;
+-- 
+2.43.0
+
