@@ -795,3 +795,125 @@
 &cpu7 {
 	cpu-supply = <&buck1>;
 };
+
+/*
+ * Camera bring-up TEST (EVIDENCE 158/159, m20a): both S5K3P8 modules powered from boot and their four I2C buses
+ * handed to the kernel's i2c-gpio driver, so that userspace (i2cdetect/i2cdump/gpioset) can look at the sensors and
+ * EEPROMs with a master that is known to work here. Rails and pins from the Lineage live dump (mainline/lineage-dump):
+ *   rear  S5K3P8 0x2d on gpf0-0/1, EEPROM 0x50 + AF 0x0c on gpf1-0/1; reset gpd3-5; MCLK gpe0-0 (CMU_CCORE ISP_SENSOR0)
+ *   front S5K3P8 0x10 on gpf0-2/3, EEPROM 0x51 on gpc1-2/3;           reset gpd4-6; MCLK gpe0-1 (ISP_SENSOR1)
+ *   rails: 1.8 V IO = PMIC LDO7 (shared); rear 2.8 V gpd4-0, rear 1.0 V gpd5-4, AF 2.8 V gpd4-4; front 2.8 V gpd3-7, front 1.2 V gpd5-0
+ * The reset lines are NOT touched here (S-Boot leaves them low): set them from userspace after boot with gpioset,
+ * like the vendor sequence does last. Not for the final DT: the real driver will own rails, reset and clock.
+ */
+&pinctrl_top {
+	cam_mclk: cam-mclk-pins {
+		samsung,pins = "gpe0-0", "gpe0-1";
+		samsung,pin-function = <2>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+		samsung,pin-drv = <1>;
+	};
+};
+
+&i2c_pmic {
+	pmic@66 {
+		regulators {
+			ldo7: ldo7 {
+				regulator-name = "vddio_1.8v_cam";
+				regulator-min-microvolt = <1800000>;
+				regulator-max-microvolt = <1800000>;
+				regulator-always-on;
+			};
+		};
+	};
+};
+
+/ {
+	cam_avdd_rear: regulator-cam-avdd-rear {
+		compatible = "regulator-fixed";
+		regulator-name = "cam_2p8_a_rear";
+		regulator-min-microvolt = <2800000>;
+		regulator-max-microvolt = <2800000>;
+		enable-active-high;
+		regulator-always-on;
+		gpio = <&gpd4 0 GPIO_ACTIVE_HIGH>;
+	};
+
+	cam_dvdd_rear: regulator-cam-dvdd-rear {
+		compatible = "regulator-fixed";
+		regulator-name = "cam_1p0_rear";
+		regulator-min-microvolt = <1000000>;
+		regulator-max-microvolt = <1000000>;
+		enable-active-high;
+		regulator-always-on;
+		gpio = <&gpd5 4 GPIO_ACTIVE_HIGH>;
+	};
+
+	cam_af_rear: regulator-cam-af-rear {
+		compatible = "regulator-fixed";
+		regulator-name = "cam_af_2p8";
+		regulator-min-microvolt = <2800000>;
+		regulator-max-microvolt = <2800000>;
+		enable-active-high;
+		regulator-always-on;
+		gpio = <&gpd4 4 GPIO_ACTIVE_HIGH>;
+	};
+
+	cam_avdd_front: regulator-cam-avdd-front {
+		compatible = "regulator-fixed";
+		regulator-name = "vtcam_2p8_a";
+		regulator-min-microvolt = <2800000>;
+		regulator-max-microvolt = <2800000>;
+		enable-active-high;
+		regulator-always-on;
+		gpio = <&gpd3 7 GPIO_ACTIVE_HIGH>;
+	};
+
+	cam_dvdd_front: regulator-cam-dvdd-front {
+		compatible = "regulator-fixed";
+		regulator-name = "vtcam_1p2";
+		regulator-min-microvolt = <1200000>;
+		regulator-max-microvolt = <1200000>;
+		enable-active-high;
+		regulator-always-on;
+		gpio = <&gpd5 0 GPIO_ACTIVE_HIGH>;
+	};
+
+	i2c_cam_rear: i2c-gpio-cam-rear {
+		compatible = "i2c-gpio";
+		sda-gpios = <&gpf0 0 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		scl-gpios = <&gpf0 1 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		i2c-gpio,delay-us = <5>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cam_mclk>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+	};
+
+	i2c_cam_rear_rom: i2c-gpio-cam-rear-rom {
+		compatible = "i2c-gpio";
+		sda-gpios = <&gpf1 0 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		scl-gpios = <&gpf1 1 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		i2c-gpio,delay-us = <5>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+	};
+
+	i2c_cam_front: i2c-gpio-cam-front {
+		compatible = "i2c-gpio";
+		sda-gpios = <&gpf0 2 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		scl-gpios = <&gpf0 3 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		i2c-gpio,delay-us = <5>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+	};
+
+	i2c_cam_front_rom: i2c-gpio-cam-front-rom {
+		compatible = "i2c-gpio";
+		sda-gpios = <&gpc1 2 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		scl-gpios = <&gpc1 3 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		i2c-gpio,delay-us = <5>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+	};
+};
