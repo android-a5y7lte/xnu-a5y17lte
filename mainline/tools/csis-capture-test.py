@@ -32,7 +32,8 @@ if os.environ.get("TP"):
     bus, addr = os.environ["TP"].split(",")
     time.sleep(0.3)
     # S5K3P8 test pattern: 0x0600 = 1 (solid colour), 0x0602 red, 0x0604 green-R, 0x0606 blue, 0x0608 green-B (10 bit values)
-    for reg, val in ((0x0602, 0x080), (0x0604, 0x100), (0x0606, 0x180), (0x0608, 0x200), (0x0600, 0x0001)):
+    tpv = int(os.environ.get("TPV", "0"), 0)
+    for reg, val in (((0x0602, tpv), (0x0604, tpv), (0x0606, tpv), (0x0608, tpv), (0x0600, 0x0001)) if tpv else ((0x0602, 0x080), (0x0604, 0x100), (0x0606, 0x180), (0x0608, 0x200), (0x0600, 0x0001))):
         r = subprocess.run(["i2ctransfer", "-f", "-y", bus, "w4@" + addr, "0x%02x" % (reg >> 8), "0x%02x" % (reg & 0xff), "0x%02x" % (val >> 8), "0x%02x" % (val & 0xff)], capture_output=True, text=True)
         print("tp write %#x=%#x: %s" % (reg, val, r.stderr.strip() or "ok"))
     time.sleep(0.2)
