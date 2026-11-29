@@ -1,0 +1,62 @@
+# flash ON (torch) Sun Nov 29 09:18:56 PM EET 2026
+/sys/class/camera/flash/rear_flash: 0 
+/sys/class/camera/flash/rear_torch_flash: 0 
+--- dmesg flash/torch/ktd
+[   89.035053] Failed to create client debugfs at /ion/clients/3212-2
+[   89.238091] Failed to create client debugfs at /ion/clients/3328-0
+[   89.255993] Failed to create client debugfs at /ion/clients/3321-0
+[   89.256152] Failed to create client debugfs at /ion/clients/3321-0
+[   89.256211] Failed to create client debugfs at /ion/clients/3328-0
+[   89.330393] Failed to create client debugfs at /ion/clients/3212-3
+[   89.444377] exynos-vpp 14824000.vpp: failed to set config
+[   89.444386] exynos-vpp 14824000.vpp: Failed vpp-3 configuration
+[   89.444395] decon: Failed to config VPP-3
+[   89.461253] exynos-vpp 14824000.vpp: failed to set config
+[   89.461263] exynos-vpp 14824000.vpp: Failed vpp-3 configuration
+[   89.461272] decon: Failed to config VPP-3
+[   89.471223] Failed to create client debugfs at /ion/clients/3335-1
+[   89.522919] Failed to create client debugfs at /ion/clients/3335-1
+[   89.789065] Failed to create client debugfs at /ion/clients/3328-1
+[   89.835806] Failed to create client debugfs at /ion/clients/3328-1
+[   90.206295] fimc_is_i2c_s_pin: Failed to configure i2c pin
+[   90.232397] [@][ERR]get_vc_dma_buf_size:2363:failed to get subdev device
+[   90.461703] fimc_is_i2c_s_pin: Failed to configure i2c pin
+[   90.499310] [@][fimc_is_sensor_peri_pre_flash_fire](12) pre-flash mode(3), pow(255), time(0)
+[   90.499386] ktd2692_led_mode_ctrl : KTD2692-TORCH ON E(3)
+[   90.502821] ktd2692_led_mode_ctrl : KTD2692-TORCH ON X(3)
+[   93.405636] abov-touchkey-ft1804 6-0020: [sec_input] touchkey_led_control data(0)
+[   96.063096] s2mu004-fuelgauge 10-003b: s2mu004_fg_get_scaled_capacity: capacity_max(1000) scaled capacity(99.7), raw_soc(99.7)
+[  106.200084] s2mu004-fuelgauge 10-003b: s2mu004_fg_get_scaled_capacity: capacity_max(1000) scaled capacity(99.7), raw_soc(99.7)
+--- logcat flash
+11-29 21:18:36.388  5432  5432 D CameraController: Set ScreenFlash instance to ImageCapture, provided by SCREEN_FLASH_VIEW
+11-29 21:18:36.388  5432  5432 D ScreenFlashView: updateScreenFlash: is new window null = false,  is new window same as previous = false
+11-29 21:18:36.388  5432  5432 D CameraController: Set ScreenFlash instance to ImageCapture, provided by SCREEN_FLASH_VIEW
+11-29 21:18:36.469  5432  5432 D ImageCapture: setFlashMode: flashMode = 2
+11-29 21:18:36.579  5432  5432 D ImageCapture: setFlashMode: flashMode = 2
+11-29 21:18:36.664  5432  5432 D ImageCapture: setFlashMode: flashMode = 2
+11-29 21:18:36.896  3321  3356 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=0, newStatus=0
+11-29 21:18:36.898  3771  3863 D FlashlightController: dispatchAvailabilityChanged(false)
+11-29 21:18:36.929  3321  3356 I CameraProviderManager: Camera device device@3.3/legacy/0 torch status is now NOT_AVAILABLE
+11-29 21:18:36.929  3321  3356 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=0, newStatus=0
+11-29 21:18:38.455  3212  5549 D ExynosCameraActivityFlashSec: DEBUG(setFlashStep[803]):flashStepVal=0
+11-29 21:18:38.455  3212  5549 D ExynosCameraActivityFlash: DEBUG(setFlashReq[878]):flashReq=5
+11-29 21:18:38.554     0     0 D         : [1:   lib_4_worker: 5518] [@][fimc_is_sensor_peri_pre_flash_fire](12) pre-flash mode(3), pow(255), time(0)
+11-29 21:18:38.554     0     0 I [1:   lib_4_worker: 5518] ktd2692_led_mode_ctrl: KTD2692-TORCH ON E(3)
+11-29 21:18:38.557     0     0 I [1:   lib_4_worker: 5518] ktd2692_led_mode_ctrl: KTD2692-TORCH ON X(3)
+--- regulators
+vdd_ldo1 enabled 900000
+vdd_ldo3 enabled 1800000
+vdd_ldo4 enabled 1125000
+vdd_ldo5 enabled 1125000
+vdd_ldo6 enabled 1200000
+VDDIO_1.8V_CAM enabled 1800000
+vdd_ldo8 enabled 3000000
+vdd_ldo9 enabled 800000
+vdd_ldo10 enabled 800000
+vdd_ldo25 enabled 1800000
+vdd_ldo31 enabled 2800000
+vdd_ldo33 enabled 3000000
+--- battery current while torch on
+-10
+-82000
+4325000
