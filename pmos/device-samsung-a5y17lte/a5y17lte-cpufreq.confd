@@ -1,0 +1,5 @@
+# ondemand on both clusters; lower up_threshold and a higher minimum clock cut the response time of short bursts
+# (3 ms burst: +8 ms at threshold 95, +4 ms with 60 and a 676 MHz minimum, +1.5 ms with a 1014 MHz minimum; EVIDENCE 132).
+cpufreq_governor="ondemand"
+cpufreq_up_threshold="60"
+cpufreq_min_khz="676000"

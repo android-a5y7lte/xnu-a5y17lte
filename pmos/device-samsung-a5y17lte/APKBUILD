@@ -3,7 +3,7 @@ maintainer="Jimmy <fakeandroit@gmail.com>"
 pkgname=device-samsung-a5y17lte
 pkgdesc="Samsung Galaxy A5 (2017)"
 pkgver=3
-pkgrel=16
+pkgrel=17
 url="https://github.com/android-a5y7lte/xnu-a5y17lte"
 license="MIT"
 arch="aarch64"
@@ -56,6 +56,12 @@ source="
 	a5y17lte-btfw.initd
 	a5y17lte-doh.js
 	a5y17lte-gpu.modules
+	a5y17lte-session.confd
+	a5y17lte-cpufreq.initd
+	a5y17lte-cpufreq.confd
+	a5y17lte-wallpaper.png
+	a5y17lte.gschema.override
+	a5y17lte-firefox.desktop
 "
 
 build() {
@@ -75,6 +81,14 @@ package() {
 	install -Dm644 "$srcdir"/a5y17lte-gpu.modules "$pkgdir"/etc/modules-load.d/a5y17lte-gpu.conf
 	# Firefox resolves through DNS over HTTPS (the network tampers with plain DNS, EVIDENCE 116)
 	install -Dm644 "$srcdir"/a5y17lte-doh.js "$pkgdir"/usr/lib/firefox-esr/defaults/pref/a5y17lte-doh.js
+	# Phosh renderer switch (gles2 = Mali-T830, pixman = software), read by a5-phosh-session
+	install -Dm644 "$srcdir"/a5y17lte-session.confd "$pkgdir"/etc/a5y17lte/session.conf
+	# Firefox's own GL faults the GPU (EVIDENCE 123/125): its launcher forces software GL. Alpine packages may not use
+	# /usr/local, so the file lives in our own XDG data dir, which a5-phosh-session puts first in XDG_DATA_DIRS
+	install -Dm644 "$srcdir"/a5y17lte-firefox.desktop "$pkgdir"/usr/share/a5y17lte/xdg/applications/org.mozilla.firefox-esr.desktop
+	# wallpaper (green mountains from the Yoga Tab 3, EVIDENCE 108) as the default background and lock screen
+	install -Dm644 "$srcdir"/a5y17lte-wallpaper.png "$pkgdir"/usr/share/backgrounds/a5-custom/yt3-wallpaper.png
+	install -Dm644 "$srcdir"/a5y17lte.gschema.override "$pkgdir"/usr/share/glib-2.0/schemas/99_a5y17lte.gschema.override
 }
 
 openrc() {
@@ -91,6 +105,11 @@ openrc() {
 		"$subpkgdir"/etc/init.d/a5y17lte-keyled
 	install -Dm644 "$srcdir"/a5y17lte-keyled.confd \
 		"$subpkgdir"/etc/conf.d/a5y17lte-keyled
+	# CPU governor ondemand with up_threshold 60 and a 676 MHz minimum (EVIDENCE 126-132)
+	install -Dm755 "$srcdir"/a5y17lte-cpufreq.initd \
+		"$subpkgdir"/etc/init.d/a5y17lte-cpufreq
+	install -Dm644 "$srcdir"/a5y17lte-cpufreq.confd \
+		"$subpkgdir"/etc/conf.d/a5y17lte-cpufreq
 	# Bluetooth chip setup once the rootfs (QCA firmware) is up (EVIDENCE 66)
 	install -Dm755 "$srcdir"/a5y17lte-btfw.initd \
 		"$subpkgdir"/etc/init.d/a5y17lte-btfw

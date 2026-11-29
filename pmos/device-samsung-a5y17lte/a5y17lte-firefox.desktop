@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Name=Firefox ESR
+GenericName=Web Browser
+Comment=Browse the World Wide Web (software GL: Firefox's own GL faults the Mali-T830, EVIDENCE 123/125)
+Exec=env LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=swrast firefox-esr %u
+Icon=firefox-esr
+Terminal=false
+Type=Application
+MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+StartupNotify=true
+StartupWMClass=firefox-esr
+Categories=Network;WebBrowser;
+X-GNOME-FullyTranslatedName=Firefox ESR

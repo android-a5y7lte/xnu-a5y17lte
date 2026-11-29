@@ -119,7 +119,7 @@ debugfs -R "ls /etc/runlevels/default" "$O/samsung-a5y17lte-root.img" 2>/dev/nul
 # greetd and drops the tty1 getty, but postmarketos-base's can run after it (same
 # ordering trap as hwclock/resolv.conf): check the image, fix what is missing
 IMG="$O/samsung-a5y17lte-root.img"
-for svc in elogind polkit greetd a5y17lte-usbnet a5y17lte-keyled bluetooth a5y17lte-btfw apk-polkit-server; do
+for svc in elogind polkit greetd a5y17lte-usbnet a5y17lte-keyled a5y17lte-cpufreq bluetooth a5y17lte-btfw apk-polkit-server; do
 	if ! debugfs -R "stat /etc/runlevels/default/$svc" "$IMG" 2>&1 | grep -q "Inode:"; then
 		echo "runlevel default lacks $svc: adding"
 		debugfs -w -R "symlink /etc/runlevels/default/$svc /etc/init.d/$svc" "$IMG" >/dev/null 2>&1
@@ -138,7 +138,7 @@ sif /etc/inittab mode 0100644
 EOF
 	rm -f "$F"
 fi
-for f in /etc/greetd/config.toml /etc/phosh/phoc.ini /usr/bin/a5-phosh-session; do
+for f in /etc/greetd/config.toml /etc/phosh/phoc.ini /usr/bin/a5-phosh-session /etc/a5y17lte/session.conf /etc/conf.d/a5y17lte-cpufreq /etc/init.d/a5y17lte-cpufreq /usr/share/backgrounds/a5-custom/yt3-wallpaper.png /usr/share/glib-2.0/schemas/99_a5y17lte.gschema.override /usr/share/a5y17lte/xdg/applications/org.mozilla.firefox-esr.desktop /usr/share/applications/me.gapixels.Megapixels.desktop; do
 	debugfs -R "stat $f" "$IMG" 2>&1 | grep -q "Inode:" || echo "WARNING: $f missing from the image"
 done
 debugfs -R "ls /etc/runlevels/default" "$IMG" 2>/dev/null | tr -s ' ' '\n' | grep -E 'elogind|polkit|greetd|usbnet|dbus' | tr '\n' ' '; echo

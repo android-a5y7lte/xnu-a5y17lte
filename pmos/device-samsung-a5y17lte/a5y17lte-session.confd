@@ -1,0 +1,5 @@
+# Renderer of the Phosh session (/etc/a5y17lte/session.conf, read by /usr/bin/a5-phosh-session at every login):
+#   gles2  = phoc and GTK4 apps on the Mali-T830 (Panfrost), the default
+#   pixman = everything in software (the fallback if the GPU session misbehaves)
+# Change it over ssh and restart the session: rm -f /run/greetd.run; rc-service greetd restart
+RENDERER=gles2

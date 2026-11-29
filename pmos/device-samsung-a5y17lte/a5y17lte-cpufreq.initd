@@ -1,0 +1,20 @@
+#!/sbin/openrc-run
+description="CPU frequency governor and tuning for the Galaxy A5 (2017) (EVIDENCE 126-132)"
+
+depend() {
+	after udev-postmount
+}
+
+start() {
+	local p g
+	for p in /sys/devices/system/cpu/cpufreq/policy*; do
+		[ -d "$p" ] || continue
+		echo "${cpufreq_governor:-ondemand}" > "$p/scaling_governor" 2>/dev/null
+		# keep the minimum below the maximum
+		[ -n "$cpufreq_min_khz" ] && echo "$cpufreq_min_khz" > "$p/scaling_min_freq" 2>/dev/null
+		for g in "$p"/ondemand "$p"/../ondemand; do
+			[ -w "$g/up_threshold" ] && echo "${cpufreq_up_threshold:-60}" > "$g/up_threshold"
+		done
+	done
+	return 0
+}

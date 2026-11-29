@@ -1,14 +1,32 @@
 #!/bin/sh
-# Galaxy A5 (2017): Phosh on simpledrm without a GPU driver (EVIDENCE 32).
-# phoc renders with pixman, GTK clients with cairo (both software).
-export WLR_RENDERER=pixman
+# Galaxy A5 (2017): Phosh session. The renderer is chosen in /etc/a5y17lte/session.conf (RENDERER=gles2|pixman):
+# gles2 = phoc and GTK4 apps on the Mali-T830 through Panfrost (EVIDENCE 121-125), pixman = all software (EVIDENCE 32).
+RENDERER=gles2
+[ -r /etc/a5y17lte/session.conf ] && . /etc/a5y17lte/session.conf
+# the GPU session needs the Panfrost render node (modules-load.d loads panfrost at boot); wait a little, then fall back
+if [ "$RENDERER" = gles2 ]; then
+	n=0
+	while [ ! -e /dev/dri/renderD128 ] && [ "$n" -lt 20 ]; do
+		n=$((n + 1))
+		sleep 0.5
+	done
+	[ -e /dev/dri/renderD128 ] || RENDERER=pixman
+fi
 export WLR_RENDERER_ALLOW_SOFTWARE=1
-export GSK_RENDERER=cairo
-export MESA_LOADER_DRIVER_OVERRIDE=swrast
-export LIBGL_ALWAYS_SOFTWARE=1
+if [ "$RENDERER" = gles2 ]; then
+	export WLR_RENDERER=gles2
+	export WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128
+else
+	export WLR_RENDERER=pixman
+	export GSK_RENDERER=cairo
+	export MESA_LOADER_DRIVER_OVERRIDE=swrast
+	export LIBGL_ALWAYS_SOFTWARE=1
+fi
 # Phosh's gsettings defaults (dark style, wallpaper, ...) are schema overrides for the
 # "Phosh" desktop, which gnome-session only names when told to (EVIDENCE 41)
 export XDG_CURRENT_DESKTOP=Phosh:GNOME
+# our own launcher files (Firefox with software GL) come first and shadow the packages' ones
+export XDG_DATA_DIRS="/usr/share/a5y17lte/xdg:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 # Nothing else starts the user's sound server before the session (EVIDENCE 112): gsd-media-keys and Phosh then
 # connect to a PulseAudio socket that does not exist yet, and the volume keys and the volume slider stay dead.
 # Start PipeWire, WirePlumber and pipewire-pulse, in this order (rc-service does not start the dependencies of a
@@ -21,4 +39,9 @@ for svc in pipewire wireplumber pipewire-pulse; do
 		sleep 0.5
 	done
 done
-exec phosh-session
+# The session sometimes ends on its own (EVIDENCE 142): keep its output, in the home directory so it survives a reboot
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/a5-phosh-session.log"
+mkdir -p "$(dirname "$LOG")"
+[ "$(stat -c %s "$LOG" 2>/dev/null || echo 0)" -gt 2000000 ] && mv -f "$LOG" "$LOG.old"
+{ echo "=== $(date) renderer=$RENDERER"; } >> "$LOG"
+exec phosh-session >> "$LOG" 2>&1
