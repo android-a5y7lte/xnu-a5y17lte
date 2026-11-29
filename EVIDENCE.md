@@ -4096,3 +4096,6 @@ Read-only collection (mainline/tools/collect-static.sh, run as root over adb on 
 - Display: decon debug files, backlight "panel" (brightness/max), psr_info; display/decon-disp_dump is empty at idle.
 Not available on Lineage: /dev/mem, regmap of the PMU (crashes, not touched), MFC registers (no debugfs; only video nodes and the firmware path).
 Dynamic captures (GPU load, MFC video, charger plugged in a wall charger, flash LED) follow with Jimmy's help.
+
+## 177. Lineage reference, GPU under load (2026-11-29, Jimmy ran a game; three captures)
+mainline/lineage-dump/gpu/mali-sample-load{,2,3}.txt (mainline/tools/lineage-sample.sh, 0.5 s samples of GPU clock/utilisation/voltage, CPU0/CPU4 clocks, the three TMU zones, mif/int/disp/cam devfreq, then time_in_state, gpu_status, DVFS locks, cooling states, mali dmesg). Load 2 (60 s, heavy): GPU 756 MHz in 82 of 120 samples, 962 MHz in 19, 845 in 7, 676 in 10, utilisation up to 100 %, CPU0 1872 MHz, hottest zone 68 C, mif devfreq 1539 MHz, no GPU reset; load 3: mostly 343 MHz with 962 MHz in 17 samples; load 1 (40 s): up to 676 MHz at 86 %. GPU time_in_state (load 2): 343 MHz 96105, 449 2378, 548 1646, 676 1956, 756 8443, 845 1010, 962 2192 (units of the vendor counter). So Lineage's Interactive governor goes to 962 MHz at 918.75 mV only with mif 1539 MHz and CPU 1482+ MHz as in the asv_table (EVIDENCE 176).
