@@ -1,0 +1,207 @@
+Panic#2 Part1
+<7>[ 3996.935907]  [1:           grep:18982] [ 3926.481118] [1] GH_FLASH_TORCH_OFF
+<7>[ 3996.935916]  [1:           grep:18982] [ 3926.596418] [1] [S0][F000513] [UpdateAfResult] AF: Search
+<7>[ 3996.935924]  [1:           grep:18982] [ 3926.862747] [1] [S0][F000521] [UpdateAfResult] AF: In Focus
+<7>[ 3996.935933]  [1:           grep:18982] [ 3927.262245] [1] [S0][F000533] [UpdateAfResult] AF: Search
+<7>[ 3996.935941]  [1:           grep:18982] [ 3927.295515] [1] [S0][F000534] [UpdateAfResult] AF: Ready
+<7>[ 3996.935950]  [1:           grep:18982] [ 3927.461999] [1] [S0][F000539] [UpdateAfResult] AF: Search
+<7>[ 3996.935958]  [1:           grep:18982] [ 3927.495292] [1] [S0][F000540] [UpdateAfResult] AF: Ready
+<7>[ 3996.935966]  [1:           grep:18982] [ 3928.294588] [1] [S0][F000564] [UpdateAfResult] AF: Search
+<7>[ 3996.935975]  [1:           grep:18982] [ 3930.059044] [1] [S0][F000617] [UpdateAfResult] AF: In Focus
+<7>[ 3996.935983]  [1:           grep:18982] [ 3931.890097] [1] [S0][F000672] [UpdateAfResult] AF: Search
+<7>[ 3996.935992]  [1:           grep:18982] [ 3932.222958] [1] [S0][F000682] [UpdateAfResult] AF: In Focus
+<7>[ 3996.936001]  [1:           grep:18982] [ 3937.383447] [1] [S0][F000837] [UpdateAfResult] AF: Search
+<7>[ 3996.936009]  [1:           grep:18982] [ 3937.549978] [1] [S0][F000842] [UpdateAfResult] AF: Out Of Focus
+<7>[ 3996.936018]  [1:           grep:18982] [ 3945.540383] [1] [S0][F001082] [UpdateAfResult] AF: Search
+<7>[ 3996.936027]  [1:           grep:18982] [ 3947.404795] [1] [S0][F001138] [UpdateAfResult] AF: In Focus
+<7>[ 3996.936037]  [1:           grep:18982] [ 3949.929174] [3] [S0][F001215] [<-] afMode: AUTO, afTrigger: START, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), PASSIVE_FOCUSED(cur)
+<7>[ 3996.936047]  [1:           grep:18982] [ 3949.929189] [3] [S0][F001215] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.936056]  [1:           grep:18982] [ 3949.929193] [3] [S0][F001215] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.936065]  [1:           grep:18982] [ 3949.929198] [3] [S0][F001215] [<-] afRegions: (3389, 1719) ~ (4156, 2150)
+<7>[ 3996.936074]  [1:           grep:18982] [ 3949.929217] [3] [S0][F001214] SetParam_AF : Start/AF/Single/Normal/Center/Face OFF/Preview/(0, 0)/0,0,0.000000/1:(24100, 21732)-(29554, 27180)
+<7>[ 3996.936083]  [1:           grep:18982] [ 3949.929234] [3] [S0][F001214] AF Set window: (24100, 21732) - (29553, 27179)
+<7>[ 3996.936092]  [1:           grep:18982] [ 3949.935031] [1] [S0][F001214] [SIRC AF] Window config changed.(win 0)
+<7>[ 3996.936100]  [1:           grep:18982] [ 3949.935407] [1] [S0][F001214] [UpdateAfResult] AF: Search
+<7>[ 3996.936110]  [1:           grep:18982] [ 3949.962418] [0] [S0][F001216] [<-] afMode: AUTO, afTrigger: IDLE, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), ACTIVE_SCAN(cur)
+<7>[ 3996.936120]  [1:           grep:18982] [ 3949.962429] [0] [S0][F001216] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.936129]  [1:           grep:18982] [ 3949.962433] [0] [S0][F001216] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.936138]  [1:           grep:18982] [ 3949.962437] [0] [S0][F001216] [<-] afRegions: (3389, 1719) ~ (4156, 2150)
+<7>[ 3996.936147]  [1:           grep:18982] [ 3950.203327] [1] [S0][F001222] [UpdateAfResult] AF: In Focus
+<7>[ 3996.936156]  [1:           grep:18982] [ 3950.595022] [3] [S0][F001235] [<-] afMode: AUTO, afTrigger: START, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), FOCUSED_LOCKED(cur)
+<7>[ 3996.936167]  [1:           grep:18982] [ 3950.595034] [3] [S0][F001235] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.936176]  [1:           grep:18982] [ 3950.595037] [3] [S0][F001235] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.936184]  [1:           grep:18982] [ 3950.595042] [3] [S0][F001235] [<-] afRegions: (3392, 1829) ~ (4159, 2260)
+<7>[ 3996.936193]  [1:           grep:18982] [ 3950.595061] [3] [S0][F001234] SetParam_AF : Start/AF/Single/Normal/Center/Face OFF/Preview/(0, 0)/0,0,0.000000/1:(24121, 23122)-(29575, 28571)
+<7>[ 3996.936202]  [1:           grep:18982] [ 3950.595077] [3] [S0][F001234] AF Set window: (24121, 23122) - (29574, 28570)
+<7>[ 3996.936211]  [1:           grep:18982] [ 3950.602792] [1] [S0][F001234] [SIRC AF] Window config changed.(win 0)
+<7>[ 3996.936220]  [1:           grep:18982] [ 3950.603051] [1] [S0][F001234] [UpdateAfResult] AF: Search
+<7>[ 3996.936230]  [1:           grep:18982] [ 3950.628291] [1] [S0][F001236] [<-] afMode: AUTO, afTrigger: IDLE, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), ACTIVE_SCAN(cur)
+<7>[ 3996.936240]  [1:           grep:18982] [ 3950.628304] [1] [S0][F001236] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.936249]  [1:           grep:18982] [ 3950.628308] [1] [S0][F001236] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.936258]  [1:           grep:18982] [ 3950.628312] [1] [S0][F001236] [<-] afRegions: (3392, 1829) ~ (4159, 2260)
+<7>[ 3996.936266]  [1:           grep:18982] [ 3951.269681] [1] [S0][F001254] [UpdateAfResult] AF: In Focus
+<7>[ 3996.936276]  [1:           grep:18982] [ 3952.059888] [3] [S0][F001279] [<-] afMode: AUTO, afTrigger: START, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), FOCUSED_LOCKED(cur)
+<7>[ 3996.936287]  [1:           grep:18982] [ 3952.059900] [3] [S0][F001279] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.936296]  [1:           grep:18982] [ 3952.059905] [3] [S0][F001279] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.936305]  [1:           grep:18982] [ 3952.059910] [3] [S0][F001279] [<-] afRegions: (2829, 910) ~ (3596, 1340)
+<7>[ 3996.936314]  [1:           grep:18982] [ 3952.059928] [3] [S0][F001278] SetParam_AF : Start/AF/Single/Normal/Center/Face OFF/Preview/(0, 0)/0,0,0.000000/1:(20117, 11504)-(25572, 16940)
+<7>[ 3996.936324]  [1:           grep:18982] [ 3952.059942] [3] [S0][F001278] AF Set window: (20117, 11504) - (25571, 16939)
+<7>[ 3996.936333]  [1:           grep:18982] [ 3952.068702] [1] [S0][F001278] [SIRC AF] Window config changed.(win 0)
+<7>[ 3996.936342]  [1:           grep:18982] [ 3952.068947] [1] [S0][F001278] [UpdateAfResult] AF: Search
+<7>[ 3996.936351]  [1:           grep:18982] [ 3952.093181] [0] [S0][F001280] [<-] afMode: AUTO, afTrigger: IDLE, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), ACTIVE_SCAN(cur)
+<7>[ 3996.936362]  [1:           grep:18982] [ 3952.093194] [0] [S0][F001280] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.936371]  [1:           grep:18982] [ 3952.093198] [0] [S0][F001280] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.936379]  [1:           grep:18982] [ 3952.093203] [0] [S0][F001280] [<-] afRegions: (2829, 910) ~ (3596, 1340)
+<7>[ 3996.936388]  [1:           grep:18982] [ 3952.759467] [1] [S0][F001299] [UpdateAfResult] AF: In Focus
+<7>[ 3996.936398]  [1:           grep:18982] [ 3953.624681] [0] [S0][F001326] [<-] afMode: AUTO, afTrigger: START, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), FOCUSED_LOCKED(cur)
+<7>[ 3996.936408]  [1:           grep:18982] [ 3953.624692] [0] [S0][F001326] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.936417]  [1:           grep:18982] [ 3953.624695] [0] [S0][F001326] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.936426]  [1:           grep:18982] [ 3953.624700] [0] [S0][F001326] [<-] afRegions: (2868, 459) ~ (3635, 890)
+<7>[ 3996.936435]  [1:           grep:18982] [ 3953.624714] [0] [S0][F001325] SetParam_AF : Start/AF/Single/Normal/Center/Face OFF/Preview/(0, 0)/0,0,0.000000/1:(20395, 5803)-(25849, 11251)
+<7>[ 3996.936444]  [1:           grep:18982] [ 3953.624726] [0] [S0][F001325] AF Set window: (20395, 5803) - (25848, 11250)
+<7>[ 3996.936452]  [1:           grep:18982] [ 3953.625338] [1] [S0][F001325] [UpdateAfResult] AF: Search
+<7>[ 3996.936460]  [1:           grep:18982] [ 3953.654257] [1] [S0][F001326] [SIRC AF] Window config changed.(win 0)
+<7>[ 3996.936470]  [1:           grep:18982] [ 3953.657969] [3] [S0][F001327] [<-] afMode: AUTO, afTrigger: IDLE, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), ACTIVE_SCAN(cur)
+<7>[ 3996.936481]  [1:           grep:18982] [ 3953.657980] [3] [S0][F001327] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.936490]  [1:           grep:18982] [ 3953.657983] [3] [S0][F001327] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.936499]  [1:           grep:18982] [ 3953.657988] [3] [S0][F001327] [<-] afRegions: (2868, 459) ~ (3635, 890)
+<7>[ 3996.936508]  [1:           grep:18982] [ 3954.286877] [1] [S0][F001345] [UpdateAfResult] AF: In Focus
+<7>[ 3996.936516]  [1:           grep:18982] [ 3956.451049] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 64 x 64
+<7>[ 3996.936525]  [1:           grep:18982] [ 3956.484771] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 64 x 64
+<7>[ 3996.936534]  [1:           grep:18982] [ 3956.518144] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 64 x 64
+<7>[ 3996.936542]  [1:           grep:18982] [ 3956.585407] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 64 x 64
+<7>[ 3996.936551]  [1:           grep:18982] [ 3956.619024] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 32 x 32
+<7>[ 3996.936559]  [1:           grep:18982] [ 3956.652658] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 32 x 32
+<7>[ 3996.936568]  [1:           grep:18982] [ 3956.686207] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 32 x 32
+<7>[ 3996.936577]  [1:           grep:18982] [ 3956.719828] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 32 x 16
+<7>[ 3996.936585]  [1:           grep:18982] [ 3956.753354] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 16 x 16
+<7>[ 3996.936593]  [1:           grep:18982] [ 3956.786848] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 16 x 16
+<7>[ 3996.936602]  [1:           grep:18982] [ 3956.820368] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 16 x 16
+<7>[ 3996.936611]  [1:           grep:18982] [ 3956.853751] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 16 x 16
+<7>[ 3996.936621]  [1:           grep:18982] [ 3958.651989] [0] [S0][F001477] [<-] afMode: AUTO, afTrigger: CANCEL, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), FOCUSED_LOCKED(cur)
+<7>[ 3996.936632]  [1:           grep:18982] [ 3958.651998] [0] [S0][F001477] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.936641]  [1:           grep:18982] [ 3958.652001] [0] [S0][F001477] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.936650]  [1:           grep:18982] [ 3958.652006] [0] [S0][F001477] [<-] afRegions: (297, 149) ~ (309, 156)
+<7>[ 3996.936660]  [1:           grep:18982] [ 3958.652022] [0] [S0][F001476] SetParam_AF : Start/AF/DefaultPos/Normal/Center/Face OFF/Preview/(0, 0)/0,0,0.000000/1:(16838, 14977)-(17518, 15680)
+<7>[ 3996.936669]  [1:           grep:18982] [ 3958.673355] [0] [S0][F001477] [UpdateAfResult] AF: Ready
+<7>[ 3996.936679]  [1:           grep:18982] [ 3958.685300] [2] [S0][F001478] [<-] afMode: CONTINUOUS_VIDEO, afTrigger: IDLE, afmode_option: 0x00000001, afmode_ext: 0, afState: INACTIVE(OS), FOCUSED_LOCKED(cur)
+<7>[ 3996.936689]  [1:           grep:18982] [ 3958.685311] [2] [S0][F001478] [<-] afmode_option: video(1), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.936699]  [1:           grep:18982] [ 3958.685315] [2] [S0][F001478] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.936707]  [1:           grep:18982] [ 3958.685319] [2] [S0][F001478] [<-] afRegions: (0, 0) ~ (0, 0)
+<7>[ 3996.936717]  [1:           grep:18982] [ 3958.685334] [2] [S0][F001477] SetParam_AF : Start/AF/Continuous/Normal/Center/Face OFF/Movie/(0, 0)/0,0,0.000000/0:(0, 0)-(0, 0)
+<7>[ 3996.936727]  [1:           grep:18982] [ 3958.685352] [2] [S0][F001477] AF Set window: (14746, 13108) - (18021, 19660)
+<7>[ 3996.936736]  [1:           grep:18982] [ 3958.718586] [0] [S0][F001479] [<-] afMode: AUTO, afTrigger: START, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), PASSIVE_UNFOCUSED(cur)
+<7>[ 3996.936747]  [1:           grep:18982] [ 3958.718599] [0] [S0][F001479] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.936756]  [1:           grep:18982] [ 3958.718602] [0] [S0][F001479] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.936766]  [1:           grep:18982] [ 3958.718607] [0] [S0][F001479] [<-] afRegions: (294, 150) ~ (306, 157)
+<7>[ 3996.936776]  [1:           grep:18982] [ 3958.718621] [0] [S0][F001478] SetParam_AF : Start/AF/Single/Normal/Center/Face OFF/Preview/(0, 0)/0,0,0.000000/1:(16667, 15077)-(17348, 15781)
+<7>[ 3996.936785]  [1:           grep:18982] [ 3958.718634] [0] [S0][F001478] AF Set window: (16667, 15077) - (17347, 15780)
+<7>[ 3996.936794]  [1:           grep:18982] [ 3958.718905] [1] [SetWindowsConfig][Win 0] Too small AF width!(cur: 12, min: 32)
+<7>[ 3996.936803]  [1:           grep:18982] [ 3958.718911] [1] [SetWindowsConfig][Win 0] Too small AF height!(cur: 7, min: 32)
+<7>[ 3996.936812]  [1:           grep:18982] [ 3958.718914] [1] [SetWindowsConfig][Win 1] Too small AF width!(cur: 12, min: 32)
+<7>[ 3996.936821]  [1:           grep:18982] [ 3958.718917] [1] [SetWindowsConfig][Win 1] Too small AF height!(cur: 7, min: 32)
+<7>[ 3996.936831]  [1:           grep:18982] [ 3958.719317] [1] [S0][F001478] [SIRC AF] Window config changed.(win 0)
+<7>[ 3996.936839]  [1:           grep:18982] [ 3958.719421] [1] [S0][F001478] [UpdateAfResult] AF: Search
+<7>[ 3996.936848]  [1:           grep:18982] [ 3958.739944] [3] [S0][F001479] [UpdateAfResult] AF: Ready
+<7>[ 3996.936857]  [1:           grep:18982] [ 3958.751897] [0] [S0][F001480] [<-] afMode: AUTO, afTrigger: IDLE, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), ACTIVE_SCAN(cur)
+<7>[ 3996.936867]  [1:           grep:18982] [ 3958.751906] [0] [S0][F001480] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.936876]  [1:           grep:18982] [ 3958.751910] [0] [S0][F001480] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.936885]  [1:           grep:18982] [ 3958.751914] [0] [S0][F001480] [<-] afRegions: (294, 150) ~ (306, 157)
+<7>[ 3996.936893]  [1:           grep:18982] [ 3958.752376] [1] [S0][F001479] [UpdateAfResult] AF: Search
+<7>[ 3996.936902]  [1:           grep:18982] [ 3959.085016] [1] [S0][F001489] [UpdateAfResult] AF: In Focus
+<7>[ 3996.936913]  [1:           grep:18982] [ 3960.816071] [2] [S0][F001542] [<-] afMode: AUTO, afTrigger: START, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), FOCUSED_LOCKED(cur)
+<7>[ 3996.936923]  [1:           grep:18982] [ 3960.816080] [2] [S0][F001542] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.936932]  [1:           grep:18982] [ 3960.816084] [2] [S0][F001542] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.936941]  [1:           grep:18982] [ 3960.816088] [2] [S0][F001542] [<-] afRegions: (313, 166) ~ (325, 173)
+<7>[ 3996.936951]  [1:           grep:18982] [ 3960.816101] [2] [S0][F001541] SetParam_AF : Start/AF/Single/Normal/Center/Face OFF/Preview/(0, 0)/0,0,0.000000/1:(17745, 16686)-(18425, 17389)
+<7>[ 3996.936960]  [1:           grep:18982] [ 3960.816113] [2] [S0][F001541] AF Set window: (17745, 16686) - (18424, 17388)
+<7>[ 3996.936969]  [1:           grep:18982] [ 3960.816529] [1] [S0][F001541] [UpdateAfResult] AF: Search
+<7>[ 3996.936977]  [1:           grep:18982] [ 3960.816542] [1] [SetWindowsConfig][Win 0] Too small AF width!(cur: 12, min: 32)
+<7>[ 3996.936987]  [1:           grep:18982] [ 3960.816546] [1] [SetWindowsConfig][Win 0] Too small AF height!(cur: 7, min: 32)
+<7>[ 3996.936996]  [1:           grep:18982] [ 3960.816549] [1] [SetWindowsConfig][Win 1] Too small AF width!(cur: 12, min: 32)
+<7>[ 3996.937005]  [1:           grep:18982] [ 3960.816552] [1] [SetWindowsConfig][Win 1] Too small AF height!(cur: 7, min: 32)
+<7>[ 3996.937015]  [1:           grep:18982] [ 3960.849369] [1] [S0][F001543] [<-] afMode: AUTO, afTrigger: IDLE, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), ACTIVE_SCAN(cur)
+<7>[ 3996.937026]  [1:           grep:18982] [ 3960.849381] [1] [S0][F001543] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.937034]  [1:           grep:18982] [ 3960.849385] [1] [S0][F001543] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.937043]  [1:           grep:18982] [ 3960.849390] [1] [S0][F001543] [<-] afRegions: (313, 166) ~ (325, 173)
+<7>[ 3996.937052]  [1:           grep:18982] [ 3960.849667] [1] [S0][F001542] [SIRC AF] Window config changed.(win 0)
+<7>[ 3996.937061]  [1:           grep:18982] [ 3961.149337] [1] [S0][F001551] [UpdateAfResult] AF: In Focus
+<7>[ 3996.937070]  [1:           grep:18982] [ 3961.349016] [1] [SetWindowsConfig][Win 0] Too small AF width!(cur: 12, min: 32)
+<7>[ 3996.937079]  [1:           grep:18982] [ 3961.349099] [1] [SetWindowsConfig][Win 0] Too small AF height!(cur: 7, min: 32)
+<7>[ 3996.937088]  [1:           grep:18982] [ 3961.349102] [1] [SetWindowsConfig][Win 1] Too small AF width!(cur: 12, min: 32)
+<7>[ 3996.937097]  [1:           grep:18982] [ 3961.349105] [1] [SetWindowsConfig][Win 1] Too small AF height!(cur: 7, min: 32)
+<7>[ 3996.937105]  [1:           grep:18982] [ 3961.382386] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 16 x 16
+<7>[ 3996.937114]  [1:           grep:18982] [ 3961.382312] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 16 x 16
+<7>[ 3996.937122]  [1:           grep:18982] [ 3961.382413] [1] [SetWindowsConfig][Win 0] Too small AF height!(cur: 7, min: 32)
+<7>[ 3996.937131]  [1:           grep:18982] [ 3961.382416] [1] [SetWindowsConfig][Win 1] Too small AF width!(cur: 13, min: 32)
+<7>[ 3996.937141]  [1:           grep:18982] [ 3961.382419] [1] [SetWindowsConfig][Win 1] Too small AF height!(cur: 7, min: 32)
+<7>[ 3996.937149]  [1:           grep:18982] [ 3961.415680] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 16 x 16
+<7>[ 3996.937158]  [1:           grep:18982] [ 3961.415709] [1] [SetWindowsConfig][Win 0] Too small AF width!(cur: 14, min: 32)
+<7>[ 3996.937167]  [1:           grep:18982] [ 3961.415713] [1] [SetWindowsConfig][Win 0] Too small AF height!(cur: 8, min: 32)
+<7>[ 3996.937176]  [1:           grep:18982] [ 3961.415716] [1] [SetWindowsConfig][Win 1] Too small AF width!(cur: 14, min: 32)
+<7>[ 3996.937184]  [1:           grep:18982] [ 3961.415719] [1] [SetWindowsConfig][Win 1] Too small AF height!(cur: 8, min: 32)
+<7>[ 3996.937193]  [1:           grep:18982] [ 3961.448992] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 16 x 16
+<7>[ 3996.937202]  [1:           grep:18982] [ 3961.448992] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 16 x 16
+<7>[ 3996.937209]  [1:           grep:18982] 17, min: 32)
+<7>[ 3996.937218]  [1:           grep:18982] [ 3961.449017] [1] [SetWindowsConfig][Win 0] Too small AF height!(cur: 10, min: 32)
+<7>[ 3996.937227]  [1:           grep:18982] [ 3961.449021] [1] [SetWindowsConfig][Win 1] Too small AF width!(cur: 17, min: 32)
+<7>[ 3996.937236]  [1:           grep:18982] [ 3961.449024] [1] [SetWindowsConfig][Win 1] Too small AF height!(cur: 10, min: 32)
+<7>[ 3996.937245]  [1:           grep:18982] [ 3961.482290] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 16 x 16
+<7>[ 3996.937254]  [1:           grep:18982] [ 3961.482316] [1] [SetWindowsConfig][Win 0] Too small AF width!(cur: 21, min: 32)
+<7>[ 3996.937262]  [1:           grep:18982] [ 3961.482320] [1] [SetWindowsConfig][Win 0] Too small AF height!(cur: 12, min: 32)
+<7>[ 3996.937271]  [1:           grep:18982] [ 3961.482324] [1] [SetWindowsConfig][Win 1] Too small AF width!(cur: 21, min: 32)
+<7>[ 3996.937280]  [1:           grep:18982] [ 3961.482327] [1] [SetWindowsConfig][Win 1] Too small AF height!(cur: 12, min: 32)
+<7>[ 3996.937289]  [1:           grep:18982] [ 3961.515580] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 32 x 16
+<7>[ 3996.937297]  [1:           grep:18982] [ 3961.515580] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 32 x 16
+<7>[ 3996.937305]  [1:           grep:18982] 29, min: 32)
+<7>[ 3996.937313]  [1:           grep:18982] [ 3961.515608] [1] [SetWindowsConfig][Win 0] Too small AF height!(cur: 17, min: 32)
+<7>[ 3996.937322]  [1:           grep:18982] [ 3961.515611] [1] [SetWindowsConfig][Win 1] Too small AF width!(cur: 29, min: 32)
+<7>[ 3996.937331]  [1:           grep:18982] [ 3961.515614] [1] [SetWindowsConfig][Win 1] Too small AF height!(cur: 17, min: 32)
+<7>[ 3996.937340]  [1:           grep:18982] [ 3961.548943] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 32 x 32
+<7>[ 3996.937348]  [1:           grep:18982] [ 3961.548990] [1] [SetWindowsConfig][Win 0] Too small AF height!(cur: 25, min: 32)
+<7>[ 3996.937358]  [1:           grep:18982] [ 3961.548993] [1] [SetWindowsConfig][Win 1] Too small AF height!(cur: 25, min: 32)
+<7>[ 3996.937367]  [1:           grep:18982] [ 3961.582240] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 64 x 64
+<7>[ 3996.937376]  [1:           grep:18982] [ 3961.615623] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 64 x 64
+<7>[ 3996.937384]  [1:           grep:18982] [ 3961.649121] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 64 x 64
+<7>[ 3996.937392]  [1:           grep:18982] [ 3961.682462] [1] [SCD][SCD_OnConfigChange] Thumbnail size: 64 x 64
+<7>[ 3996.937402]  [1:           grep:18982] [ 3965.810095] [1] [S0][F001692] [<-] afMode: AUTO, afTrigger: CANCEL, afmode_option: 0x00000000, afmode_ext: 0, afState: INACTIVE(OS), FOCUSED_LOCKED(cur)
+<7>[ 3996.937413]  [1:           grep:18982] [ 3965.810106] [1] [S0][F001692] [<-] afmode_option: video(0), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.937421]  [1:           grep:18982] [ 3965.810110] [1] [S0][F001692] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.937431]  [1:           grep:18982] [ 3965.810114] [1] [S0][F001692] [<-] afRegions: (3848, 1551) ~ (4607, 1982)
+<7>[ 3996.937441]  [1:           grep:18982] [ 3965.810128] [1] [S0][F001691] SetParam_AF : Start/AF/DefaultPos/Normal/Center/Face OFF/Preview/(0, 0)/0,0,0.000000/1:(27364, 19608)-(32761, 25056)
+<7>[ 3996.937450]  [1:           grep:18982] [ 3965.811027] [1] [S0][F001691] [UpdateAfResult] AF: Ready
+<7>[ 3996.937460]  [1:           grep:18982] [ 3965.843398] [2] [S0][F001693] [<-] afMode: CONTINUOUS_VIDEO, afTrigger: IDLE, afmode_option: 0x00000001, afmode_ext: 0, afState: INACTIVE(OS), INACTIVE(cur)
+<7>[ 3996.937470]  [1:           grep:18982] [ 3965.843409] [2] [S0][F001693] [<-] afmode_option: video(1), macro(0), face(0), delayed(0), out focusing(0), object tracking(0), ROI no conv(0), multi point AF(0)
+<7>[ 3996.937478]  [1:           grep:18982] [ 3965.843413] [2] [S0][F001693] [<-] afmode_option: sw pdaf(0)
+<7>[ 3996.937487]  [1:           grep:18982] [ 3965.843417] [2] [S0][F001693] [<-] afRegions: (0, 0) ~ (0, 0)
+<7>[ 3996.937496]  [1:           grep:18982] [ 3965.843431] [2] [S0][F001692] SetParam_AF : Start/AF/Continuous/Normal/Center/Face OFF/Movie/(0, 0)/0,0,0.000000/0:(0, 0)-(0, 0)
+<7>[ 3996.937506]  [1:           grep:18982] [ 3965.843448] [2] [S0][F001692] AF Set window: (14746, 13108) - (18021, 19660)
+<7>[ 3996.937516]  [1:           grep:18982] [ 3965.844132] [1] [S0][F001692] [UpdateAfResult] AF: Search
+<7>[ 3996.937524]  [1:           grep:18982] [ 3965.882705] [1] [S0][F001693] [SIRC AF] Window config changed.(win 0)
+<7>[ 3996.937533]  [1:           grep:18982] [ 3967.314363] [1] [S0][F001736] [UpdateAfResult] AF: In Focus
+<7>[ 3996.937541]  [1:           grep:18982] [ 3968.479635] [1] [S0][F001771] [UpdateAfResult] AF: Search
+<7>[ 3996.937550]  [1:           grep:18982] [ 3968.845814] [1] [S0][F001782] [UpdateAfResult] AF: In Focus
+<7>[ 3996.937558]  [1:           grep:18982] [ 3975.138312] [1] [S0][F001971] [UpdateAfResult] AF: Search
+<7>[ 3996.937566]  [1:           grep:18982] [ 3975.171606] [1] [S0][F001972] [UpdateAfResult] AF: Ready
+<7>[ 3996.937575]  [1:           grep:18982] [ 3975.571126] [1] [S0][F001984] [UpdateAfResult] AF: Search
+<7>[ 3996.937583]  [1:           grep:18982] [ 3975.604421] [1] [S0][F001985] [UpdateAfResult] AF: Ready
+<7>[ 3996.937592]  [1:           grep:18982] [ 3976.003954] [1] [S0][F001997] [UpdateAfResult] AF: Search
+<7>[ 3996.937601]  [1:           grep:18982] [ 3976.037259] [1] [S0][F001998] [UpdateAfResult] AF: Ready
+<7>[ 3996.937610]  [1:           grep:18982] [ 3976.370189] [1] [S0][F002008] [UpdateAfResult] AF: Search
+<7>[ 3996.937619]  [1:           grep:18982] [ 3976.403451] [1] [S0][F002009] [UpdateAfResult] AF: Ready
+<7>[ 3996.937627]  [1:           grep:18982] [ 3976.969701] [1] [S0][F002026] [UpdateAfResult] AF: Search
+<7>[ 3996.937636]  [1:           grep:18982] [ 3980.032475] [1] [S0][F002118] [UpdateAfResult] AF: Out Of Focus
+<7>[ 3996.937644]  [1:           grep:18982] [ 3983.894495] [1] [S0][F002234] [UpdateAfResult] AF: Search
+<7>[ 3996.937653]  [1:           grep:18982] [ 3985.825503] [1] [S0][F002292] [UpdateAfResult] AF: Out Of Focus
+<7>[ 3996.937661]  [1:           grep:18982] [@][LIB]library log end
+<7>[ 3996.937671]  [1:           grep:18982] [@][HW][ID:1] CLOCK_ENABLE(0x00000001) ref(0)
+<7>[ 3996.937682]  [1:           grep:18982] [@][HW][ID:3] CLOCK_ENABLE(0x00000000) ref(0)
+<7>[ 3996.937692]  [1:           grep:18982] [@][HW][ID:11] CLOCK_ENABLE(0x00000001) ref(0)
+<7>[ 3996.937702]  [1:           grep:18982] [@][HW][ID:14] CLOCK_ENABLE(0x00000000) ref(0)
+<7>[ 3996.939928]  [1:           grep:18982] [@][HW][ID:1] ##### SFR DUMP(V/P/S):(ffffffc0b8c60000/00000000f8c60000/0x10000)[0x14480000~0x1448FFFF]
+<7>[ 3996.942951]  [1:           grep:18982] [@][HW][ID:3] ##### SFR DUMP(V/P/S):(ffffffc0b8140000/00000000f8140000/0x10000)[0x14400000~0x1440FFFF]
+<7>[ 3996.945974]  [1:           grep:18982] [@][HW][ID:11] ##### SFR DUMP(V/P/S):(ffffffc0b8360000/00000000f8360000/0x10000)[0x14430000~0x1443FFFF]
+<7>[ 3996.948219]  [1:           grep:18982] [@][HW][ID:14] ##### SFR DUMP(V/P/S):(ffffffc0b82a0000/00000000f82a0000/0x10000)[0x14440000~0x1444FFFF]
+<7>[ 3996.950464]  [1:           grep:18982] [@][HW][ID:14] ##### SFR B DUMP(V/P/S):(ffffffc0b7e30000/00000000f7e30000/0x10000)[0x14450000~0x1445FFFF]
+<7>[ 3996.950473]  [1:           grep:18982] [@]### fimc_is_resource_dump dump end ###
+<6>[ 3996.950486]  [1:           grep:18982] Refresh Rate DREX0: 0x1900cb	 DREX1: 0x1900cb

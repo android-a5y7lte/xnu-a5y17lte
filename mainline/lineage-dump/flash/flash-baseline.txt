@@ -1,0 +1,48 @@
+/sys/class/camera/flash:
+total 0
+drwxr-xr-x 2 root         root      0 2026-11-29 21:16 power
+-rw-rw-r-- 1 system       radio  4096 2026-11-29 20:10 rear_flash
+-rw-rw-r-- 1 cameraserver system 4096 2026-11-29 20:10 rear_torch_flash
+lrwxrwxrwx 1 root         root      0 2026-11-29 21:16 subsystem -> ../../../../class/camera
+-rw-r--r-- 1 root         root   4096 2026-11-29 21:16 uevent
+
+/sys/class/camera/rear:
+total 0
+-r--r--r-- 1 system radio  4096 2026-11-29 20:10 fw_update
+drwxr-xr-x 2 root   root      0 2026-11-29 21:16 power
+-r--r--r-- 1 root   root   4096 2026-11-29 20:10 rear_afcal
+-r--r--r-- 1 system radio  4096 2026-11-29 20:10 rear_calcheck
+-r--r--r-- 1 system radio  4096 2026-11-29 20:10 rear_camfw
+-r--r--r-- 1 system radio  4096 2026-11-29 20:10 rear_camfw_full
+-r--r--r-- 1 root   root   4096 2026-11-29 20:10 rear_caminfo
+-r--r--r-- 1 system radio  4096 2026-11-29 20:10 rear_camtype
+-r--r--r-- 1 system radio  4096 2026-11-29 20:10 rear_checkfw_factory
+-r--r--r-- 1 system radio  4096 2026-11-29 20:10 rear_checkfw_user
+-rw-rw-r-- 1 system system 4096 2026-11-29 20:10 rear_hwparam
+-r--r--r-- 1 system radio  4096 2026-11-29 20:10 rear_moduleid
+-rw-rw-r-- 1 system radio  4096 2026-11-29 20:10 rear_sensor_standby
+-r--r--r-- 1 root   root   4096 2026-11-29 20:10 rear_sensorid
+-r--r--r-- 1 root   root   4096 2026-11-29 20:10 rear_sensorid_exif
+lrwxrwxrwx 1 root   root      0 2026-11-29 21:16 subsystem -> ../../../../class/camera
+-rw-r--r-- 1 root   root   4096 2026-11-29 21:16 uevent
+---gpio
+GPIOs 126-133, platform/139b0000.pinctrl, gpd3:
+ gpio-129 (cnss_dcdc_en        ) out hi    
+ gpio-132 (wlan-en-gpio        ) out hi    
+
+GPIOs 134-140, platform/139b0000.pinctrl, gpd4:
+ gpio-135 (nfc_firm            ) out lo    
+ gpio-136 (bten_gpio           ) out hi    
+ gpio-137 (scl                 ) in  hi    
+ gpio-139 (sda                 ) in  hi    
+
+GPIOs 141-145, platform/139b0000.pinctrl, gpd5:
+ gpio-142 (btwake_gpio         ) out lo    
+ gpio-143 (etspi_ldo_en        ) out lo    
+---pins
+/sys/kernel/debug/pinctrl/139b0000.pinctrl/pinmux-pins:pin 130 (gpd3-4): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+/sys/kernel/debug/pinctrl/139b0000.pinctrl/pinmux-pins:pin 131 (gpd3-5): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+/sys/kernel/debug/pinctrl/139b0000.pinctrl/pinmux-pins:pin 132 (gpd3-6): wlan gpd3:132 function /pinctrl@139B0000/cnss-wlanen group gpd3-6
+/sys/kernel/debug/pinctrl/139b0000.pinctrl/pinmux-pins:pin 133 (gpd3-7): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+---pinconf
+/sys/kernel/debug/pinctrl/139b0000.pinctrl/pinconf-pins:pin 128 (gpd3-2): PUD(0x1) DRV(0x0) CON_PDN(0x0) PUD_PDN(0x0)
