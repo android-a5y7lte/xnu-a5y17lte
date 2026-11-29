@@ -1,0 +1,32 @@
+From 87bc4df22d34b559b2cd35d1e39cd4130da7405f Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sun, 29 Nov 2026 19:04:37 +0200
+Subject: [PATCH] phy: samsung: mipi-video-phy: select the second D-PHY for the
+ Exynos7880 CSIS1
+
+The vendor driver sets bit 3 of the ISP MIPI PHY control register
+("MIPI PHY select to PHY_2 for CSIS1") for the front camera; without it
+the receiver sees no clock lane.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/phy/samsung/phy-exynos-mipi-video.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/phy/samsung/phy-exynos-mipi-video.c b/drivers/phy/samsung/phy-exynos-mipi-video.c
+index d07ee3184..4905477dd 100644
+--- a/drivers/phy/samsung/phy-exynos-mipi-video.c
++++ b/drivers/phy/samsung/phy-exynos-mipi-video.c
+@@ -295,7 +295,8 @@ static const struct mipi_phy_device_desc exynos7880_mipi_phy = {
+ 			.enable_val = EXYNOS4_PHY_ENABLE,
+ 			.enable_reg = EXYNOS7880_MIPI_PHY_CONTROL_CSIS1,
+ 			.enable_map = EXYNOS_MIPI_REGMAP_PMU,
+-			.resetn_val = BIT(1),
++			/* bit 1: reset, bit 3: select the second D-PHY for CSIS1 (the vendor driver sets it for the front camera) */
++			.resetn_val = BIT(1) | BIT(3),
+ 			.resetn_reg = 0,
+ 			.resetn_map = EXYNOS_MIPI_REGMAP_CAM0,
+ 		},
+-- 
+2.43.0
+
