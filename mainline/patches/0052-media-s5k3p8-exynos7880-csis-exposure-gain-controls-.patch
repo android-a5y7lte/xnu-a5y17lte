@@ -1,0 +1,190 @@
+From f33414252e578195faa87d01ae64f0c5ed31bac7 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sun, 29 Nov 2026 19:34:26 +0200
+Subject: [PATCH] media: s5k3p8, exynos7880-csis: exposure/gain controls,
+ single BG10 format, safe buffer size
+
+The sensor gets exposure, analogue gain and digital gain controls (written
+when streaming starts and on change). The receiver offers only the 16 bit
+BG10 format, sizes the buffers with a margin because the DMA does not stop
+at the buffer size and the rear sensor sends about 3 % more data than the
+image, and no longer defaults to the 12 bit packing.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/media/i2c/s5k3p8.c                    | 61 ++++++++++++++++++-
+ .../samsung/exynos7880-csis/exynos7880-csis.c | 27 ++++----
+ 2 files changed, 71 insertions(+), 17 deletions(-)
+
+diff --git a/drivers/media/i2c/s5k3p8.c b/drivers/media/i2c/s5k3p8.c
+index a6d4ef4b1..b0536ec67 100644
+--- a/drivers/media/i2c/s5k3p8.c
++++ b/drivers/media/i2c/s5k3p8.c
+@@ -44,6 +44,18 @@
+ #define S5K3P8_MODE_STANDBY		0
+ #define S5K3P8_MODE_STREAMING		1
+ 
++/* exposure in lines, analogue gain in 1/32 steps (0x20 = 1x), digital gain in 1/256 steps (R, Gr, B, Gb) */
++#define S5K3P8_REG_EXPOSURE		CCI_REG16(0x0202)
++#define S5K3P8_REG_ANALOG_GAIN		CCI_REG16(0x0204)
++#define S5K3P8_REG_DIGITAL_GAIN		CCI_REG16(0x020e)
++#define S5K3P8_EXPOSURE_MIN		1
++#define S5K3P8_EXPOSURE_MAX		3600
++#define S5K3P8_EXPOSURE_DEF		512
++#define S5K3P8_AGAIN_MIN		0x20
++#define S5K3P8_AGAIN_MAX		0x200
++#define S5K3P8_DGAIN_MIN		0x100
++#define S5K3P8_DGAIN_MAX		0x1000
++
+ /* ARM core start-up of the sensor's firmware (first two steps of the vendor's global setting) */
+ #define S5K3P8_REG_PAGE			CCI_REG16(0xfcfc)
+ #define S5K3P8_REG_ARM_START		CCI_REG16(0x6010)
+@@ -238,6 +250,11 @@ static int s5k3p8_enable_streams(struct v4l2_subdev *sd, struct v4l2_subdev_stat
+ 	if (ret)
+ 		goto err_put;
+ 
++	/* the exposure and gain controls (the state lock is the control lock) */
++	ret = __v4l2_ctrl_handler_setup(&s->ctrl_handler);
++	if (ret)
++		goto err_put;
++
+ 	ret = cci_write(s->regmap, S5K3P8_REG_MODE_SELECT, S5K3P8_MODE_STREAMING, NULL);
+ 	if (ret)
+ 		goto err_put;
+@@ -407,12 +424,47 @@ static const struct file_operations s5k3p8_debugfs_stream_fops = {
+ 
+ /* ---- probe ---- */
+ 
++static int s5k3p8_s_ctrl(struct v4l2_ctrl *ctrl)
++{
++	struct s5k3p8 *s = container_of(ctrl->handler, struct s5k3p8, ctrl_handler);
++	bool powered;
++	int ret = 0, i;
++
++	/* the values are written when the sensor is started; they are only cached while it is off */
++	mutex_lock(&s->power_lock);
++	powered = s->power_count;
++	mutex_unlock(&s->power_lock);
++	if (!powered)
++		return 0;
++
++	switch (ctrl->id) {
++	case V4L2_CID_EXPOSURE:
++		cci_write(s->regmap, S5K3P8_REG_EXPOSURE, ctrl->val, &ret);
++		break;
++	case V4L2_CID_ANALOGUE_GAIN:
++		cci_write(s->regmap, S5K3P8_REG_ANALOG_GAIN, ctrl->val, &ret);
++		break;
++	case V4L2_CID_DIGITAL_GAIN:
++		for (i = 0; i < 4; i++)
++			cci_write(s->regmap, CCI_REG16(0x020e + 2 * i), ctrl->val, &ret);
++		break;
++	default:
++		return -EINVAL;
++	}
++
++	return ret;
++}
++
++static const struct v4l2_ctrl_ops s5k3p8_ctrl_ops = {
++	.s_ctrl = s5k3p8_s_ctrl,
++};
++
+ static int s5k3p8_init_controls(struct s5k3p8 *s)
+ {
+ 	struct v4l2_ctrl_handler *hdlr = &s->ctrl_handler;
+ 	int ret;
+ 
+-	v4l2_ctrl_handler_init(hdlr, 2);
++	v4l2_ctrl_handler_init(hdlr, 5);
+ 
+ 	s->link_freq = v4l2_ctrl_new_int_menu(hdlr, NULL, V4L2_CID_LINK_FREQ,
+ 					      ARRAY_SIZE(s5k3p8_link_freq_menu) - 1, 0,
+@@ -423,6 +475,13 @@ static int s5k3p8_init_controls(struct s5k3p8 *s)
+ 	s->pixel_rate = v4l2_ctrl_new_std(hdlr, NULL, V4L2_CID_PIXEL_RATE, S5K3P8_PIXEL_RATE,
+ 					  S5K3P8_PIXEL_RATE, 1, S5K3P8_PIXEL_RATE);
+ 
++	v4l2_ctrl_new_std(hdlr, &s5k3p8_ctrl_ops, V4L2_CID_EXPOSURE, S5K3P8_EXPOSURE_MIN,
++			  S5K3P8_EXPOSURE_MAX, 1, S5K3P8_EXPOSURE_DEF);
++	v4l2_ctrl_new_std(hdlr, &s5k3p8_ctrl_ops, V4L2_CID_ANALOGUE_GAIN, S5K3P8_AGAIN_MIN,
++			  S5K3P8_AGAIN_MAX, 1, S5K3P8_AGAIN_MIN);
++	v4l2_ctrl_new_std(hdlr, &s5k3p8_ctrl_ops, V4L2_CID_DIGITAL_GAIN, S5K3P8_DGAIN_MIN,
++			  S5K3P8_DGAIN_MAX, 1, S5K3P8_DGAIN_MIN);
++
+ 	if (hdlr->error) {
+ 		ret = hdlr->error;
+ 		v4l2_ctrl_handler_free(hdlr);
+diff --git a/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c b/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
+index c1223e01f..0206f72cf 100644
+--- a/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
++++ b/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
+@@ -213,15 +213,13 @@ static void csis_fill_pix(struct csis *c, unsigned int w, unsigned int h, u32 fo
+ 	p->pixelformat = fourcc;
+ 	p->field = V4L2_FIELD_NONE;
+ 	p->colorspace = V4L2_COLORSPACE_RAW;
+-	if (fourcc == V4L2_PIX_FMT_SBGGR10)
+-		p->bytesperline = w * 2;
+-	else
+-		p->bytesperline = ALIGN(w * 5 / 4, 4);
++	/* 10 bit pixels in 16 bit words; the DMA stride is HRESOL * 2 */
++	p->bytesperline = w * 2;
+ 	/*
+-	 * The packing of the DMA output is not known yet (EVIDENCE 162): size
+-	 * the buffers for the worst case of 16 bits per pixel, plus a margin.
++	 * The rear sensor (PDAF tail enabled) delivers about 3 % more data than the
++	 * image, and the DMA does not stop at the buffer size: keep a margin of 1/16.
+ 	 */
+-	p->sizeimage = ALIGN(w * h * 2 + 4096, PAGE_SIZE);
++	p->sizeimage = ALIGN(w * h * 2 + w * h / 8 + 4096, PAGE_SIZE);
+ }
+ 
+ /* ---- hardware ---- */
+@@ -558,10 +556,10 @@ static int csis_querycap(struct file *file, void *fh, struct v4l2_capability *ca
+ 
+ static int csis_enum_fmt(struct file *file, void *fh, struct v4l2_fmtdesc *f)
+ {
+-	if (f->index > 1)
++	if (f->index)
+ 		return -EINVAL;
+ 
+-	f->pixelformat = f->index ? V4L2_PIX_FMT_SBGGR10P : V4L2_PIX_FMT_SBGGR10;
++	f->pixelformat = V4L2_PIX_FMT_SBGGR10;
+ 
+ 	return 0;
+ }
+@@ -578,12 +576,9 @@ static int csis_g_fmt(struct file *file, void *fh, struct v4l2_format *f)
+ static int csis_try_fmt(struct file *file, void *fh, struct v4l2_format *f)
+ {
+ 	struct csis *c = video_drvdata(file);
+-	u32 fourcc = f->fmt.pix.pixelformat;
+ 
+-	if (fourcc != V4L2_PIX_FMT_SBGGR10 && fourcc != V4L2_PIX_FMT_SBGGR10P)
+-		fourcc = V4L2_PIX_FMT_SBGGR10P;
+-	/* the size is the sensor's mode */
+-	csis_fill_pix(c, c->pix.width, c->pix.height, fourcc);
++	/* one format (BG10) and the size is the sensor's mode */
++	csis_fill_pix(c, c->pix.width, c->pix.height, V4L2_PIX_FMT_SBGGR10);
+ 	f->fmt.pix = c->pix;
+ 
+ 	return 0;
+@@ -792,7 +787,7 @@ static int csis_register_video(struct csis *c)
+ 	if (ret)
+ 		return ret;
+ 
+-	csis_fill_pix(c, CSIS_DEF_WIDTH, CSIS_DEF_HEIGHT, V4L2_PIX_FMT_SBGGR10P);
++	csis_fill_pix(c, CSIS_DEF_WIDTH, CSIS_DEF_HEIGHT, V4L2_PIX_FMT_SBGGR10);
+ 
+ 	c->vdev_pad.flags = MEDIA_PAD_FL_SINK | MEDIA_PAD_FL_MUST_CONNECT;
+ 	ret = media_entity_pads_init(&vdev->entity, 1, &c->vdev_pad);
+@@ -859,7 +854,7 @@ static int csis_probe(struct platform_device *pdev)
+ 	if (!c)
+ 		return -ENOMEM;
+ 	c->dev = dev;
+-	c->pack12 = true;
++	c->pack12 = false;
+ 	platform_set_drvdata(pdev, c);
+ 
+ 	ret = dma_set_mask_and_coherent(dev, DMA_BIT_MASK(32));
+-- 
+2.43.0
+

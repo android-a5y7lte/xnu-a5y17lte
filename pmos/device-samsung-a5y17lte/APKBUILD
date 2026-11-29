@@ -3,7 +3,7 @@ maintainer="Jimmy <fakeandroit@gmail.com>"
 pkgname=device-samsung-a5y17lte
 pkgdesc="Samsung Galaxy A5 (2017)"
 pkgver=3
-pkgrel=17
+pkgrel=18
 url="https://github.com/android-a5y7lte/xnu-a5y17lte"
 license="MIT"
 arch="aarch64"
@@ -62,6 +62,7 @@ source="
 	a5y17lte-wallpaper.png
 	a5y17lte.gschema.override
 	a5y17lte-firefox.desktop
+	a5y17lte-megapixels.conf
 "
 
 build() {
@@ -88,6 +89,8 @@ package() {
 	install -Dm644 "$srcdir"/a5y17lte-firefox.desktop "$pkgdir"/usr/share/a5y17lte/xdg/applications/org.mozilla.firefox-esr.desktop
 	# wallpaper (green mountains from the Yoga Tab 3, EVIDENCE 108) as the default background and lock screen
 	install -Dm644 "$srcdir"/a5y17lte-wallpaper.png "$pkgdir"/usr/share/backgrounds/a5-custom/yt3-wallpaper.png
+	# libmegapixels: both S5K3P8 cameras through the CSIS capture nodes (EVIDENCE 172)
+	install -Dm644 "$srcdir"/a5y17lte-megapixels.conf "$pkgdir"/usr/share/megapixels/config/samsung,a5y17lte.conf
 	install -Dm644 "$srcdir"/a5y17lte.gschema.override "$pkgdir"/usr/share/glib-2.0/schemas/99_a5y17lte.gschema.override
 }
 
