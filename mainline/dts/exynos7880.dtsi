@@ -693,6 +693,19 @@
 			};
 		};
 
+		/*
+		 * [D] mfc0@12C30000, SPI 354: Samsung MFC v10 (firmware 0x160106, EVIDENCE 178/194). S-Boot leaves the MFCMSCL power domain on
+		 * and the MFC aclk path running (400 MHz class, CCORE/CMU_MFCMSCL muxes selected, gate on); the MFC SysMMU 0x12c90000 is
+		 * blocked (CTRL 3) and has to be put in bypass (CTRL = 0) before the first open (user space /dev/mem for the bring-up).
+		 */
+		mfc: codec@12c30000 {
+			compatible = "samsung,mfc-v10";
+			reg = <0x12c30000 0x10000>;
+			interrupts = <GIC_SPI 354 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&clk_mfc>;
+			clock-names = "mfc";
+		};
+
 		cmu_g3d: clock-controller@11460000 {
 			compatible = "samsung,exynos7880-cmu-g3d",
 				     "samsung,exynos7870-cmu-g3d";
@@ -730,6 +743,13 @@
 			#address-cells = <0>;
 			#interrupt-cells = <3>;
 		};
+	};
+
+	/* the MFC aclk is already enabled and selected by S-Boot (no CMU_MFCMSCL driver yet): stand-in for the clock binding */
+	clk_mfc: clock-mfc {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <400000000>;
 	};
 
 	/*
