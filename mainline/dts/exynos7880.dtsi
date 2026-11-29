@@ -340,6 +340,18 @@
 				mode-download = <0x12345671>;
 				mode-recovery = <0x12345674>;
 			};
+
+			/*
+			 * [D] D-PHYs of the camera receivers (phy_isp_csi: PMU isolation 0x0714 = CSIS0, 0x0718 = CSIS1,
+			 * reset bits 0/1 in the ISP sysreg word 0x144F1040) and of the DSI master (PMU 0x070c, sysreg
+			 * 0x148F100C); EVIDENCE 162.
+			 */
+			mipi_phy: mipi-phy {
+				compatible = "samsung,exynos7880-mipi-video-phy";
+				#phy-cells = <1>;
+				samsung,cam0-sysreg = <&syscon_cam0>;
+				samsung,disp-sysreg = <&syscon_disp>;
+			};
 		};
 
 		/*
@@ -619,6 +631,59 @@
 		 * 343 MHz with every mux on it (EVIDENCE 118); nothing here powers the
 		 * domain, a runtime power-off would make the CMU registers unreadable.
 		 */
+		/* the word with the camera D-PHY reset bits (ISP sysreg 0x144F1040) and the DSI one (DISP sysreg 0x148F100C) */
+		syscon_cam0: syscon@144f1040 {
+			compatible = "syscon";
+			reg = <0x144f1040 0x4>;
+		};
+
+		syscon_disp: syscon@148f100c {
+			compatible = "syscon";
+			reg = <0x148f100c 0x4>;
+		};
+
+		/* CMU_ISP: no clock driver yet, only the RX byte clock selectors (0x230..0x24c) are written by the CSIS driver */
+		cmu_isp: syscon@144d0000 {
+			compatible = "syscon";
+			reg = <0x144d0000 0x1000>;
+		};
+
+		/*
+		 * [D] MIPI-CSIS0 (rear camera) 0x14420000 SPI 144 and MIPI-CSIS1 (front camera) 0x14460000 SPI 145, v4.1 with DMA.
+		 * RX byte clock selectors: CSIS0 uses lanes "S4" (0x230-0x23c), CSIS1 lanes "S4S" (0x240-0x24c).
+		 */
+		csis0: csis@14420000 {
+			compatible = "samsung,exynos7880-csis";
+			reg = <0x14420000 0x10000>;
+			interrupts = <GIC_SPI 144 IRQ_TYPE_LEVEL_HIGH>;
+			phys = <&mipi_phy 0>;
+			phy-names = "csis";
+			samsung,isp-cmu = <&cmu_isp>;
+			samsung,rx-clk-muxes = <0x230 0x234 0x238 0x23c>;
+
+			port {
+				csis0_ep: endpoint {
+					data-lanes = <1 2 3 4>;
+				};
+			};
+		};
+
+		csis1: csis@14460000 {
+			compatible = "samsung,exynos7880-csis";
+			reg = <0x14460000 0x10000>;
+			interrupts = <GIC_SPI 145 IRQ_TYPE_LEVEL_HIGH>;
+			phys = <&mipi_phy 2>;
+			phy-names = "csis";
+			samsung,isp-cmu = <&cmu_isp>;
+			samsung,rx-clk-muxes = <0x240 0x244 0x248 0x24c>;
+
+			port {
+				csis1_ep: endpoint {
+					data-lanes = <1 2 3 4>;
+				};
+			};
+		};
+
 		cmu_g3d: clock-controller@11460000 {
 			compatible = "samsung,exynos7880-cmu-g3d",
 				     "samsung,exynos7870-cmu-g3d";

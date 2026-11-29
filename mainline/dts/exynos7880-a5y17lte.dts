@@ -906,6 +906,7 @@
 
 			port {
 				rear_camera_ep: endpoint {
+					remote-endpoint = <&csis0_ep>;
 					data-lanes = <1 2 3 4>;
 				};
 			};
@@ -943,6 +944,7 @@
 
 			port {
 				front_camera_ep: endpoint {
+					remote-endpoint = <&csis1_ep>;
 					data-lanes = <1 2 3 4>;
 				};
 			};
@@ -957,4 +959,12 @@
 		#address-cells = <1>;
 		#size-cells = <0>;
 	};
+};
+
+&csis0_ep {
+	remote-endpoint = <&rear_camera_ep>;
+};
+
+&csis1_ep {
+	remote-endpoint = <&front_camera_ep>;
 };

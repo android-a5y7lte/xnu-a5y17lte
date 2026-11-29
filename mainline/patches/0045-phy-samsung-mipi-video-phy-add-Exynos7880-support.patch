@@ -1,0 +1,148 @@
+From bf57f3878ba04b1688ad33559d87cb7d82175ad7 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sun, 29 Nov 2026 17:02:29 +0200
+Subject: [PATCH 45/47] phy: samsung: mipi-video-phy: add Exynos7880 support
+
+The Exynos7880 has separate slave-only D-PHYs for the two camera
+receivers (CSIS0 and CSIS1) with their own PMU isolation registers
+(0x0714 and 0x0718) and reset bits 0 and 1 in the CAM0 system
+register, and a D-PHY for the DSI master (PMU 0x070c, reset bit 0 in
+the DISP system register).
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../bindings/phy/samsung,mipi-video-phy.yaml  | 15 ++++---
+ drivers/phy/samsung/phy-exynos-mipi-video.c   | 43 +++++++++++++++++++
+ include/linux/soc/samsung/exynos-regs-pmu.h   |  5 +++
+ 3 files changed, 58 insertions(+), 5 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/phy/samsung,mipi-video-phy.yaml b/Documentation/devicetree/bindings/phy/samsung,mipi-video-phy.yaml
+index 16967ef8e..b79492c67 100644
+--- a/Documentation/devicetree/bindings/phy/samsung,mipi-video-phy.yaml
++++ b/Documentation/devicetree/bindings/phy/samsung,mipi-video-phy.yaml
+@@ -30,6 +30,7 @@ properties:
+       - samsung,exynos5420-mipi-video-phy
+       - samsung,exynos5433-mipi-video-phy
+       - samsung,exynos7870-mipi-video-phy
++      - samsung,exynos7880-mipi-video-phy
+ 
+   "#phy-cells":
+     const: 1
+@@ -47,20 +48,22 @@ properties:
+     deprecated: true
+     description:
+       Phandle to PMU system controller interface, valid for
+-      samsung,exynos5433-mipi-video-phy and samsung,exynos7870-mipi-video-phy
+-      (if not a child of PMU).
++      samsung,exynos5433-mipi-video-phy, samsung,exynos7870-mipi-video-phy and
++      samsung,exynos7880-mipi-video-phy (if not a child of PMU).
+ 
+   samsung,disp-sysreg:
+     $ref: /schemas/types.yaml#/definitions/phandle
+     description:
+       Phandle to DISP system controller interface, valid for
+-      samsung,exynos5433-mipi-video-phy and samsung,exynos7870-mipi-video-phy.
++      samsung,exynos5433-mipi-video-phy, samsung,exynos7870-mipi-video-phy and
++      samsung,exynos7880-mipi-video-phy.
+ 
+   samsung,cam0-sysreg:
+     $ref: /schemas/types.yaml#/definitions/phandle
+     description:
+       Phandle to CAM0 system controller interface, valid for
+-      samsung,exynos5433-mipi-video-phy and samsung,exynos7870-mipi-video-phy.
++      samsung,exynos5433-mipi-video-phy, samsung,exynos7870-mipi-video-phy and
++      samsung,exynos7880-mipi-video-phy.
+ 
+   samsung,cam1-sysreg:
+     $ref: /schemas/types.yaml#/definitions/phandle
+@@ -104,7 +107,9 @@ allOf:
+       properties:
+         compatible:
+           contains:
+-            const: samsung,exynos7870-mipi-video-phy
++            enum:
++              - samsung,exynos7870-mipi-video-phy
++              - samsung,exynos7880-mipi-video-phy
+     then:
+       properties:
+         syscon: false
+diff --git a/drivers/phy/samsung/phy-exynos-mipi-video.c b/drivers/phy/samsung/phy-exynos-mipi-video.c
+index be925508e..d07ee3184 100644
+--- a/drivers/phy/samsung/phy-exynos-mipi-video.c
++++ b/drivers/phy/samsung/phy-exynos-mipi-video.c
+@@ -262,6 +262,46 @@ static const struct mipi_phy_device_desc exynos7870_mipi_phy = {
+ 	},
+ };
+ 
++static const struct mipi_phy_device_desc exynos7880_mipi_phy = {
++	.num_regmaps = 3,
++	.regmap_names = {
++		"samsung,pmu-syscon",
++		"samsung,disp-sysreg",
++		"samsung,cam0-sysreg"
++	},
++	.num_phys = 3,
++	.phys = {
++		{
++			/* EXYNOS_MIPI_PHY_ID_CSIS0 */
++			.coupled_phy_id = EXYNOS_MIPI_PHY_ID_NONE,
++			.enable_val = EXYNOS4_PHY_ENABLE,
++			.enable_reg = EXYNOS7880_MIPI_PHY_CONTROL_CSIS0,
++			.enable_map = EXYNOS_MIPI_REGMAP_PMU,
++			.resetn_val = BIT(0),
++			.resetn_reg = 0,
++			.resetn_map = EXYNOS_MIPI_REGMAP_CAM0,
++		}, {
++			/* EXYNOS_MIPI_PHY_ID_DSIM0 */
++			.coupled_phy_id = EXYNOS_MIPI_PHY_ID_NONE,
++			.enable_val = EXYNOS4_PHY_ENABLE,
++			.enable_reg = EXYNOS7880_MIPI_PHY_CONTROL_DSIM0,
++			.enable_map = EXYNOS_MIPI_REGMAP_PMU,
++			.resetn_val = BIT(0),
++			.resetn_reg = 0,
++			.resetn_map = EXYNOS_MIPI_REGMAP_DISP,
++		}, {
++			/* EXYNOS_MIPI_PHY_ID_CSIS1 */
++			.coupled_phy_id = EXYNOS_MIPI_PHY_ID_NONE,
++			.enable_val = EXYNOS4_PHY_ENABLE,
++			.enable_reg = EXYNOS7880_MIPI_PHY_CONTROL_CSIS1,
++			.enable_map = EXYNOS_MIPI_REGMAP_PMU,
++			.resetn_val = BIT(1),
++			.resetn_reg = 0,
++			.resetn_map = EXYNOS_MIPI_REGMAP_CAM0,
++		},
++	},
++};
++
+ struct exynos_mipi_video_phy {
+ 	struct regmap *regmaps[EXYNOS_MIPI_REGMAPS_NUM];
+ 	int num_phys;
+@@ -403,6 +443,9 @@ static const struct of_device_id exynos_mipi_video_phy_of_match[] = {
+ 	}, {
+ 		.compatible = "samsung,exynos7870-mipi-video-phy",
+ 		.data = &exynos7870_mipi_phy,
++	}, {
++		.compatible = "samsung,exynos7880-mipi-video-phy",
++		.data = &exynos7880_mipi_phy,
+ 	},
+ 	{ /* sentinel */ },
+ };
+diff --git a/include/linux/soc/samsung/exynos-regs-pmu.h b/include/linux/soc/samsung/exynos-regs-pmu.h
+index db8a7ca81..8b26d9b07 100644
+--- a/include/linux/soc/samsung/exynos-regs-pmu.h
++++ b/include/linux/soc/samsung/exynos-regs-pmu.h
+@@ -670,6 +670,11 @@
+ #define EXYNOS7870_MIPI_PHY_CONTROL1				(0x0714)
+ #define EXYNOS7870_MIPI_PHY_CONTROL2				(0x0734)
+ 
++/* For Exynos7880 */
++#define EXYNOS7880_MIPI_PHY_CONTROL_DSIM0			(0x070c)
++#define EXYNOS7880_MIPI_PHY_CONTROL_CSIS0			(0x0714)
++#define EXYNOS7880_MIPI_PHY_CONTROL_CSIS1			(0x0718)
++
+ /* For Tensor GS101 */
+ /* PMU ALIVE */
+ #define GS101_OM_STAT                           0x0000
+-- 
+2.43.0
+

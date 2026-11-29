@@ -78,6 +78,9 @@ source="
 	0042-Input-zinitix-hold-lift-offs-back-for-a-short-time.patch
 	0043-dt-bindings-media-i2c-add-the-Samsung-S5K3P8-image-s.patch
 	0044-media-i2c-add-a-driver-for-the-Samsung-S5K3P8-image-.patch
+	0045-phy-samsung-mipi-video-phy-add-Exynos7880-support.patch
+	0046-dt-bindings-media-add-the-Samsung-Exynos7880-MIPI-CS.patch
+	0047-media-platform-samsung-add-the-Exynos7880-CSIS-captu.patch
 	exynos7880.dtsi
 	exynos7880-pinctrl.dtsi
 	exynos7880-a5y17lte.dts

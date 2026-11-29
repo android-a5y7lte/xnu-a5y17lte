@@ -1,0 +1,1089 @@
+From 151e7f9f64914dbacb63dd369220453671a09589 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sun, 29 Nov 2026 17:08:44 +0200
+Subject: [PATCH 47/47] media: platform: samsung: add the Exynos7880 CSIS
+ capture driver
+
+The MIPI CSI-2 receiver of the Exynos7880 (CSIS v4.1) has its own DMA
+channels, so the raw frames of a camera sensor can be written to memory
+without the SoC's ISP, whose firmware is not available. The driver
+creates a media device with the receiver subdev and a video node,
+binds the sensor through the fwnode graph and exposes frame and error
+counters in debugfs.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/media/platform/samsung/Kconfig        |   1 +
+ drivers/media/platform/samsung/Makefile       |   1 +
+ .../platform/samsung/exynos7880-csis/Kconfig  |  20 +
+ .../platform/samsung/exynos7880-csis/Makefile |   1 +
+ .../samsung/exynos7880-csis/exynos7880-csis.c | 998 ++++++++++++++++++
+ 5 files changed, 1021 insertions(+)
+ create mode 100644 drivers/media/platform/samsung/exynos7880-csis/Kconfig
+ create mode 100644 drivers/media/platform/samsung/exynos7880-csis/Makefile
+ create mode 100644 drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
+
+diff --git a/drivers/media/platform/samsung/Kconfig b/drivers/media/platform/samsung/Kconfig
+index 0e34c5fc1..40ec8f730 100644
+--- a/drivers/media/platform/samsung/Kconfig
++++ b/drivers/media/platform/samsung/Kconfig
+@@ -3,6 +3,7 @@
+ comment "Samsung media platform drivers"
+ 
+ source "drivers/media/platform/samsung/exynos-gsc/Kconfig"
++source "drivers/media/platform/samsung/exynos7880-csis/Kconfig"
+ source "drivers/media/platform/samsung/exynos4-is/Kconfig"
+ source "drivers/media/platform/samsung/s3c-camif/Kconfig"
+ source "drivers/media/platform/samsung/s5p-g2d/Kconfig"
+diff --git a/drivers/media/platform/samsung/Makefile b/drivers/media/platform/samsung/Makefile
+index 21fea3330..0933e1052 100644
+--- a/drivers/media/platform/samsung/Makefile
++++ b/drivers/media/platform/samsung/Makefile
+@@ -1,6 +1,7 @@
+ # SPDX-License-Identifier: GPL-2.0-only
+ obj-y += exynos-gsc/
+ obj-y += exynos4-is/
++obj-y += exynos7880-csis/
+ obj-y += s3c-camif/
+ obj-y += s5p-g2d/
+ obj-y += s5p-jpeg/
+diff --git a/drivers/media/platform/samsung/exynos7880-csis/Kconfig b/drivers/media/platform/samsung/exynos7880-csis/Kconfig
+new file mode 100644
+index 000000000..6eab3e10a
+--- /dev/null
++++ b/drivers/media/platform/samsung/exynos7880-csis/Kconfig
+@@ -0,0 +1,20 @@
++# SPDX-License-Identifier: GPL-2.0-only
++
++config VIDEO_EXYNOS7880_CSIS
++	tristate "Samsung Exynos7880 MIPI CSI-2 receiver (CSIS v4.1)"
++	depends on V4L_PLATFORM_DRIVERS
++	depends on VIDEO_DEV && OF
++	depends on ARCH_EXYNOS || COMPILE_TEST
++	select GENERIC_PHY
++	select MEDIA_CONTROLLER
++	select MFD_SYSCON
++	select V4L2_FWNODE
++	select VIDEO_V4L2_SUBDEV_API
++	select VIDEOBUF2_DMA_CONTIG
++	help
++	  This is a driver for the MIPI CSI-2 receiver of the Samsung
++	  Exynos7880, including its DMA, which captures the raw frames of a
++	  camera sensor into memory without the SoC's ISP.
++
++	  To compile this driver as a module, choose M here: the module
++	  will be called exynos7880-csis.
+diff --git a/drivers/media/platform/samsung/exynos7880-csis/Makefile b/drivers/media/platform/samsung/exynos7880-csis/Makefile
+new file mode 100644
+index 000000000..b13e92ad5
+--- /dev/null
++++ b/drivers/media/platform/samsung/exynos7880-csis/Makefile
+@@ -0,0 +1 @@
++obj-$(CONFIG_VIDEO_EXYNOS7880_CSIS) += exynos7880-csis.o
+diff --git a/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c b/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
+new file mode 100644
+index 000000000..0c65ad306
+--- /dev/null
++++ b/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
+@@ -0,0 +1,998 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Samsung Exynos7880 MIPI CSI-2 receiver (CSIS v4.1) capture driver
++ *
++ * The CSIS of the Exynos7880 receives the MIPI CSI-2 stream of a camera
++ * sensor and has DMA channels of its own, so a frame can be written to
++ * memory without the phone's ISP (which runs firmware that is not
++ * available). This driver exposes one receiver as a media device with three
++ * entities: the sensor (a separate driver), the receiver (a subdev) and a
++ * video node that captures the raw frames of virtual channel 0.
++ *
++ * Register layout and start-up order follow the receiver's behaviour as
++ * implemented in Samsung's kernel source for the phone (facts only).
++ *
++ * First cut: one format (10 bit Bayer), virtual channel 0, a ring of
++ * identical buffer addresses (the frame pointer of the DMA is not used),
++ * frames that arrive without a queued buffer go to a scratch buffer.
++ */
++
++#include <linux/bitfield.h>
++#include <linux/delay.h>
++#include <linux/debugfs.h>
++#include <linux/interrupt.h>
++#include <linux/io.h>
++#include <linux/mfd/syscon.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/of_graph.h>
++#include <linux/phy/phy.h>
++#include <linux/platform_device.h>
++#include <linux/regmap.h>
++#include <linux/seq_file.h>
++#include <linux/slab.h>
++#include <linux/spinlock.h>
++#include <media/media-device.h>
++#include <media/v4l2-async.h>
++#include <media/v4l2-common.h>
++#include <media/v4l2-device.h>
++#include <media/v4l2-dev.h>
++#include <media/v4l2-fh.h>
++#include <media/v4l2-fwnode.h>
++#include <media/v4l2-ioctl.h>
++#include <media/v4l2-subdev.h>
++#include <media/videobuf2-dma-contig.h>
++#include <media/videobuf2-v4l2.h>
++
++#define CSIS_NAME			"exynos7880-csis"
++
++/* common registers */
++#define CSIS_VERSION			0x0000
++#define CSIS_CMN_CTRL			0x0004
++#define  CSIS_CMN_CTRL_CSI_EN		BIT(0)
++#define  CSIS_CMN_CTRL_SW_RESET		BIT(1)
++#define  CSIS_CMN_CTRL_LANE_NUMBER	GENMASK(9, 8)
++#define  CSIS_CMN_CTRL_INTERLEAVE	GENMASK(11, 10)
++#define  CSIS_CMN_CTRL_DESKEW_EN	BIT(12)
++#define  CSIS_CMN_CTRL_UPDATE_SHADOW	GENMASK(19, 16)
++#define CSIS_CLK_CTRL			0x0008
++#define CSIS_INT_MSK0			0x0010
++#define CSIS_INT_SRC0			0x0014
++#define CSIS_INT_MSK1			0x0018
++#define CSIS_INT_SRC1			0x001c
++#define CSIS_DPHY_STATUS		0x0020
++#define CSIS_DPHY_CMN_CTRL		0x0024
++#define  CSIS_DPHY_CMN_CTRL_CLK_EN	BIT(0)
++#define  CSIS_DPHY_CMN_CTRL_DAT_EN	GENMASK(4, 1)
++#define  CSIS_DPHY_CMN_CTRL_HSSETTLE	GENMASK(31, 24)
++#define CSIS_ISP_CONFIG(ch)		(0x0040 + (ch) * 0x10)
++#define  CSIS_ISP_CONFIG_VC		GENMASK(1, 0)
++#define  CSIS_ISP_CONFIG_DATAFORMAT	GENMASK(7, 2)
++#define  CSIS_ISP_CONFIG_PARALLEL	BIT(11)
++#define  CSIS_ISP_CONFIG_DOUBLE_CMPNT	BIT(12)
++#define CSIS_ISP_RESOL(ch)		(0x0044 + (ch) * 0x10)
++#define  CSIS_ISP_RESOL_HRESOL		GENMASK(15, 0)
++#define  CSIS_ISP_RESOL_VRESOL		GENMASK(31, 16)
++#define CSIS_FRM_CNT(ch)		(0x0100 + (ch) * 4)
++
++/* interrupt sources, register 0 (per virtual channel fields) */
++#define CSIS_INT0_FRAMESTART_VC0	BIT(24)
++#define CSIS_INT0_FRAMEEND_VC0		BIT(20)
++#define CSIS_INT0_ERRORS		GENMASK(19, 0)
++/* interrupt sources, register 1 */
++#define CSIS_INT1_DMA_FRM_START_VC0	BIT(4)
++#define CSIS_INT1_DMA_FRM_END_VC0	BIT(8)
++#define CSIS_INT1_DMA_ERROR		BIT(12)
++#define CSIS_INT1_DMA_ABORT_DONE	BIT(13)
++#define CSIS_INT1_DMA_OTF_OVERLAP	GENMASK(17, 14)
++#define CSIS_INT1_ERRORS		(CSIS_INT1_DMA_ERROR | CSIS_INT1_DMA_OTF_OVERLAP)
++
++#define CSIS_IRQ_MASK0			0x011fffff
++#define CSIS_IRQ_MASK1			0x00003ff0
++
++/* DMA registers of channel ch */
++#define CSIS_DMA_CTRL(ch)		(0x1000 + (ch) * 0x100)
++#define  CSIS_DMA_CTRL_DISABLE		BIT(0)
++#define  CSIS_DMA_CTRL_UPDT_PTR_EN	BIT(1)
++#define CSIS_DMA_FMT(ch)		(0x1004 + (ch) * 0x100)
++#define  CSIS_DMA_FMT_PACK12		BIT(14)
++#define  CSIS_DMA_FMT_DIM_1D		BIT(15)
++#define CSIS_DMA_ADDR(ch, n)		(0x1010 + (ch) * 0x100 + (n) * 4)
++#define CSIS_DMA_ACT_CTRL(ch)		(0x1030 + (ch) * 0x100)
++#define CSIS_DMA_BYTE_CNT(ch)		(0x1040 + (ch) * 0x100)
++#define CSIS_DMA_ERR_CODE		0x1404
++#define CSIS_NUM_DMA_SLOTS		8
++
++#define CSIS_MIPI_DT_RAW10		0x2b
++
++/* CMU_ISP: the RX byte clock selector of each lane: oscillator (0) or D-PHY clock (1) */
++#define CSIS_CMU_MUX_SEL		BIT(12)
++#define CSIS_CMU_STAT_OFFSET		0x400
++#define CSIS_CMU_STAT_SEL_MASK		GENMASK(13, 12)
++
++#define CSIS_NUM_LANES			4
++#define CSIS_DEF_WIDTH			2312
++#define CSIS_DEF_HEIGHT			1732
++#define CSIS_DEF_HS_SETTLE		32
++#define CSIS_MBUS_CODE			MEDIA_BUS_FMT_SGRBG10_1X10
++
++enum { CSIS_PAD_SINK, CSIS_PAD_SOURCE, CSIS_NUM_PADS };
++
++struct csis_buffer {
++	struct vb2_v4l2_buffer vb;
++	struct list_head list;
++};
++
++struct csis_stats {
++	unsigned long irqs;
++	unsigned long frame_start;
++	unsigned long frame_end;
++	unsigned long dma_start;
++	unsigned long dma_end;
++	unsigned long dropped;		/* frames written to the scratch buffer */
++	u32 err0_seen;			/* OR of the error bits seen in INT_SRC0 */
++	u32 err1_seen;
++	unsigned long err_irqs;
++	u32 last_byte_cnt;
++};
++
++struct csis {
++	struct device *dev;
++	void __iomem *base;
++	int irq;
++	struct phy *phy;
++	struct regmap *cmu;
++	u32 rx_mux[CSIS_NUM_LANES];
++	unsigned int num_rx_mux;
++	u32 hs_settle;
++	bool pack12;
++
++	struct media_device mdev;
++	struct v4l2_device v4l2_dev;
++	struct v4l2_async_notifier notifier;
++	struct v4l2_subdev sd;
++	struct media_pad pads[CSIS_NUM_PADS];
++	struct v4l2_subdev *sensor;
++	int sensor_pad;
++
++	struct video_device vdev;
++	struct media_pad vdev_pad;
++	struct vb2_queue queue;
++	struct mutex vlock;		/* the video node and the vb2 queue */
++	struct v4l2_pix_format pix;
++
++	spinlock_t lock;		/* the buffer list and the active buffer */
++	struct list_head buf_list;
++	struct csis_buffer *active;
++	void *scratch_cpu;
++	dma_addr_t scratch_dma;
++	size_t scratch_size;
++	unsigned int sequence;
++	bool streaming;
++
++	struct csis_stats stats;
++	struct dentry *debugfs;
++};
++
++static inline struct csis *sd_to_csis(struct v4l2_subdev *sd)
++{
++	return container_of(sd, struct csis, sd);
++}
++
++static inline u32 csis_read(struct csis *c, u32 reg)
++{
++	return readl(c->base + reg);
++}
++
++static inline void csis_write(struct csis *c, u32 reg, u32 val)
++{
++	writel(val, c->base + reg);
++}
++
++static void csis_update(struct csis *c, u32 reg, u32 mask, u32 val)
++{
++	u32 v = csis_read(c, reg);
++
++	v &= ~mask;
++	v |= val & mask;
++	csis_write(c, reg, v);
++}
++
++/* ---- format helpers ---- */
++
++static void csis_fill_pix(struct csis *c, unsigned int w, unsigned int h, u32 fourcc)
++{
++	struct v4l2_pix_format *p = &c->pix;
++
++	p->width = w;
++	p->height = h;
++	p->pixelformat = fourcc;
++	p->field = V4L2_FIELD_NONE;
++	p->colorspace = V4L2_COLORSPACE_RAW;
++	if (fourcc == V4L2_PIX_FMT_SGRBG10)
++		p->bytesperline = w * 2;
++	else
++		p->bytesperline = ALIGN(w * 5 / 4, 4);
++	/*
++	 * The packing of the DMA output is not known yet (EVIDENCE 162): size
++	 * the buffers for the worst case of 16 bits per pixel, plus a margin.
++	 */
++	p->sizeimage = ALIGN(w * h * 2 + 4096, PAGE_SIZE);
++}
++
++/* ---- hardware ---- */
++
++static void csis_dma_set_addr(struct csis *c, dma_addr_t addr)
++{
++	unsigned int i;
++
++	for (i = 0; i < CSIS_NUM_DMA_SLOTS; i++)
++		csis_write(c, CSIS_DMA_ADDR(0, i), lower_32_bits(addr));
++}
++
++static int csis_hw_reset(struct csis *c)
++{
++	unsigned int retry = 10;
++
++	csis_update(c, CSIS_CMN_CTRL, CSIS_CMN_CTRL_SW_RESET, CSIS_CMN_CTRL_SW_RESET);
++	while (retry--) {
++		usleep_range(10, 20);
++		if (!(csis_read(c, CSIS_CMN_CTRL) & CSIS_CMN_CTRL_SW_RESET))
++			break;
++	}
++	if (csis_read(c, CSIS_CMN_CTRL) & CSIS_CMN_CTRL_SW_RESET)
++		return -ETIMEDOUT;
++
++	/* all virtual channel DMAs off */
++	csis_write(c, CSIS_DMA_CTRL(0), CSIS_DMA_CTRL_DISABLE);
++
++	return 0;
++}
++
++static int csis_select_rx_clocks(struct csis *c)
++{
++	unsigned int i;
++	int ret;
++
++	for (i = 0; i < c->num_rx_mux; i++) {
++		u32 stat;
++
++		ret = regmap_update_bits(c->cmu, c->rx_mux[i], CSIS_CMU_MUX_SEL, CSIS_CMU_MUX_SEL);
++		if (ret)
++			return ret;
++		ret = regmap_read_poll_timeout(c->cmu, c->rx_mux[i] + CSIS_CMU_STAT_OFFSET, stat,
++					       FIELD_GET(CSIS_CMU_STAT_SEL_MASK, stat) == 2,
++					       10, 1000);
++		if (ret)
++			dev_warn(c->dev, "RX clock selector %#x did not settle (%#x)\n",
++				 c->rx_mux[i], stat);
++	}
++
++	return 0;
++}
++
++static void csis_start_hw(struct csis *c, unsigned int width, unsigned int height)
++{
++	u32 val;
++
++	csis_hw_reset(c);
++
++	csis_update(c, CSIS_DPHY_CMN_CTRL, CSIS_DPHY_CMN_CTRL_HSSETTLE,
++		    FIELD_PREP(CSIS_DPHY_CMN_CTRL_HSSETTLE, c->hs_settle));
++
++	/* 4 lanes (field value lanes - 1), no deskew (below 1.5 Gbit/s), channel 0 only */
++	val = csis_read(c, CSIS_CMN_CTRL);
++	val &= ~(CSIS_CMN_CTRL_LANE_NUMBER | CSIS_CMN_CTRL_INTERLEAVE | CSIS_CMN_CTRL_DESKEW_EN);
++	val |= FIELD_PREP(CSIS_CMN_CTRL_LANE_NUMBER, CSIS_NUM_LANES - 1);
++	csis_write(c, CSIS_CMN_CTRL, val);
++	csis_update(c, CSIS_DPHY_CMN_CTRL, CSIS_DPHY_CMN_CTRL_DAT_EN,
++		    FIELD_PREP(CSIS_DPHY_CMN_CTRL_DAT_EN, 0xf));
++
++	/* virtual channel 0: RAW10 */
++	val = csis_read(c, CSIS_ISP_CONFIG(0));
++	val &= ~(CSIS_ISP_CONFIG_VC | CSIS_ISP_CONFIG_DATAFORMAT | CSIS_ISP_CONFIG_PARALLEL);
++	val |= FIELD_PREP(CSIS_ISP_CONFIG_DATAFORMAT, CSIS_MIPI_DT_RAW10);
++	val |= CSIS_ISP_CONFIG_DOUBLE_CMPNT;
++	csis_write(c, CSIS_ISP_CONFIG(0), val);
++	csis_write(c, CSIS_ISP_RESOL(0), FIELD_PREP(CSIS_ISP_RESOL_HRESOL, width) |
++					 FIELD_PREP(CSIS_ISP_RESOL_VRESOL, height));
++
++	/* clear and unmask the interrupts */
++	csis_write(c, CSIS_INT_SRC0, 0xffffffff);
++	csis_write(c, CSIS_INT_SRC1, 0xffffffff);
++	csis_write(c, CSIS_INT_MSK0, CSIS_IRQ_MASK0);
++	csis_write(c, CSIS_INT_MSK1, CSIS_IRQ_MASK1);
++
++	/* DMA: 2-D, the packing of 10 bit pixels is selected with the pack12 bit */
++	csis_write(c, CSIS_DMA_FMT(0), c->pack12 ? CSIS_DMA_FMT_PACK12 : 0);
++	csis_write(c, CSIS_DMA_CTRL(0), CSIS_DMA_CTRL_UPDT_PTR_EN);
++
++	/* latch the shadow registers, switch the D-PHY clock lane and the receiver on */
++	csis_update(c, CSIS_CMN_CTRL, CSIS_CMN_CTRL_UPDATE_SHADOW,
++		    FIELD_PREP(CSIS_CMN_CTRL_UPDATE_SHADOW, 0xf));
++	csis_update(c, CSIS_DPHY_CMN_CTRL, CSIS_DPHY_CMN_CTRL_CLK_EN, CSIS_DPHY_CMN_CTRL_CLK_EN);
++	csis_update(c, CSIS_CMN_CTRL, CSIS_CMN_CTRL_CSI_EN, CSIS_CMN_CTRL_CSI_EN);
++}
++
++static void csis_stop_hw(struct csis *c)
++{
++	csis_write(c, CSIS_INT_MSK0, 0);
++	csis_write(c, CSIS_INT_MSK1, 0);
++	csis_update(c, CSIS_DPHY_CMN_CTRL,
++		    CSIS_DPHY_CMN_CTRL_CLK_EN | CSIS_DPHY_CMN_CTRL_DAT_EN, 0);
++	csis_update(c, CSIS_CMN_CTRL, CSIS_CMN_CTRL_CSI_EN, 0);
++	csis_write(c, CSIS_DMA_CTRL(0), CSIS_DMA_CTRL_DISABLE);
++	csis_write(c, CSIS_INT_SRC0, 0xffffffff);
++	csis_write(c, CSIS_INT_SRC1, 0xffffffff);
++}
++
++/* ---- buffers and interrupt ---- */
++
++static dma_addr_t csis_buf_dma(struct csis_buffer *b)
++{
++	return vb2_dma_contig_plane_dma_addr(&b->vb.vb2_buf, 0);
++}
++
++/* called with c->lock held: next queued buffer (or the scratch one) for the next frame */
++static void csis_next_buffer(struct csis *c)
++{
++	struct csis_buffer *b;
++
++	if (list_empty(&c->buf_list)) {
++		c->active = NULL;
++		csis_dma_set_addr(c, c->scratch_dma);
++		return;
++	}
++
++	b = list_first_entry(&c->buf_list, struct csis_buffer, list);
++	list_del(&b->list);
++	c->active = b;
++	csis_dma_set_addr(c, csis_buf_dma(b));
++}
++
++static irqreturn_t csis_isr(int irq, void *data)
++{
++	struct csis *c = data;
++	u32 src0 = csis_read(c, CSIS_INT_SRC0);
++	u32 src1 = csis_read(c, CSIS_INT_SRC1);
++	unsigned long flags;
++
++	csis_write(c, CSIS_INT_SRC0, src0);
++	csis_write(c, CSIS_INT_SRC1, src1);
++
++	spin_lock_irqsave(&c->lock, flags);
++
++	c->stats.irqs++;
++	if (src0 & CSIS_INT0_FRAMESTART_VC0)
++		c->stats.frame_start++;
++	if (src0 & CSIS_INT0_FRAMEEND_VC0)
++		c->stats.frame_end++;
++	if (src1 & CSIS_INT1_DMA_FRM_START_VC0)
++		c->stats.dma_start++;
++	if ((src0 & CSIS_INT0_ERRORS) || (src1 & CSIS_INT1_ERRORS)) {
++		c->stats.err_irqs++;
++		c->stats.err0_seen |= src0 & CSIS_INT0_ERRORS;
++		c->stats.err1_seen |= src1 & CSIS_INT1_ERRORS;
++	}
++
++	if ((src1 & CSIS_INT1_DMA_FRM_END_VC0) && c->streaming) {
++		struct csis_buffer *b = c->active;
++
++		c->stats.dma_end++;
++		c->stats.last_byte_cnt = csis_read(c, CSIS_DMA_BYTE_CNT(0));
++		if (b) {
++			b->vb.vb2_buf.timestamp = ktime_get_ns();
++			b->vb.sequence = c->sequence++;
++			b->vb.field = V4L2_FIELD_NONE;
++			vb2_set_plane_payload(&b->vb.vb2_buf, 0, c->pix.sizeimage);
++			vb2_buffer_done(&b->vb.vb2_buf, VB2_BUF_STATE_DONE);
++		} else {
++			c->stats.dropped++;
++		}
++		csis_next_buffer(c);
++	}
++
++	spin_unlock_irqrestore(&c->lock, flags);
++
++	return IRQ_HANDLED;
++}
++
++static void csis_return_buffers(struct csis *c, enum vb2_buffer_state state)
++{
++	struct csis_buffer *b, *tmp;
++	unsigned long flags;
++
++	spin_lock_irqsave(&c->lock, flags);
++	if (c->active) {
++		vb2_buffer_done(&c->active->vb.vb2_buf, state);
++		c->active = NULL;
++	}
++	list_for_each_entry_safe(b, tmp, &c->buf_list, list) {
++		list_del(&b->list);
++		vb2_buffer_done(&b->vb.vb2_buf, state);
++	}
++	spin_unlock_irqrestore(&c->lock, flags);
++}
++
++/* ---- vb2 ---- */
++
++static int csis_queue_setup(struct vb2_queue *q, unsigned int *nbuffers, unsigned int *nplanes,
++			    unsigned int sizes[], struct device *alloc_devs[])
++{
++	struct csis *c = vb2_get_drv_priv(q);
++
++	if (*nplanes)
++		return sizes[0] < c->pix.sizeimage ? -EINVAL : 0;
++
++	*nplanes = 1;
++	sizes[0] = c->pix.sizeimage;
++
++	return 0;
++}
++
++static int csis_buf_prepare(struct vb2_buffer *vb)
++{
++	struct csis *c = vb2_get_drv_priv(vb->vb2_queue);
++
++	if (vb2_plane_size(vb, 0) < c->pix.sizeimage)
++		return -EINVAL;
++
++	vb2_set_plane_payload(vb, 0, c->pix.sizeimage);
++
++	return 0;
++}
++
++static void csis_buf_queue(struct vb2_buffer *vb)
++{
++	struct csis *c = vb2_get_drv_priv(vb->vb2_queue);
++	struct csis_buffer *b = container_of(to_vb2_v4l2_buffer(vb), struct csis_buffer, vb);
++	unsigned long flags;
++
++	spin_lock_irqsave(&c->lock, flags);
++	list_add_tail(&b->list, &c->buf_list);
++	spin_unlock_irqrestore(&c->lock, flags);
++}
++
++static int csis_start_streaming(struct vb2_queue *q, unsigned int count)
++{
++	struct csis *c = vb2_get_drv_priv(q);
++	struct v4l2_subdev_state *state;
++	struct v4l2_mbus_framefmt fmt;
++	unsigned long flags;
++	int ret;
++
++	if (!c->sensor) {
++		ret = -ENODEV;
++		goto err_buffers;
++	}
++
++	state = v4l2_subdev_lock_and_get_active_state(&c->sd);
++	fmt = *v4l2_subdev_state_get_format(state, CSIS_PAD_SINK);
++	v4l2_subdev_unlock_state(state);
++
++	memset(&c->stats, 0, sizeof(c->stats));
++	c->sequence = 0;
++
++	ret = phy_power_on(c->phy);
++	if (ret) {
++		dev_err(c->dev, "cannot power on the D-PHY: %d\n", ret);
++		goto err_buffers;
++	}
++
++	ret = csis_select_rx_clocks(c);
++	if (ret)
++		goto err_phy;
++
++	spin_lock_irqsave(&c->lock, flags);
++	c->streaming = true;
++	csis_next_buffer(c);
++	spin_unlock_irqrestore(&c->lock, flags);
++
++	csis_start_hw(c, fmt.width, fmt.height);
++
++	ret = v4l2_subdev_enable_streams(c->sensor, c->sensor_pad, BIT(0));
++	if (ret) {
++		dev_err(c->dev, "cannot start the sensor: %d\n", ret);
++		goto err_hw;
++	}
++
++	return 0;
++
++err_hw:
++	csis_stop_hw(c);
++	c->streaming = false;
++err_phy:
++	phy_power_off(c->phy);
++err_buffers:
++	csis_return_buffers(c, VB2_BUF_STATE_QUEUED);
++
++	return ret;
++}
++
++static void csis_stop_streaming(struct vb2_queue *q)
++{
++	struct csis *c = vb2_get_drv_priv(q);
++	unsigned long flags;
++
++	v4l2_subdev_disable_streams(c->sensor, c->sensor_pad, BIT(0));
++
++	spin_lock_irqsave(&c->lock, flags);
++	c->streaming = false;
++	spin_unlock_irqrestore(&c->lock, flags);
++
++	csis_stop_hw(c);
++	phy_power_off(c->phy);
++	csis_return_buffers(c, VB2_BUF_STATE_ERROR);
++}
++
++static const struct vb2_ops csis_vb2_ops = {
++	.queue_setup = csis_queue_setup,
++	.buf_prepare = csis_buf_prepare,
++	.buf_queue = csis_buf_queue,
++	.start_streaming = csis_start_streaming,
++	.stop_streaming = csis_stop_streaming,
++};
++
++/* ---- video node ioctls ---- */
++
++static int csis_querycap(struct file *file, void *fh, struct v4l2_capability *cap)
++{
++	strscpy(cap->driver, CSIS_NAME, sizeof(cap->driver));
++	strscpy(cap->card, "Exynos7880 CSIS", sizeof(cap->card));
++
++	return 0;
++}
++
++static int csis_enum_fmt(struct file *file, void *fh, struct v4l2_fmtdesc *f)
++{
++	if (f->index > 1)
++		return -EINVAL;
++
++	f->pixelformat = f->index ? V4L2_PIX_FMT_SGRBG10P : V4L2_PIX_FMT_SGRBG10;
++
++	return 0;
++}
++
++static int csis_g_fmt(struct file *file, void *fh, struct v4l2_format *f)
++{
++	struct csis *c = video_drvdata(file);
++
++	f->fmt.pix = c->pix;
++
++	return 0;
++}
++
++static int csis_try_fmt(struct file *file, void *fh, struct v4l2_format *f)
++{
++	struct csis *c = video_drvdata(file);
++	u32 fourcc = f->fmt.pix.pixelformat;
++
++	if (fourcc != V4L2_PIX_FMT_SGRBG10 && fourcc != V4L2_PIX_FMT_SGRBG10P)
++		fourcc = V4L2_PIX_FMT_SGRBG10P;
++	/* the size is the sensor's mode */
++	csis_fill_pix(c, c->pix.width, c->pix.height, fourcc);
++	f->fmt.pix = c->pix;
++
++	return 0;
++}
++
++static int csis_s_fmt(struct file *file, void *fh, struct v4l2_format *f)
++{
++	struct csis *c = video_drvdata(file);
++
++	if (vb2_is_busy(&c->queue))
++		return -EBUSY;
++
++	return csis_try_fmt(file, fh, f);
++}
++
++static const struct v4l2_ioctl_ops csis_ioctl_ops = {
++	.vidioc_querycap = csis_querycap,
++	.vidioc_enum_fmt_vid_cap = csis_enum_fmt,
++	.vidioc_g_fmt_vid_cap = csis_g_fmt,
++	.vidioc_s_fmt_vid_cap = csis_s_fmt,
++	.vidioc_try_fmt_vid_cap = csis_try_fmt,
++	.vidioc_reqbufs = vb2_ioctl_reqbufs,
++	.vidioc_create_bufs = vb2_ioctl_create_bufs,
++	.vidioc_prepare_buf = vb2_ioctl_prepare_buf,
++	.vidioc_querybuf = vb2_ioctl_querybuf,
++	.vidioc_qbuf = vb2_ioctl_qbuf,
++	.vidioc_dqbuf = vb2_ioctl_dqbuf,
++	.vidioc_expbuf = vb2_ioctl_expbuf,
++	.vidioc_streamon = vb2_ioctl_streamon,
++	.vidioc_streamoff = vb2_ioctl_streamoff,
++};
++
++static const struct v4l2_file_operations csis_fops = {
++	.owner = THIS_MODULE,
++	.open = v4l2_fh_open,
++	.release = vb2_fop_release,
++	.read = vb2_fop_read,
++	.poll = vb2_fop_poll,
++	.mmap = vb2_fop_mmap,
++	.unlocked_ioctl = video_ioctl2,
++};
++
++/* ---- receiver subdev ---- */
++
++static int csis_enum_mbus_code(struct v4l2_subdev *sd, struct v4l2_subdev_state *state,
++			       struct v4l2_subdev_mbus_code_enum *code)
++{
++	if (code->index)
++		return -EINVAL;
++
++	code->code = CSIS_MBUS_CODE;
++
++	return 0;
++}
++
++static int csis_set_fmt(struct v4l2_subdev *sd, struct v4l2_subdev_state *state,
++			struct v4l2_subdev_format *fmt)
++{
++	struct csis *c = sd_to_csis(sd);
++	struct v4l2_mbus_framefmt *sink, *source;
++
++	if (fmt->which == V4L2_SUBDEV_FORMAT_ACTIVE && vb2_is_busy(&c->queue))
++		return -EBUSY;
++
++	/* the source pad always follows the sink pad (a pass-through) */
++	sink = v4l2_subdev_state_get_format(state, CSIS_PAD_SINK);
++	source = v4l2_subdev_state_get_format(state, CSIS_PAD_SOURCE);
++
++	if (fmt->pad == CSIS_PAD_SOURCE) {
++		fmt->format = *source;
++		return 0;
++	}
++
++	sink->code = CSIS_MBUS_CODE;
++	sink->width = clamp(fmt->format.width, 64U, 4624U);
++	sink->height = clamp(fmt->format.height, 64U, 3466U);
++	sink->field = V4L2_FIELD_NONE;
++	sink->colorspace = V4L2_COLORSPACE_RAW;
++	*source = *sink;
++	fmt->format = *sink;
++
++	if (fmt->which == V4L2_SUBDEV_FORMAT_ACTIVE)
++		csis_fill_pix(c, sink->width, sink->height, c->pix.pixelformat);
++
++	return 0;
++}
++
++static int csis_init_state(struct v4l2_subdev *sd, struct v4l2_subdev_state *state)
++{
++	struct v4l2_subdev_format fmt = {
++		.which = V4L2_SUBDEV_FORMAT_TRY,
++		.pad = CSIS_PAD_SINK,
++		.format = { .width = CSIS_DEF_WIDTH, .height = CSIS_DEF_HEIGHT },
++	};
++
++	return csis_set_fmt(sd, state, &fmt);
++}
++
++static const struct v4l2_subdev_pad_ops csis_subdev_pad_ops = {
++	.enum_mbus_code = csis_enum_mbus_code,
++	.get_fmt = v4l2_subdev_get_fmt,
++	.set_fmt = csis_set_fmt,
++};
++
++static const struct v4l2_subdev_ops csis_subdev_ops = {
++	.pad = &csis_subdev_pad_ops,
++};
++
++static const struct v4l2_subdev_internal_ops csis_internal_ops = {
++	.init_state = csis_init_state,
++};
++
++static const struct media_entity_operations csis_entity_ops = {
++	.link_validate = v4l2_subdev_link_validate,
++};
++
++/* ---- async binding of the sensor ---- */
++
++static int csis_notify_bound(struct v4l2_async_notifier *nf, struct v4l2_subdev *sensor,
++			     struct v4l2_async_connection *asd)
++{
++	struct csis *c = container_of(nf, struct csis, notifier);
++	int pad;
++	int ret;
++
++	pad = media_entity_get_fwnode_pad(&sensor->entity, sensor->fwnode, MEDIA_PAD_FL_SOURCE);
++	if (pad < 0) {
++		dev_err(c->dev, "the sensor has no source pad\n");
++		return pad;
++	}
++
++	ret = media_create_pad_link(&sensor->entity, pad, &c->sd.entity, CSIS_PAD_SINK,
++				    MEDIA_LNK_FL_ENABLED | MEDIA_LNK_FL_IMMUTABLE);
++	if (ret)
++		return ret;
++
++	c->sensor = sensor;
++	c->sensor_pad = pad;
++	dev_info(c->dev, "bound sensor %s\n", sensor->name);
++
++	return 0;
++}
++
++static int csis_notify_complete(struct v4l2_async_notifier *nf)
++{
++	struct csis *c = container_of(nf, struct csis, notifier);
++
++	return v4l2_device_register_subdev_nodes(&c->v4l2_dev);
++}
++
++static const struct v4l2_async_notifier_operations csis_notify_ops = {
++	.bound = csis_notify_bound,
++	.complete = csis_notify_complete,
++};
++
++/* ---- debugfs ---- */
++
++static int csis_stats_show(struct seq_file *s, void *unused)
++{
++	struct csis *c = s->private;
++	struct csis_stats *st = &c->stats;
++
++	seq_printf(s, "streaming %d pack12 %d hs_settle %u\n", c->streaming, c->pack12,
++		   c->hs_settle);
++	seq_printf(s, "irqs %lu frame_start %lu frame_end %lu dma_start %lu dma_end %lu dropped %lu\n",
++		   st->irqs, st->frame_start, st->frame_end, st->dma_start, st->dma_end,
++		   st->dropped);
++	seq_printf(s, "error irqs %lu err0_seen %#x err1_seen %#x\n", st->err_irqs, st->err0_seen,
++		   st->err1_seen);
++	seq_printf(s, "last dma byte count %u (frame %ux%u)\n", st->last_byte_cnt, c->pix.width,
++		   c->pix.height);
++	/* registers can only be read while the receiver is powered and clocked */
++	if (c->streaming) {
++		seq_printf(s, "FRM_CNT %u DPHY_STATUS %#x DMA_ERR_CODE %#x CMN_CTRL %#x\n",
++			   csis_read(c, CSIS_FRM_CNT(0)), csis_read(c, CSIS_DPHY_STATUS),
++			   csis_read(c, CSIS_DMA_ERR_CODE), csis_read(c, CSIS_CMN_CTRL));
++	}
++
++	return 0;
++}
++DEFINE_SHOW_ATTRIBUTE(csis_stats);
++
++/* ---- probe ---- */
++
++static int csis_register_video(struct csis *c)
++{
++	struct video_device *vdev = &c->vdev;
++	struct vb2_queue *q = &c->queue;
++	int ret;
++
++	mutex_init(&c->vlock);
++	spin_lock_init(&c->lock);
++	INIT_LIST_HEAD(&c->buf_list);
++
++	q->type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
++	q->io_modes = VB2_MMAP | VB2_DMABUF | VB2_READ;
++	q->drv_priv = c;
++	q->buf_struct_size = sizeof(struct csis_buffer);
++	q->ops = &csis_vb2_ops;
++	q->mem_ops = &vb2_dma_contig_memops;
++	q->timestamp_flags = V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC;
++	q->min_queued_buffers = 2;
++	q->lock = &c->vlock;
++	q->dev = c->dev;
++	ret = vb2_queue_init(q);
++	if (ret)
++		return ret;
++
++	csis_fill_pix(c, CSIS_DEF_WIDTH, CSIS_DEF_HEIGHT, V4L2_PIX_FMT_SGRBG10P);
++
++	c->vdev_pad.flags = MEDIA_PAD_FL_SINK | MEDIA_PAD_FL_MUST_CONNECT;
++	ret = media_entity_pads_init(&vdev->entity, 1, &c->vdev_pad);
++	if (ret)
++		return ret;
++
++	strscpy(vdev->name, "exynos7880-csis capture", sizeof(vdev->name));
++	vdev->v4l2_dev = &c->v4l2_dev;
++	vdev->queue = q;
++	vdev->lock = &c->vlock;
++	vdev->fops = &csis_fops;
++	vdev->ioctl_ops = &csis_ioctl_ops;
++	vdev->release = video_device_release_empty;
++	vdev->vfl_dir = VFL_DIR_RX;
++	vdev->device_caps = V4L2_CAP_VIDEO_CAPTURE | V4L2_CAP_STREAMING | V4L2_CAP_READWRITE |
++			    V4L2_CAP_IO_MC;
++	video_set_drvdata(vdev, c);
++
++	ret = video_register_device(vdev, VFL_TYPE_VIDEO, -1);
++	if (ret) {
++		media_entity_cleanup(&vdev->entity);
++		return ret;
++	}
++
++	return media_create_pad_link(&c->sd.entity, CSIS_PAD_SOURCE, &vdev->entity, 0,
++				     MEDIA_LNK_FL_ENABLED | MEDIA_LNK_FL_IMMUTABLE);
++}
++
++static int csis_parse_dt(struct csis *c)
++{
++	struct device_node *np = c->dev->of_node;
++	int ret;
++
++	c->cmu = syscon_regmap_lookup_by_phandle(np, "samsung,isp-cmu");
++	if (IS_ERR(c->cmu))
++		return dev_err_probe(c->dev, PTR_ERR(c->cmu), "no samsung,isp-cmu syscon\n");
++
++	ret = of_property_read_variable_u32_array(np, "samsung,rx-clk-muxes", c->rx_mux, 1,
++						  CSIS_NUM_LANES);
++	if (ret < 0)
++		return dev_err_probe(c->dev, ret, "no samsung,rx-clk-muxes\n");
++	c->num_rx_mux = ret;
++
++	c->hs_settle = CSIS_DEF_HS_SETTLE;
++	of_property_read_u32(np, "samsung,hs-settle", &c->hs_settle);
++
++	return 0;
++}
++
++static int csis_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct fwnode_handle *ep;
++	struct v4l2_async_connection *asd;
++	struct csis *c;
++	int ret;
++
++	c = devm_kzalloc(dev, sizeof(*c), GFP_KERNEL);
++	if (!c)
++		return -ENOMEM;
++	c->dev = dev;
++	c->pack12 = true;
++	platform_set_drvdata(pdev, c);
++
++	ret = dma_set_mask_and_coherent(dev, DMA_BIT_MASK(32));
++	if (ret)
++		return ret;
++
++	c->base = devm_platform_ioremap_resource(pdev, 0);
++	if (IS_ERR(c->base))
++		return PTR_ERR(c->base);
++
++	c->irq = platform_get_irq(pdev, 0);
++	if (c->irq < 0)
++		return c->irq;
++
++	c->phy = devm_phy_get(dev, "csis");
++	if (IS_ERR(c->phy))
++		return dev_err_probe(dev, PTR_ERR(c->phy), "no D-PHY\n");
++
++	ret = csis_parse_dt(c);
++	if (ret)
++		return ret;
++
++	/* frames without a queued buffer go here (sized for the one mode of the sensor) */
++	c->scratch_size = ALIGN(CSIS_DEF_WIDTH * CSIS_DEF_HEIGHT * 2 + 4096, PAGE_SIZE);
++	c->scratch_cpu = dmam_alloc_coherent(dev, c->scratch_size, &c->scratch_dma, GFP_KERNEL);
++	if (!c->scratch_cpu)
++		return -ENOMEM;
++
++	ret = devm_request_irq(dev, c->irq, csis_isr, 0, dev_name(dev), c);
++	if (ret)
++		return ret;
++
++	/* media and v4l2 devices */
++	strscpy(c->mdev.model, "Exynos7880 CSIS", sizeof(c->mdev.model));
++	c->mdev.dev = dev;
++	media_device_init(&c->mdev);
++	c->v4l2_dev.mdev = &c->mdev;
++	ret = v4l2_device_register(dev, &c->v4l2_dev);
++	if (ret)
++		goto err_media_cleanup;
++
++	/* receiver subdev */
++	v4l2_subdev_init(&c->sd, &csis_subdev_ops);
++	c->sd.owner = THIS_MODULE;
++	c->sd.dev = dev;
++	c->sd.flags |= V4L2_SUBDEV_FL_HAS_DEVNODE;
++	c->sd.internal_ops = &csis_internal_ops;
++	c->sd.entity.function = MEDIA_ENT_F_VID_IF_BRIDGE;
++	c->sd.entity.ops = &csis_entity_ops;
++	snprintf(c->sd.name, sizeof(c->sd.name), "%s", dev_name(dev));
++	v4l2_set_subdevdata(&c->sd, c);
++	c->pads[CSIS_PAD_SINK].flags = MEDIA_PAD_FL_SINK | MEDIA_PAD_FL_MUST_CONNECT;
++	c->pads[CSIS_PAD_SOURCE].flags = MEDIA_PAD_FL_SOURCE;
++	ret = media_entity_pads_init(&c->sd.entity, CSIS_NUM_PADS, c->pads);
++	if (ret)
++		goto err_v4l2;
++	ret = v4l2_subdev_init_finalize(&c->sd);
++	if (ret)
++		goto err_entity;
++	ret = v4l2_device_register_subdev(&c->v4l2_dev, &c->sd);
++	if (ret)
++		goto err_subdev;
++
++	ret = csis_register_video(c);
++	if (ret)
++		goto err_unreg_sd;
++
++	/* the sensor behind port 0 */
++	ep = fwnode_graph_get_endpoint_by_id(dev_fwnode(dev), 0, 0, 0);
++	if (!ep) {
++		ret = dev_err_probe(dev, -EINVAL, "no endpoint\n");
++		goto err_video;
++	}
++	v4l2_async_nf_init(&c->notifier, &c->v4l2_dev);
++	asd = v4l2_async_nf_add_fwnode_remote(&c->notifier, ep, struct v4l2_async_connection);
++	fwnode_handle_put(ep);
++	if (IS_ERR(asd)) {
++		ret = PTR_ERR(asd);
++		goto err_nf;
++	}
++	c->notifier.ops = &csis_notify_ops;
++	ret = v4l2_async_nf_register(&c->notifier);
++	if (ret)
++		goto err_nf;
++
++	ret = media_device_register(&c->mdev);
++	if (ret)
++		goto err_nf_unreg;
++
++	c->debugfs = debugfs_create_dir(dev_name(dev), NULL);
++	debugfs_create_file("stats", 0444, c->debugfs, c, &csis_stats_fops);
++	debugfs_create_bool("pack12", 0644, c->debugfs, &c->pack12);
++	debugfs_create_u32("hs_settle", 0644, c->debugfs, &c->hs_settle);
++
++	dev_info(dev, "CSIS version %#x\n", csis_read(c, CSIS_VERSION));
++
++	return 0;
++
++err_nf_unreg:
++	v4l2_async_nf_unregister(&c->notifier);
++err_nf:
++	v4l2_async_nf_cleanup(&c->notifier);
++err_video:
++	video_unregister_device(&c->vdev);
++	media_entity_cleanup(&c->vdev.entity);
++err_unreg_sd:
++	v4l2_device_unregister_subdev(&c->sd);
++err_subdev:
++	v4l2_subdev_cleanup(&c->sd);
++err_entity:
++	media_entity_cleanup(&c->sd.entity);
++err_v4l2:
++	v4l2_device_unregister(&c->v4l2_dev);
++err_media_cleanup:
++	media_device_cleanup(&c->mdev);
++
++	return ret;
++}
++
++static void csis_remove(struct platform_device *pdev)
++{
++	struct csis *c = platform_get_drvdata(pdev);
++
++	debugfs_remove_recursive(c->debugfs);
++	media_device_unregister(&c->mdev);
++	v4l2_async_nf_unregister(&c->notifier);
++	v4l2_async_nf_cleanup(&c->notifier);
++	video_unregister_device(&c->vdev);
++	media_entity_cleanup(&c->vdev.entity);
++	v4l2_device_unregister_subdev(&c->sd);
++	v4l2_subdev_cleanup(&c->sd);
++	media_entity_cleanup(&c->sd.entity);
++	v4l2_device_unregister(&c->v4l2_dev);
++	media_device_cleanup(&c->mdev);
++}
++
++static const struct of_device_id csis_of_match[] = {
++	{ .compatible = "samsung,exynos7880-csis" },
++	{ /* sentinel */ }
++};
++MODULE_DEVICE_TABLE(of, csis_of_match);
++
++static struct platform_driver csis_driver = {
++	.probe = csis_probe,
++	.remove = csis_remove,
++	.driver = {
++		.name = CSIS_NAME,
++		.of_match_table = csis_of_match,
++	},
++};
++module_platform_driver(csis_driver);
++
++MODULE_DESCRIPTION("Samsung Exynos7880 MIPI CSI-2 receiver (CSIS v4.1) capture driver");
++MODULE_LICENSE("GPL");
+-- 
+2.43.0
+
