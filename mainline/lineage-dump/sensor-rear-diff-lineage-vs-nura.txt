@@ -1,0 +1,12 @@
+0004-0005  lineage 10 ca | nura 10 1e
+0046-0047  lineage 5a 2a | nura 5d 8a
+0202-0205  lineage 08 87 00 21 | nura 02 00 00 20
+0340-0341  lineage 0e 37 | nura 0e 3b
+0346-0347  lineage 01 c0 | nura 00 10
+034a-034b  lineage 0b e9 | nura 0d 99
+034e-034f  lineage 0a 2a | nura 0d 8a
+f002-f005  lineage 03 69 00 e5 | nura 0e 0b 02 31
+f008-f009  lineage 0e 1c | nura 0e 20
+f00e-f011  lineage 0a 68 0d 6e | nura 00 00 00 00
+f188-f18b  lineage 02 10 0c 39 | nura 00 60 0d e9
+f272-f273  lineage 0c ca | nura 01 ff
