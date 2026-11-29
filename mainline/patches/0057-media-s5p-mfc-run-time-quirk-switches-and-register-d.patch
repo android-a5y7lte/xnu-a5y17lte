@@ -1,0 +1,117 @@
+From ea67422a22b582d02ffbf4b24c20695b85bdae44 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Mon, 30 Nov 2026 00:01:18 +0200
+Subject: [PATCH] media: s5p-mfc: run-time quirk switches and register dumps
+ for the Exynos7880 bring-up (debug)
+
+Module parameters (writable in /sys/module/s5p_mfc/parameters/) to try the
+decode options and DPB flag handling that the vendor driver uses and to
+dump the decoder registers before every frame command or when the
+firmware reports an error. Debug aid for VP8/VP9 inter frames, not for
+upstream in this form.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../media/platform/samsung/s5p-mfc/s5p_mfc.c  |  3 ++
+ .../platform/samsung/s5p-mfc/s5p_mfc_common.h |  3 ++
+ .../platform/samsung/s5p-mfc/s5p_mfc_opr_v6.c | 41 ++++++++++++++++++-
+ 3 files changed, 46 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc.c b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc.c
+index eb1f324d5..9795231d3 100644
+--- a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc.c
++++ b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc.c
+@@ -477,6 +477,9 @@ static void s5p_mfc_handle_frame(struct s5p_mfc_ctx *ctx,
+ static void s5p_mfc_handle_error(struct s5p_mfc_dev *dev,
+ 		struct s5p_mfc_ctx *ctx, unsigned int reason, unsigned int err)
+ {
++	if (s5p_mfc_quirk_dump & 2)
++		s5p_mfc_quirk_dump_regs(dev, "firmware error");
++
+ 	mfc_err("Interrupt Error: %08x\n", err);
+ 
+ 	if (ctx) {
+diff --git a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_common.h b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_common.h
+index 4a14616d2..77ef62325 100644
+--- a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_common.h
++++ b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_common.h
+@@ -809,4 +809,7 @@ void s5p_mfc_cleanup_queue(struct list_head *lh, struct vb2_queue *vq);
+ 
+ #define MFC_V10PLUS_BITS	(MFC_V10_BIT | MFC_V12_BIT)
+ 
++extern unsigned int s5p_mfc_quirk_dump;
++void s5p_mfc_quirk_dump_regs(struct s5p_mfc_dev *dev, const char *tag);
++
+ #endif /* S5P_MFC_COMMON_H_ */
+diff --git a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_opr_v6.c b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_opr_v6.c
+index 98f8292b3..f47cd156b 100644
+--- a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_opr_v6.c
++++ b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_opr_v6.c
+@@ -30,6 +30,34 @@
+ #include "s5p_mfc_opr.h"
+ #include "s5p_mfc_opr_v6.h"
+ 
++/*
++ * Debug and bring-up switches for the Exynos7880 MFC (EVIDENCE 198-199), writable at run time in
++ * /sys/module/s5p_mfc/parameters/. The values follow what the vendor driver does and the mainline one does not.
++ */
++unsigned int s5p_mfc_quirk_dec_opts;	/* OR-ed into D_DEC_OPTIONS (0xf0b4): 0x8000 special parsing, 0x300 conceal control */
++module_param_named(quirk_dec_opts, s5p_mfc_quirk_dec_opts, uint, 0644);
++unsigned int s5p_mfc_quirk_force_pixel;	/* non-zero: written to D_FORCE_PIXEL_VAL (0xf0c8) at the sequence header */
++module_param_named(quirk_force_pixel, s5p_mfc_quirk_force_pixel, uint, 0644);
++unsigned int s5p_mfc_quirk_avail_mode;	/* 1: all DPB flags available, 2: also write 0 to the vendor's UPPER flag register (0xf5b8) */
++module_param_named(quirk_avail_mode, s5p_mfc_quirk_avail_mode, uint, 0644);
++unsigned int s5p_mfc_quirk_dump;	/* bit 0: register dump before every frame command, bit 1: dump when the firmware reports an error */
++module_param_named(quirk_dump, s5p_mfc_quirk_dump, uint, 0644);
++
++void s5p_mfc_quirk_dump_regs(struct s5p_mfc_dev *dev, const char *tag)
++{
++	unsigned int off;
++
++	pr_info("s5p-mfc dump [%s]\n", tag);
++	for (off = 0xf000; off < 0xf800; off += 4) {
++		u32 v = readl(dev->regs_base + off);
++
++		if (v)
++			pr_info("s5p-mfc  %04x = %08x\n", off, v);
++	}
++	pr_info("s5p-mfc  1100 = %08x 1104 = %08x 7120 = %08x 7124 = %08x\n", readl(dev->regs_base + 0x1100),
++		readl(dev->regs_base + 0x1104), readl(dev->regs_base + 0x7120), readl(dev->regs_base + 0x7124));
++}
++
+ /* #define S5P_MFC_DEBUG_REGWRITE  */
+ #ifdef S5P_MFC_DEBUG_REGWRITE
+ #undef writel
+@@ -1771,6 +1799,10 @@ static int s5p_mfc_init_decode_v6(struct s5p_mfc_ctx *ctx)
+ 		writel(ctx->display_delay, mfc_regs->d_display_delay);
+ 	}
+ 
++	reg |= s5p_mfc_quirk_dec_opts;
++	if (s5p_mfc_quirk_force_pixel)
++		writel(s5p_mfc_quirk_force_pixel, dev->regs_base + 0xf0c8);
++
+ 	if (IS_MFCV7_PLUS(dev) || IS_MFCV6_V2(dev)) {
+ 		writel(reg, mfc_regs->d_dec_options);
+ 		reg = 0;
+@@ -1833,10 +1865,17 @@ static int s5p_mfc_decode_one_frame_v6(struct s5p_mfc_ctx *ctx,
+ 	struct s5p_mfc_dev *dev = ctx->dev;
+ 	const struct s5p_mfc_regs *mfc_regs = dev->mfc_regs;
+ 
+-	writel(ctx->dec_dst_flag, mfc_regs->d_available_dpb_flag_lower);
++	if (s5p_mfc_quirk_avail_mode)
++		writel(0xffffffff, mfc_regs->d_available_dpb_flag_lower);
++	else
++		writel(ctx->dec_dst_flag, mfc_regs->d_available_dpb_flag_lower);
++	if (s5p_mfc_quirk_avail_mode == 2)
++		writel(0, dev->regs_base + 0xf5b8);
+ 	writel(ctx->slice_interface & 0x1, mfc_regs->d_slice_if_enable);
+ 
+ 	writel(ctx->inst_no, mfc_regs->instance_id);
++	if (s5p_mfc_quirk_dump & 1)
++		s5p_mfc_quirk_dump_regs(dev, "before frame command");
+ 	/* Issue different commands to instance basing on whether it
+ 	 * is the last frame or not. */
+ 	switch (last_frame) {
+-- 
+2.43.0
+
