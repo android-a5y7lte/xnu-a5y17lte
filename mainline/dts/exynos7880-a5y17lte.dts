@@ -807,11 +807,23 @@
  * the AK7372 actuator and the flash are not described yet.
  */
 &pinctrl_top {
+	cam_mclk0_idle_pins: cam-mclk0-idle-pins {
+		samsung,pins = "gpe0-0";
+		samsung,pin-function = <0>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_DOWN>;
+	};
+
 	cam_mclk0_pins: cam-mclk0-pins {
 		samsung,pins = "gpe0-0";
 		samsung,pin-function = <2>;
 		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
 		samsung,pin-drv = <1>;
+	};
+
+	cam_mclk1_idle_pins: cam-mclk1-idle-pins {
+		samsung,pins = "gpe0-1";
+		samsung,pin-function = <0>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_DOWN>;
 	};
 
 	cam_mclk1_pins: cam-mclk1-pins {
@@ -894,8 +906,10 @@
 		rear_camera: sensor@2d {
 			compatible = "samsung,s5k3p8";
 			reg = <0x2d>;
-			pinctrl-names = "default";
-			pinctrl-0 = <&cam_mclk0_pins>;
+			/* the vendor driver switches the clock pad on after the reset release */
+			pinctrl-names = "default", "mclk";
+			pinctrl-0 = <&cam_mclk0_idle_pins>;
+			pinctrl-1 = <&cam_mclk0_pins>;
 			clocks = <&cam_mclk0>;
 			clock-names = "mclk";
 			reset-gpios = <&gpd3 5 GPIO_ACTIVE_LOW>;
@@ -933,8 +947,10 @@
 		front_camera: sensor@10 {
 			compatible = "samsung,s5k3p8";
 			reg = <0x10>;
-			pinctrl-names = "default";
-			pinctrl-0 = <&cam_mclk1_pins>;
+			/* the vendor driver switches the clock pad on after the reset release */
+			pinctrl-names = "default", "mclk";
+			pinctrl-0 = <&cam_mclk1_idle_pins>;
+			pinctrl-1 = <&cam_mclk1_pins>;
 			clocks = <&cam_mclk1>;
 			clock-names = "mclk";
 			reset-gpios = <&gpd4 6 GPIO_ACTIVE_LOW>;

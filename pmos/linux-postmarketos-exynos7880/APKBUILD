@@ -84,6 +84,7 @@ source="
 	0048-media-exynos7880-csis-bypass-the-ISP-SysMMU-slave-PH.patch
 	0049-media-i2c-s5k3p8-use-the-BGGR10-media-bus-code.patch
 	0050-phy-samsung-mipi-video-phy-select-the-second-D-PHY-f.patch
+	0051-media-i2c-s5k3p8-switch-the-clock-pad-on-after-the-r.patch
 	exynos7880.dtsi
 	exynos7880-pinctrl.dtsi
 	exynos7880-a5y17lte.dts

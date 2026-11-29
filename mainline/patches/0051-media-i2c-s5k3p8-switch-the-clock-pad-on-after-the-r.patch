@@ -1,0 +1,122 @@
+From b59568c75dab3e1ee89733b1e879fb5ed98736b5 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sun, 29 Nov 2026 19:06:11 +0200
+Subject: [PATCH] media: i2c: s5k3p8: switch the clock pad on after the reset
+ release
+
+The vendor driver releases the reset first and only then switches the
+pad of the master clock on. Support that with an optional "mclk" pin
+state; without it the order stays as before.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../bindings/media/i2c/samsung,s5k3p8.yaml    | 13 ++++++++++
+ drivers/media/i2c/s5k3p8.c                    | 26 +++++++++++++++++--
+ 2 files changed, 37 insertions(+), 2 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/media/i2c/samsung,s5k3p8.yaml b/Documentation/devicetree/bindings/media/i2c/samsung,s5k3p8.yaml
+index 4d7ccadc8..31cbf7770 100644
+--- a/Documentation/devicetree/bindings/media/i2c/samsung,s5k3p8.yaml
++++ b/Documentation/devicetree/bindings/media/i2c/samsung,s5k3p8.yaml
+@@ -31,6 +31,19 @@ properties:
+     items:
+       - const: mclk
+ 
++  pinctrl-names:
++    items:
++      - const: default
++      - const: mclk
++    description:
++      Optional. The "mclk" state switches the pad of the clock on, the driver
++      selects it after the reset release as the vendor driver does; the
++      "default" state keeps the pad idle. Without them the clock is expected to run
++      before the reset is released.
++
++  pinctrl-0: true
++  pinctrl-1: true
++
+   reset-gpios:
+     maxItems: 1
+     description:
+diff --git a/drivers/media/i2c/s5k3p8.c b/drivers/media/i2c/s5k3p8.c
+index 3b369e28f..a6d4ef4b1 100644
+--- a/drivers/media/i2c/s5k3p8.c
++++ b/drivers/media/i2c/s5k3p8.c
+@@ -25,6 +25,7 @@
+ #include <linux/module.h>
+ #include <linux/mutex.h>
+ #include <linux/of.h>
++#include <linux/pinctrl/consumer.h>
+ #include <linux/regulator/consumer.h>
+ #include <linux/units.h>
+ #include <media/v4l2-cci.h>
+@@ -78,6 +79,8 @@ struct s5k3p8 {
+ 	struct regmap *regmap;
+ 	struct clk *mclk;
+ 	struct gpio_desc *reset_gpio;
++	struct pinctrl *pinctrl;
++	struct pinctrl_state *pins_mclk;	/* the clock pad, switched on after the reset release */
+ 	struct regulator_bulk_data supplies[S5K3P8_NUM_SUPPLIES];
+ 	struct v4l2_ctrl_handler ctrl_handler;
+ 	struct v4l2_ctrl *link_freq;
+@@ -105,7 +108,10 @@ static int s5k3p8_power_on(struct s5k3p8 *s)
+ 	struct device *dev = s->sd.dev;
+ 	int ret;
+ 
+-	/* vendor order: reset low, 2.8 V, 1.0 V, 1.8 V (3 ms), clock, reset high */
++	/*
++	 * vendor order: reset low, 2.8 V, 1.0 V, 1.8 V (3 ms), reset high, then the clock pad
++	 * (the optional "mclk" pin state; without it the clock runs before the reset release)
++	 */
+ 	gpiod_set_value_cansleep(s->reset_gpio, 1);
+ 
+ 	ret = regulator_bulk_enable(S5K3P8_NUM_SUPPLIES, s->supplies);
+@@ -115,6 +121,12 @@ static int s5k3p8_power_on(struct s5k3p8 *s)
+ 	}
+ 	usleep_range(3000, 3500);
+ 
++	if (s->pins_mclk) {
++		gpiod_set_value_cansleep(s->reset_gpio, 0);
++		usleep_range(500, 1000);
++		pinctrl_select_state(s->pinctrl, s->pins_mclk);
++	}
++
+ 	ret = clk_prepare_enable(s->mclk);
+ 	if (ret) {
+ 		dev_err(dev, "failed to enable the clock: %d\n", ret);
+@@ -122,7 +134,8 @@ static int s5k3p8_power_on(struct s5k3p8 *s)
+ 	}
+ 	usleep_range(500, 1000);
+ 
+-	gpiod_set_value_cansleep(s->reset_gpio, 0);
++	if (!s->pins_mclk)
++		gpiod_set_value_cansleep(s->reset_gpio, 0);
+ 	/* the sensor's boot needs a moment before it answers on I2C */
+ 	usleep_range(10000, 12000);
+ 
+@@ -137,6 +150,8 @@ static void s5k3p8_power_off(struct s5k3p8 *s)
+ {
+ 	gpiod_set_value_cansleep(s->reset_gpio, 1);
+ 	clk_disable_unprepare(s->mclk);
++	if (s->pins_mclk)
++		pinctrl_select_default_state(s->sd.dev);
+ 	regulator_bulk_disable(S5K3P8_NUM_SUPPLIES, s->supplies);
+ }
+ 
+@@ -478,6 +493,13 @@ static int s5k3p8_probe(struct i2c_client *client)
+ 				     (unsigned long)S5K3P8_MCLK_HZ);
+ 
+ 	/* asserted = pin low = in reset */
++	s->pinctrl = devm_pinctrl_get(dev);
++	if (!IS_ERR(s->pinctrl)) {
++		s->pins_mclk = pinctrl_lookup_state(s->pinctrl, "mclk");
++		if (IS_ERR(s->pins_mclk))
++			s->pins_mclk = NULL;
++	}
++
+ 	s->reset_gpio = devm_gpiod_get(dev, "reset", GPIOD_OUT_HIGH);
+ 	if (IS_ERR(s->reset_gpio))
+ 		return dev_err_probe(dev, PTR_ERR(s->reset_gpio), "failed to get the reset gpio\n");
+-- 
+2.43.0
+
