@@ -955,7 +955,7 @@
 
 		opp-756000000 {
 			opp-hz = /bits/ 64 <756000000>;
-			opp-microvolt = <890000>;
+			opp-microvolt = <893750>;
 		};
 
 		opp-845000000 {
