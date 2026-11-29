@@ -1,0 +1,80 @@
+[ 3143.676420] [d:0, c:0] mfc_qos_operate:101: QoS remove
+[ 3143.676914] [d:0, c:0] mfc_qos_print:139: 	int: 267000, mif: 546000, cpu: 0, kfc: 0
+[ 3143.677320] [d:0, c:0] mfc_qos_operate:59: QoS request: 3
+[ 3143.678880] [d:0, c:0] s5p_mfc_stop_streaming:2315: dec stop_streaming is called, hw_lock : 0, type : 10
+[ 3143.679124] [d:0, c:0] s5p_mfc_stop_streaming:2315: dec stop_streaming is called, hw_lock : 0, type : 9
+[ 3143.679157] [d:0, c:0] s5p_mfc_stop_streaming:2462: try to DPB flush
+[ 3143.679530] [d:0, c:0] mfc_qos_operate:101: QoS remove
+[ 3143.679815] [d:0, c:0] s5p_mfc_release:2161: MFC driver release is called [0:1], is_drm(0)
+[ 3143.680124] [d:0] s5p_mfc_deinit_hw:316: MFC h/w state: 1
+[ 3143.680437] [d:0] s5p_mfc_release:2323: mfc driver release finished [0:0]
+[ 3144.890180] type=1400 audit(1795978961.483:830): avc:  denied  { search } for  comm="HwBinder:3624_3" name="clients" dev="debugfs" ino=235 scontext=u:r:mediacodec:s0 tcontext=u:object_r:debugfs_ion:s0 tclass=dir permissive=0
+[ 3144.890378] type=1300 audit(1795978961.483:830): arch=40000028 syscall=322 per=8 success=yes exit=8 a0=ffffff9c a1=e780a011 a2=a0000 a3=0 items=0 ppid=1 auid=4294967295 uid=1046 gid=1006 euid=1046 suid=1046 fsuid=1046 egid=1006 sgid=1006 fsgid=1006 tty=(none) ses=4294967295 comm="HwBinder:3624_3" exe="/vendor/bin/hw/android.hardware.media.omx@1.0-service" subj=u:r:mediacodec:s0 key=(null)
+[ 3144.890422] [d:0, c:0] s5p_mfc_open:1968: NORMAL instance is opened [0:1]
+[ 3144.893754] [d:0] s5p_mfc_init_memctrl:144: [1] Base Address : 10000000
+[ 3144.894159] [d:0] _s5p_mfc_init_hw:236: MFC v10.10, F/W: 19yy, 02mm, 08dd (E)
+[ 3144.894888] [d:0] s5p_mfc_init_memctrl:144: [2] Base Address : 75800000
+[ 3144.895358] [d:0] _s5p_mfc_init_hw:236: MFC v10.10, F/W: 19yy, 02mm, 08dd (E)
+[ 3144.895462] [d:0] s5p_mfc_init_memctrl:144: [1] Base Address : 10000000
+[ 3144.895503] [d:0, c:0] s5p_mfc_open:2074: MFC open completed [0:1] version = 160106
+[ 3144.895691] [d:0, c:0] s5p_mfc_release:2161: MFC driver release is called [0:1], is_drm(0)
+[ 3144.895733] [d:0] s5p_mfc_deinit_hw:316: MFC h/w state: 1
+[ 3144.895939] [d:0] s5p_mfc_release:2323: mfc driver release finished [0:0]
+[ 3144.905821] [d:0, c:0] s5p_mfc_open:1968: NORMAL instance is opened [0:1]
+[ 3144.908982] [d:0] s5p_mfc_init_memctrl:144: [1] Base Address : 10000000
+[ 3144.909638] [d:0] _s5p_mfc_init_hw:236: MFC v10.10, F/W: 19yy, 02mm, 08dd (E)
+[ 3144.910419] [d:0] s5p_mfc_init_memctrl:144: [2] Base Address : 75800000
+[ 3144.910774] [d:0] _s5p_mfc_init_hw:236: MFC v10.10, F/W: 19yy, 02mm, 08dd (E)
+[ 3144.910874] [d:0] s5p_mfc_init_memctrl:144: [1] Base Address : 10000000
+[ 3144.910913] [d:0, c:0] s5p_mfc_open:2074: MFC open completed [0:1] version = 160106
+[ 3144.911947] type=1400 audit(1795978961.503:831): avc:  denied  { search } for  comm="HwBinder:3624_3" name="clients" dev="debugfs" ino=235 scontext=u:r:mediacodec:s0 tcontext=u:object_r:debugfs_ion:s0 tclass=dir permissive=0
+[ 3144.927126] [d:0, c:0] vidioc_s_fmt_vid_out_mplane:924: Dec input codec(18): VP9 Encoded Stream
+[ 3144.931312] [d:0, c:0] s5p_mfc_dec_calc_dpb_size:858: SEQ Done: Movie dimensions 1920x1080, buffer dimensions: 1920x1088
+[ 3144.931374] [d:0, c:0] s5p_mfc_dec_calc_dpb_size:858: SEQ Done: Movie dimensions 1920x1080, buffer dimensions: 1920x1088
+[ 3144.931429] [d:0, c:0] s5p_mfc_stop_streaming:2315: dec stop_streaming is called, hw_lock : 0, type : 10
+[ 3144.939270] [d:0, c:0] mfc_qos_print:139: 	int: 534000, mif: 1539000, cpu: 0, kfc: 0
+[ 3144.939534] [d:0, c:0] mfc_qos_operate:59: QoS request: 5
+[ 3144.967216] [d:0, c:0] mfc_qos_print:139: 	int: 267000, mif: 546000, cpu: 0, kfc: 0
+[ 3144.967545] [d:0, c:0] mfc_qos_operate:79: QoS update: 3
+[ 3150.846326] [d:0, c:0] s5p_mfc_set_dec_stream_buffer:1049: stream size is 0
+[ 3151.237313] [d:0, c:0] s5p_mfc_stop_streaming:2315: dec stop_streaming is called, hw_lock : 0, type : 10
+[ 3151.237589] [d:0, c:0] s5p_mfc_stop_streaming:2315: dec stop_streaming is called, hw_lock : 0, type : 9
+[ 3151.237639] [d:0, c:0] s5p_mfc_stop_streaming:2462: try to DPB flush
+[ 3151.238629] [d:0, c:0] mfc_qos_operate:101: QoS remove
+[ 3151.239039] [d:0, c:0] mfc_qos_print:139: 	int: 267000, mif: 546000, cpu: 0, kfc: 0
+[ 3151.239274] [d:0, c:0] mfc_qos_operate:59: QoS request: 3
+[ 3151.240802] [d:0, c:0] s5p_mfc_stop_streaming:2315: dec stop_streaming is called, hw_lock : 0, type : 10
+[ 3151.241052] [d:0, c:0] s5p_mfc_stop_streaming:2315: dec stop_streaming is called, hw_lock : 0, type : 9
+[ 3151.241094] [d:0, c:0] s5p_mfc_stop_streaming:2462: try to DPB flush
+[ 3151.241478] [d:0, c:0] mfc_qos_operate:101: QoS remove
+[ 3151.241739] [d:0, c:0] s5p_mfc_release:2161: MFC driver release is called [0:1], is_drm(0)
+[ 3151.241890] [d:0] s5p_mfc_deinit_hw:316: MFC h/w state: 1
+[ 3151.242191] [d:0] s5p_mfc_release:2323: mfc driver release finished [0:0]
+[ 3151.483516] type=1400 audit(1795978968.073:832): avc:  denied  { search } for  comm="HwBinder:3624_3" name="clients" dev="debugfs" ino=235 scontext=u:r:mediacodec:s0 tcontext=u:object_r:debugfs_ion:s0 tclass=dir permissive=0
+[ 3151.483745] type=1300 audit(1795978968.073:832): arch=40000028 syscall=322 per=8 success=yes exit=8 a0=ffffff9c a1=e780a011 a2=a0000 a3=0 items=0 ppid=1 auid=4294967295 uid=1046 gid=1006 euid=1046 suid=1046 fsuid=1046 egid=1006 sgid=1006 fsgid=1006 tty=(none) ses=4294967295 comm="HwBinder:3624_3" exe="/vendor/bin/hw/android.hardware.media.omx@1.0-service" subj=u:r:mediacodec:s0 key=(null)
+[ 3151.483783] [d:0, c:0] s5p_mfc_open:1968: NORMAL instance is opened [0:1]
+[ 3151.487747] [d:0] s5p_mfc_init_memctrl:144: [1] Base Address : 10000000
+[ 3151.488172] [d:0] _s5p_mfc_init_hw:236: MFC v10.10, F/W: 19yy, 02mm, 08dd (E)
+[ 3151.488940] [d:0] s5p_mfc_init_memctrl:144: [2] Base Address : 75800000
+[ 3151.489633] [d:0] _s5p_mfc_init_hw:236: MFC v10.10, F/W: 19yy, 02mm, 08dd (E)
+[ 3151.489736] [d:0] s5p_mfc_init_memctrl:144: [1] Base Address : 10000000
+[ 3151.489776] [d:0, c:0] s5p_mfc_open:2074: MFC open completed [0:1] version = 160106
+[ 3151.489931] [d:0, c:0] s5p_mfc_release:2161: MFC driver release is called [0:1], is_drm(0)
+[ 3151.489969] [d:0] s5p_mfc_deinit_hw:316: MFC h/w state: 1
+[ 3151.490063] [d:0] s5p_mfc_release:2323: mfc driver release finished [0:0]
+[ 3151.498259] [d:0, c:0] s5p_mfc_open:1968: NORMAL instance is opened [0:1]
+[ 3151.501890] [d:0] s5p_mfc_init_memctrl:144: [1] Base Address : 10000000
+[ 3151.502231] [d:0] _s5p_mfc_init_hw:236: MFC v10.10, F/W: 19yy, 02mm, 08dd (E)
+[ 3151.502934] [d:0] s5p_mfc_init_memctrl:144: [2] Base Address : 75800000
+[ 3151.503240] [d:0] _s5p_mfc_init_hw:236: MFC v10.10, F/W: 19yy, 02mm, 08dd (E)
+[ 3151.503324] [d:0] s5p_mfc_init_memctrl:144: [1] Base Address : 10000000
+[ 3151.503361] [d:0, c:0] s5p_mfc_open:2074: MFC open completed [0:1] version = 160106
+[ 3151.503746] type=1400 audit(1795978968.093:833): avc:  denied  { search } for  comm="HwBinder:3624_3" name="clients" dev="debugfs" ino=235 scontext=u:r:mediacodec:s0 tcontext=u:object_r:debugfs_ion:s0 tclass=dir permissive=0
+[ 3151.518628] [d:0, c:0] vidioc_s_fmt_vid_out_mplane:924: Dec input codec(18): VP9 Encoded Stream
+[ 3151.522749] [d:0, c:0] s5p_mfc_dec_calc_dpb_size:858: SEQ Done: Movie dimensions 1920x1080, buffer dimensions: 1920x1088
+[ 3151.522809] [d:0, c:0] s5p_mfc_dec_calc_dpb_size:858: SEQ Done: Movie dimensions 1920x1080, buffer dimensions: 1920x1088
+[ 3151.522858] [d:0, c:0] s5p_mfc_stop_streaming:2315: dec stop_streaming is called, hw_lock : 0, type : 10
+[ 3151.527838] [d:0, c:0] mfc_qos_print:139: 	int: 534000, mif: 1539000, cpu: 0, kfc: 0
+[ 3151.528335] [d:0, c:0] mfc_qos_operate:59: QoS request: 5
+[ 3151.550569] [d:0, c:0] mfc_qos_print:139: 	int: 267000, mif: 546000, cpu: 0, kfc: 0
+[ 3151.550845] [d:0, c:0] mfc_qos_operate:79: QoS update: 3

@@ -1,0 +1,80 @@
+11-29 21:02:47.840  3624 30265 W libexynosv4l2: failed to ioctl: VIDIOC_DQBUF (22 - Invalid argument)
+11-29 21:02:47.840  3624 30262 I EXYNOS_BASE_COMP: [0xe7b03cb0][Exynos_OMX_ComponentStateSet] OMX_EventCmdComplete(OMX_StateIdle)
+11-29 21:02:47.841  3624 30262 I EXYNOS_BASE_COMP: [0xe7b03cb0][Exynos_OMX_ComponentStateSet] current:(OMX_StateIdle) dest:(OMX_StateLoaded)
+11-29 21:02:47.842  3624 30266 W libexynosv4l2: failed to ioctl: VIDIOC_DQBUF (22 - Invalid argument)
+11-29 21:02:47.835     3     3 I [3:HwBinder:3624_3:30262] [d: 0, c:0] s5p_mfc_stop_streaming:2315: dec stop_streaming is called, hw_lock : 0, type : 10
+11-29 21:02:47.836     0     0 I [0:HwBinder:3624_3:30262] [d: 0, c:0] s5p_mfc_stop_streaming:2315: dec stop_streaming is called, hw_lock : 0, type : 9
+11-29 21:02:47.836     0     0 I [0:HwBinder:3624_3:30262] [d: 0, c:0] s5p_mfc_stop_streaming:2462: try to DPB flush
+11-29 21:02:47.837     1     1 I [1:HwBinder:3624_3:30262] [d: 0, c:0] mfc_qos_operate:101: QoS remove
+11-29 21:02:47.837     1     1 I [1:HwBinder:3624_3:30262] [d: 0, c:0] mfc_qos_print:139: 	int: 267000, mif: 546000, cpu: 0, kfc: 0
+11-29 21:02:47.837     1     1 I [1:HwBinder:3624_3:30262] [d: 0, c:0] mfc_qos_operate:59: QoS request: 3
+11-29 21:02:47.839     3     3 I [3:HwBinder:3624_3:30262] [d: 0, c:0] s5p_mfc_stop_streaming:2315: dec stop_streaming is called, hw_lock : 0, type : 10
+11-29 21:02:47.839     3     3 I [3:HwBinder:3624_3:30262] [d: 0, c:0] s5p_mfc_stop_streaming:2315: dec stop_streaming is called, hw_lock : 0, type : 9
+11-29 21:02:47.839     3     3 I [3:HwBinder:3624_3:30262] [d: 0, c:0] s5p_mfc_stop_streaming:2462: try to DPB flush
+11-29 21:02:47.840     3     3 I [3:HwBinder:3624_3:30262] [d: 0, c:0] mfc_qos_operate:101: QoS remove
+11-29 21:02:47.840     3     3 I [3:HwBinder:3624_3:30262] [d: 0, c:0] s5p_mfc_release:2161: MFC driver release is called [0:1], is_drm(0)
+11-29 21:02:47.840     3     3 I [3:HwBinder:3624_3:30262] [d: 0] s5p_mfc_deinit_hw:316: MFC h/w state: 1
+11-29 21:02:47.840     3     3 I [3:HwBinder:3624_3:30262] [d: 0] s5p_mfc_release:2323: mfc driver release finished [0:0]
+11-29 21:02:47.851  3624 30262 I EXYNOS_BASE_COMP: [0xe7b03cb0][Exynos_OMX_EventHandler] OMX_EventCmdComplete(OMX_StateLoaded)
+11-29 21:02:48.000 24304 24304 I chromium: [INFO:CONSOLE:0] "Access to XMLHttpRequest at 'https://www.youtube.com/ytcs/adinteraction?xi=Abq_7756blxwzmFISKj-RyK17Kb1fGsQU6fQVaSvrJj2irvjbgyjK99yaVFzRerW0TsTcSOi_F0uOtzA8sFLX5ilVUhvnNE30LhbLB3rbtYeoVC1vL8XRyNQSy57TAgW1tH3j3zd7KKCZQp_x3jZWwZ0h067ZTEIaHzysMsYWH3db9sGEb4_1Ip-eCY_TgaUJFMOP55nTDTfiAADQOKAVN218rlJgoS4YwxOm_jgVJQEUORTmau0uahNpkuank5G42kMcGsoV7m1mGDI9uBacgldOxsEgWk34Nzusa3Zl5Lxcg5nqEgqkTL4km9A16_OKd_XuXidjcfR2O99t3d4qJMAoaiob1fm6M1RvTLSFJqdYZqaiur7fhF_xRo4CiJxNuP2DUhFH2wf3C1IiXrgwgto0GcDMcNVU2yKSTQe0QGmN_y3AfB9DVyC8XLwTv0oUtwmey2lJ5y3iym_4vvG_Xe7d5Ax0Vr0BxPptZaCQcGz4SxTERCXIEjRMihBPo4zhhuIKydiI5MilCm9TKP7r4qH9U0K6mk03E3lKVjVaVjuugOo-CKdMskrxe3OL0scLADNqhEo2j072NAs6Nnb1EG3Envicp3hVfvPrPp4mwI9C1wJmuNS9IIOFrV0n-ZNyDG4SgP99OKuSIVEEpZdUfbdb0B-M4iCAYvMD5Ya-mbmPy6JKyvWeV8Hoj9_aQtuwLXjRoXGhJUVJ8MjSfOcok49UK6OFfr2WZGfUjha9V35ok243k34ytUjCWly6bsnMRBAdlf9uurkUJocT0ctoSvBqRIW604Qu-hsYzaDUqNSXVYttkeMzbrqmyoJ8g8JjuYtb6pLejEWqEHAvKxhttCMYwTV7YM7H8jXw9guQQgdOjPm8djbzMDk2C7z2kPZSNhH2oqd7VLXPcjVhWnhcHM-OXwbaReGZESo42TZWSIswkesxU1D648--73gxSVWko-4ZlVdNMD5lxHoY2QafxOtNJvLA6uFmIZDTsqYurHSgV8cJQ-nISdezDr1KrL_5Z7w6cRuekSmot9bug6-oZVDdJ7QOvItDS1PhsN5HpgyYobQtyNIIshKoS0FSCRSCQ2XuGLjZYCvGU7XAgv4Ejv2drtA0M4M9ppMtKSXIo0zbKTTGATzOsBKNF_8kdZlnlJ9vgDVpXXN8MndOn7dmDZZaJbfNjquMMk47Hlle9rB07lXvt2LumOft4zD8ctRtrIgWDjI-4MGoT1F4owQ0nqRQFqoQHHdh44Pi3UgWy7lh6dM3UQtw6lexixFi9XJNA2LcWaefd9j8BoC42YsV5nLQjIu85AKhI1WiYyFwQpuzgWIrAEdQz3LlUAWRWFYYii_EMiOd8frBFT1p5MivNT5-cCHGy_1DuZtjhI9EY4EEtb2Q_ELVVAUHyZUj44OiZ5oFAaj6ItBaqebl3p6UGD7XYwRWkxAlpJ9OikmjBMFciY0TTsN1C7d9wtCbbQs4T9pyar2xW9-fi2m7apUVNrOO2Do97Bn831VdPLSJxJq1xtX8vOTrq8eyRLSAFKUZNgZWiLvk9JVT6W7J-nyPpQqPMcw3cvF6Jrmn-Kq_dh_WT4P3ZqaPuXZiNibQq6HMtLjm7ZrzdQyyC9fapih2GoCxyWN3DeYnkQU9l41MCXLXh8oywRUOaC31xz2gXzoBewA1uEm1PEntFIAaYXPA-bO6F4nqjqGt59_P883rpY&ytcs_id=1&label=videoplaytime100&ad_mt=6041&acvw=sv%3D971%26v%3D20261122%26cb%3Dyw%26e%3D4%26nas%3D1%26sdk%3Db%26p%3D48,0,279,411%26p0%3D48,0,279,411%26p1%3D48,0,279,411%26p2%3D48,0,279,411%26p3%3D48,0,279,411%26tos%3D6009,0,0,0,0%26mtos%3D6009,6009,6009,6009,6009%26amtos%3D6009,0,0,0,0%26mtos1%3D1722,0,0%26mtos2%3D1357,0,0%26mtos3%3D1632,0,0%26mcvt%3D6009%26ps%3D411,0%26scs%3D412,732%26bs%3D411,639%26vht%3D0%26mut%3D0%26a%3D1%26a0%3D1%26a1%3D1%26a2%3D1%26a3%3D1%26ft%3D0%26dft%3D0%26at%3D6009%26dat%3D1298%26as%3D1%26vpt%3D6009%26gmm%3D4%26efpf%3D2%26nmt%3D0%26tcm%3D1%26bt%3D116%26pst%3D2%26dur%3D6000%26vmtime%3D6041%26dtos%3D1298%26dtoss%3D5%26dvs%3D1298%26dfvs%3D1298%26dvpt%3D1298%26is%3D343%26i0%3D343%26i1%3D343%26i2%3D343%26i3%3D343%26ic%3D0%26cs%3D16778071%26c%3D1%26c0%3D1%26c1%3D1%26c2%3D1%26c3%3D1%26mc%3D1%26nc%3D1%26mv%3D1%26nv%3D1%26qmt%3D1298,1298,1298,1298,1298%26qnc%3D1%26qmv%3D1%26qnv%3D1%26lte%3D1%26ces%26avms%3Dgeo%26qi%3DaUjeXZ2B0Y0xEPIG%26psm%3D127%26psv%3D127%26psfv%3D127%26psa%3D127%26ptlt%3D333116%26pngs%3D9s,14s,15s%26veid%3Dfmd%3A1%26ssb%3D0,0,0,0,0,0,0,6009,0,0,0%26ss0%3D0.31%26ss1%3D0.31%26ss2%3D0.31%26ss3%3D0.31%26co%3D9191176108%26tm%3D6009%26tu%3D0&gv=atos%3D6009,6009,6009,6009,6009%26avt%3D6009%26davs%3D1298%26dafvs%3D1298%26dav%3D1298%26ss%3D0.31%26t%3D1795978961652&ad_cpn=QGkUGXIqqw9QWz9X' from origin 'https://m.youtube.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.", source: https://m.youtube.com/watch?v=zABLecsR5UE&list=RDCLAK5uy_nHSqCJjDrW9HBhCNdF6tWPdnOMngOv0wA&index=2&pp=0gcJCSYDnhUGBSbi (0)
+11-29 21:02:48.077 24304 24340 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/x-vnd.on2.vp9, decoder name OMX.Exynos.vp9.dec, block_model=false
+11-29 21:02:48.082 24304 30591 I OMXClient: IOmx service obtained
+11-29 21:02:48.073  3624  3624 I auditd  : type=1400 audit(0.0:832): avc:  denied  { search } for  comm="HwBinder:3624_3" name="clients" dev="debugfs" ino=235 scontext=u:r:mediacodec:s0 tcontext=u:object_r:debugfs_ion:s0 tclass=dir permissive=0
+11-29 21:02:48.073  3624  3624 W HwBinder:3624_3: type=1400 audit(0.0:832): avc:  denied  { search } for  name="clients" dev="debugfs" ino=235 scontext=u:r:mediacodec:s0 tcontext=u:object_r:debugfs_ion:s0 tclass=dir permissive=0
+11-29 21:02:48.073  3624  3624 I auditd  : type=1300 audit(0.0:832): arch=40000028 syscall=322 per=8 success=yes exit=8 a0=ffffff9c a1=e780a011 a2=a0000 a3=0 items=0 ppid=1 auid=4294967295 uid=1046 gid=1006 euid=1046 suid=1046 fsuid=1046 egid=1006 sgid=1006 fsgid=1006 tty=(none) ses=4294967295 comm="HwBinder:3624_3" exe="/vendor/bin/hw/android.hardware.media.omx@1.0-service" subj=u:r:mediacodec:s0 key=(null)
+11-29 21:02:48.073  3624  3624 W HwBinder:3624_3: type=1300 audit(0.0:832): arch=40000028 syscall=322 per=8 success=yes exit=8 a0=ffffff9c a1=e780a011 a2=a0000 a3=0 items=0 ppid=1 auid=4294967295 uid=1046 gid=1006 euid=1046 suid=1046 fsuid=1046 egid=1006 sgid=1006 fsgid=1006 tty=(none) ses=4294967295 exe="/vendor/bin/hw/android.hardware.media.omx@1.0-service" subj=u:r:mediacodec:s0 key=(null)
+11-29 21:02:48.082  3624 14562 I OMXStore: makeComponentInstance(OMX.Exynos.vp9.dec) in android.hardwar process
+11-29 21:02:48.085  3624 14562 D libexynosv4l2: try node: /dev/video6
+11-29 21:02:48.085  3624 14562 I libexynosv4l2: node found for device s5p-mfc-dec: /dev/video6
+11-29 21:02:48.082     6     6 I [6:HwBinder:3624_3:14562] [d: 0, c:0] s5p_mfc_open:1968: NORMAL instance is opened [0:1]
+11-29 21:02:48.091  3624 14562 I libexynosv4l2: open video device /dev/video6
+11-29 21:02:48.094 24304 30590 I MediaCodec: MediaCodec will operate in async mode
+11-29 21:02:48.094 24304 30590 I MediaCodec: [OMX.Exynos.vp9.dec] setting surface generation to 24887309
+11-29 21:02:48.095  3624 14562 E OMXNodeInstance: getParameter(0xe85c0da0:Exynos.vp9.dec, ??(0x6f600011)) ERROR: UnsupportedIndex(0x8000101a)
+11-29 21:02:48.096  3624 14562 E OMXNodeInstance: setConfig(0xe85c0da0:Exynos.vp9.dec, ??(0x7f030009)) ERROR: UnsupportedIndex(0x8000101a)
+11-29 21:02:48.096 24304 30591 W ACodec  : [OMX.Exynos.vp9.dec] setting HDRStaticInfo failed even though codec advertises support
+11-29 21:02:48.096  3624 14562 E OMXNodeInstance: getParameter(0xe85c0da0:Exynos.vp9.dec, ParamVideoAndroidVp8Encoder(0x6f600007)) ERROR: UnsupportedIndex(0x8000101a)
+11-29 21:02:48.097  3624 14562 E OMXNodeInstance: getConfig(0xe85c0da0:Exynos.vp9.dec, ConfigCommonOutputCrop(0x700000f)) ERROR: NotReady(0x80001010)
+11-29 21:02:48.097  3624 14562 E OMXNodeInstance: getConfig(0xe85c0da0:Exynos.vp9.dec, ??(0x7f030009)) ERROR: UnsupportedIndex(0x8000101a)
+11-29 21:02:48.098 24304 30591 W ACodec  : [OMX.Exynos.vp9.dec] getting HDRStaticInfo failed even though codec advertises support
+11-29 21:02:48.086     6     6 I [6:HwBinder:3624_3:14562] [d: 0] s5p_mfc_init_memctrl:144: [1] Base Address : 10000000
+11-29 21:02:48.098 24304 24340 D MediaCodec: keep callback message for reclaim
+11-29 21:02:48.086     6     6 I [6:HwBinder:3624_3:14562] [d: 0] _s5p_mfc_init_hw:236: MFC v10.10, F/W: 19yy, 02mm, 08dd (E)
+11-29 21:02:48.087     6     6 I [6:HwBinder:3624_3:14562] [d: 0] s5p_mfc_init_memctrl:144: [2] Base Address : 75800000
+11-29 21:02:48.088     1     1 I [1:HwBinder:3624_3:14562] [d: 0] _s5p_mfc_init_hw:236: MFC v10.10, F/W: 19yy, 02mm, 08dd (E)
+11-29 21:02:48.088     1     1 I [1:HwBinder:3624_3:14562] [d: 0] s5p_mfc_init_memctrl:144: [1] Base Address : 10000000
+11-29 21:02:48.088     1     1 I [1:HwBinder:3624_3:14562] [d: 0, c:0] s5p_mfc_open:2074: MFC open completed [0:1] version = 160106
+11-29 21:02:48.088     1     1 I [1:HwBinder:3624_3:14562] [d: 0, c:0] s5p_mfc_release:2161: MFC driver release is called [0:1], is_drm(0)
+11-29 21:02:48.088     1     1 I [1:HwBinder:3624_3:14562] [d: 0] s5p_mfc_deinit_hw:316: MFC h/w state: 1
+11-29 21:02:48.088     1     1 I [1:HwBinder:3624_3:14562] [d: 0] s5p_mfc_release:2323: mfc driver release finished [0:0]
+11-29 21:02:48.099  3624 30592 I EXYNOS_BASE_COMP: [0xe7b03cb0][Exynos_OMX_ComponentStateSet] current:(OMX_StateLoaded) dest:(OMX_StateIdle)
+11-29 21:02:48.099  3624 30592 D libexynosv4l2: try node: /dev/video6
+11-29 21:02:48.099  3624 30592 I libexynosv4l2: node found for device s5p-mfc-dec: /dev/video6
+11-29 21:02:48.093  3624  3624 I auditd  : type=1400 audit(0.0:833): avc:  denied  { search } for  comm="HwBinder:3624_3" name="clients" dev="debugfs" ino=235 scontext=u:r:mediacodec:s0 tcontext=u:object_r:debugfs_ion:s0 tclass=dir permissive=0
+11-29 21:02:48.093  3624  3624 W HwBinder:3624_3: type=1400 audit(0.0:833): avc:  denied  { search } for  name="clients" dev="debugfs" ino=235 scontext=u:r:mediacodec:s0 tcontext=u:object_r:debugfs_ion:s0 tclass=dir permissive=0
+11-29 21:02:48.105  3624 30592 I libexynosv4l2: open video device /dev/video6
+11-29 21:02:48.096     0     0 I [0:HwBinder:3624_3:30592] [d: 0, c:0] s5p_mfc_open:1968: NORMAL instance is opened [0:1]
+11-29 21:02:48.100     0     0 I [0:HwBinder:3624_3:30592] [d: 0] s5p_mfc_init_memctrl:144: [1] Base Address : 10000000
+11-29 21:02:48.100     0     0 I [0:HwBinder:3624_3:30592] [d: 0] _s5p_mfc_init_hw:236: MFC v10.10, F/W: 19yy, 02mm, 08dd (E)
+11-29 21:02:48.101     0     0 I [0:HwBinder:3624_3:30592] [d: 0] s5p_mfc_init_memctrl:144: [2] Base Address : 75800000
+11-29 21:02:48.101     0     0 I [0:HwBinder:3624_3:30592] [d: 0] _s5p_mfc_init_hw:236: MFC v10.10, F/W: 19yy, 02mm, 08dd (E)
+11-29 21:02:48.101     0     0 I [0:HwBinder:3624_3:30592] [d: 0] s5p_mfc_init_memctrl:144: [1] Base Address : 10000000
+11-29 21:02:48.101     0     0 I [0:HwBinder:3624_3:30592] [d: 0, c:0] s5p_mfc_open:2074: MFC open completed [0:1] version = 160106
+11-29 21:02:48.111  3624 30592 I EXYNOS_BASE_COMP: [0xe7b03cb0][Exynos_OMX_EventHandler] OMX_EventCmdComplete(OMX_StateIdle)
+11-29 21:02:48.112  3624 30592 I EXYNOS_BASE_COMP: [0xe7b03cb0][Exynos_OMX_ComponentStateSet] current:(OMX_StateIdle) dest:(OMX_StateExecuting)
+11-29 21:02:48.112  3624 30592 I EXYNOS_BASE_COMP: [0xe7b03cb0][Exynos_OMX_ComponentStateSet] OMX_EventCmdComplete(OMX_StateExecuting)
+11-29 21:02:48.125  3624 14562 E OMXNodeInstance: getConfig(0xe85c0da0:Exynos.vp9.dec, ??(0x7f030009)) ERROR: UnsupportedIndex(0x8000101a)
+11-29 21:02:48.125 24304 30591 W ACodec  : [OMX.Exynos.vp9.dec] getting HDRStaticInfo failed even though codec advertises support
+11-29 21:02:48.125  3624 30592 I EXYNOS_BASE_PORT: [0xe7b03cb0][Exynos_OMX_PortDisableProcess] Before disabling output port, do flush
+11-29 21:02:48.117     7     7 I [7:HwBinder:3624_3:30598] [d: 0, c:0] vidioc_s_fmt_vid_out_mplane:924: Dec input codec(18): VP9 Encoded Stream
+11-29 21:02:48.128  3624 30592 I EXYNOS_BASE_PORT: [0xe7b03cb0][Exynos_OMX_PortDisableProcess] Disable output Port
+11-29 21:02:48.121     5     5 I [5:HwBinder:3624_3:30598] [d: 0, c:0] s5p_mfc_dec_calc_dpb_size:858: SEQ Done: Movie dimensions 1920x1080, buffer dimensions: 1920x1088
+11-29 21:02:48.121     5     5 I [5:HwBinder:3624_3:30598] [d: 0, c:0] s5p_mfc_dec_calc_dpb_size:858: SEQ Done: Movie dimensions 1920x1080, buffer dimensions: 1920x1088
+11-29 21:02:48.121     5     5 I [5:HwBinder:3624_3:30598] [d: 0, c:0] s5p_mfc_stop_streaming:2315: dec stop_streaming is called, hw_lock : 0, type : 10
+11-29 21:02:48.129  3624 30592 I EXYNOS_BASE_COMP: [0xe7b03cb0][Exynos_OMX_EventHandler] OMX_EventCmdComplete(Disable/output port)
+11-29 21:02:48.129  3624 30592 I EXYNOS_BASE_PORT: [0xe7b03cb0][Exynos_OMX_PortEnableProcess] Enable output Port
+11-29 21:02:48.131  3624 30592 I EXYNOS_BASE_COMP: [0xe7b03cb0][Exynos_OMX_EventHandler] OMX_EventCmdComplete(Enable/output port)
+11-29 21:02:48.126     5     5 I [5:HwBinder:3624_3:30598] [d: 0, c:0] mfc_qos_print:139: 	int: 534000, mif: 1539000, cpu: 0, kfc: 0
+11-29 21:02:48.126     5     5 I [5:HwBinder:3624_3:30598] [d: 0, c:0] mfc_qos_operate:59: QoS request: 5
+11-29 21:02:48.149     7     7 I [7:HwBinder:3624_3:30598] [d: 0, c:0] mfc_qos_print:139: 	int: 267000, mif: 546000, cpu: 0, kfc: 0
+11-29 21:02:48.149     0     0 I [0:HwBinder:3624_3:30598] [d: 0, c:0] mfc_qos_operate:79: QoS update: 3

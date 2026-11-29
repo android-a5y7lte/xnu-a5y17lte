@@ -1,0 +1,17 @@
+Tasks: 400 total,   1 running, 399 sleeping,   0 stopped,   0 zombie
+  Mem:  2880200K total,  2793260K used,    86940K free,   131736K buffers
+ Swap:  1572860K total,   520240K used,  1052620K free,   630796K cached
+800%cpu 258%user   0%nice  84%sys 458%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+24304 u0_a102      10 -10  39G 386M 295M S  119  13.7   4:38.70 org.lineageos.jelly
+20774 u0_a160      20   0  18G 287M 128M S  109  10.1  18:30.13 com.razorlabs.cpumeter
+24333 u0_i9014     10 -10 1.4G 354M 123M S 70.9  12.5   3:33.04 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+25190 root         20   0  10G 4.9M 3.9M R 25.8   0.1   0:00.09 top -b -n 1 -m 12
+ 3541 system       -3  -8  11G  28M  20M S 19.3   0.9   6:31.80 surfaceflinger
+ 3624 mediacodec   20   0 148M 4.6M 3.4M S  6.4   0.1   0:25.92 media.codec hw/android.hardware.media.omx@1.0-service
+  964 root          0 -20    0    0    0 S  6.4   0.0   0:15.77 [kworker/u17:1]
+ 3736 system       18  -2  20G 276M 185M S  3.2   9.8   6:11.49 system_server
+ 3535 audioserver  20   0  11G  15M  13M S  3.2   0.5   0:33.24 audioserver
+ 3515 system       -3  -8  10G 5.1M 4.7M S  3.2   0.1   1:38.67 android.hardware.graphics.composer@2.1-service
+ 3509 audioserver  20   0  41M 3.3M 2.8M S  3.2   0.1   0:23.24 android.hardware.audio.service.universal7880
+ 1510 root         20   0    0    0    0 S  3.2   0.0   0:17.05 [decon0]

@@ -1,0 +1,15 @@
+pid 3620: /system/bin/mediaserver 
+lr-x------ 1 media audio 64 2026-11-29 21:02 9 -> /dev/ion
+pid 3624: media.codec hw/android.hardware.media.omx@1.0-service 
+lr-x------ 1 mediacodec camera 64 2026-11-29 20:32 16 -> /dev/ion
+lr-x------ 1 mediacodec camera 64 2026-11-29 21:02 36 -> /dev/ion
+lr-x------ 1 mediacodec camera 64 2026-11-29 20:31 8 -> /dev/ion
+lrwx------ 1 mediacodec camera 64 2026-11-29 20:31 9 -> /dev/video6
+pid 3624: media.codec hw/android.hardware.media.omx@1.0-service 
+lr-x------ 1 mediacodec camera 64 2026-11-29 20:32 16 -> /dev/ion
+lr-x------ 1 mediacodec camera 64 2026-11-29 21:02 36 -> /dev/ion
+lr-x------ 1 mediacodec camera 64 2026-11-29 20:31 8 -> /dev/ion
+lrwx------ 1 mediacodec camera 64 2026-11-29 20:31 9 -> /dev/video6
+pid 5148: /system/bin/sh -c O=/data/local/tmp/ref/mfc; (timeout 20 dum
+pid 5192: /system/bin/sh -c O=/data/local/tmp/ref/mfc; (timeout 20 dum
+l-wx------ 1 root root 64 2026-11-29 21:05 1 -> /data/local/tmp/ref/mfc/open-video-nodes.txt

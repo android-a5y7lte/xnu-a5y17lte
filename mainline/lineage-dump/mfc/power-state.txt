@@ -1,0 +1,3 @@
+/sys/devices/106b4060.pd-mfcmscl runtime_status: unsupported
+/sys/devices/12c30000.mfc0 runtime_status: active
+/sys/devices/virtual/runtime_pm/pd-mfcmscl runtime_status: unsupported
