@@ -797,18 +797,25 @@
 };
 
 /*
- * Camera bring-up TEST (EVIDENCE 158/159, m20a): both S5K3P8 modules powered from boot and their four I2C buses
- * handed to the kernel's i2c-gpio driver, so that userspace (i2cdetect/i2cdump/gpioset) can look at the sensors and
- * EEPROMs with a master that is known to work here. Rails and pins from the Lineage live dump (mainline/lineage-dump):
- *   rear  S5K3P8 0x2d on gpf0-0/1, EEPROM 0x50 + AF 0x0c on gpf1-0/1; reset gpd3-5; MCLK gpe0-0 (CMU_CCORE ISP_SENSOR0)
- *   front S5K3P8 0x10 on gpf0-2/3, EEPROM 0x51 on gpc1-2/3;           reset gpd4-6; MCLK gpe0-1 (ISP_SENSOR1)
- *   rails: 1.8 V IO = PMIC LDO7 (shared); rear 2.8 V gpd4-0, rear 1.0 V gpd5-4, AF 2.8 V gpd4-4; front 2.8 V gpd3-7, front 1.2 V gpd5-0
- * The reset lines are NOT touched here (S-Boot leaves them low): set them from userspace after boot with gpioset,
- * like the vendor sequence does last. Not for the final DT: the real driver will own rails, reset and clock.
+ * Cameras (EVIDENCE 153, 159, 160): both Samsung S5K3P8 sensors on i2c-gpio buses (proved with the kernel master in m20a), powered
+ * and reset by the s5k3p8 driver. From the Lineage live dump (mainline/lineage-dump):
+ *   rear  0x2d on gpf0-0/1, EEPROM 0x50 + AF 0x0c on gpf1-0/1; reset gpd3-5 (high = running); MCLK gpe0-0 (CMU_CCORE ISP_SENSOR0)
+ *   front 0x10 on gpf0-2/3, EEPROM 0x51 on gpc1-2/3;           reset gpd4-6;                     MCLK gpe0-1 (ISP_SENSOR1)
+ *   rails: 1.8 V IO = PMIC LDO7 (shared); rear 2.8 V gpd4-0, rear 1.0 V gpd5-4; front 2.8 V gpd3-7, front 1.2 V gpd5-0
+ * The sensor clock is a 26 MHz CMU_CCORE output that S-Boot leaves running (no CCORE clock driver yet): a fixed clock stands in.
+ * No capture path yet (MIPI CSIS, FIMC-LITE): the ports have no remote endpoint. The rear autofocus supply (gpd4-4), the EEPROMs,
+ * the AK7372 actuator and the flash are not described yet.
  */
 &pinctrl_top {
-	cam_mclk: cam-mclk-pins {
-		samsung,pins = "gpe0-0", "gpe0-1";
+	cam_mclk0_pins: cam-mclk0-pins {
+		samsung,pins = "gpe0-0";
+		samsung,pin-function = <2>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+		samsung,pin-drv = <1>;
+	};
+
+	cam_mclk1_pins: cam-mclk1-pins {
+		samsung,pins = "gpe0-1";
 		samsung,pin-function = <2>;
 		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
 		samsung,pin-drv = <1>;
@@ -822,20 +829,30 @@
 				regulator-name = "vddio_1.8v_cam";
 				regulator-min-microvolt = <1800000>;
 				regulator-max-microvolt = <1800000>;
-				regulator-always-on;
 			};
 		};
 	};
 };
 
 / {
+	cam_mclk0: clock-cam-mclk0 {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <26000000>;
+	};
+
+	cam_mclk1: clock-cam-mclk1 {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <26000000>;
+	};
+
 	cam_avdd_rear: regulator-cam-avdd-rear {
 		compatible = "regulator-fixed";
 		regulator-name = "cam_2p8_a_rear";
 		regulator-min-microvolt = <2800000>;
 		regulator-max-microvolt = <2800000>;
 		enable-active-high;
-		regulator-always-on;
 		gpio = <&gpd4 0 GPIO_ACTIVE_HIGH>;
 	};
 
@@ -845,18 +862,7 @@
 		regulator-min-microvolt = <1000000>;
 		regulator-max-microvolt = <1000000>;
 		enable-active-high;
-		regulator-always-on;
 		gpio = <&gpd5 4 GPIO_ACTIVE_HIGH>;
-	};
-
-	cam_af_rear: regulator-cam-af-rear {
-		compatible = "regulator-fixed";
-		regulator-name = "cam_af_2p8";
-		regulator-min-microvolt = <2800000>;
-		regulator-max-microvolt = <2800000>;
-		enable-active-high;
-		regulator-always-on;
-		gpio = <&gpd4 4 GPIO_ACTIVE_HIGH>;
 	};
 
 	cam_avdd_front: regulator-cam-avdd-front {
@@ -865,7 +871,6 @@
 		regulator-min-microvolt = <2800000>;
 		regulator-max-microvolt = <2800000>;
 		enable-active-high;
-		regulator-always-on;
 		gpio = <&gpd3 7 GPIO_ACTIVE_HIGH>;
 	};
 
@@ -875,7 +880,6 @@
 		regulator-min-microvolt = <1200000>;
 		regulator-max-microvolt = <1200000>;
 		enable-active-high;
-		regulator-always-on;
 		gpio = <&gpd5 0 GPIO_ACTIVE_HIGH>;
 	};
 
@@ -884,10 +888,28 @@
 		sda-gpios = <&gpf0 0 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
 		scl-gpios = <&gpf0 1 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
 		i2c-gpio,delay-us = <5>;
-		pinctrl-names = "default";
-		pinctrl-0 = <&cam_mclk>;
 		#address-cells = <1>;
 		#size-cells = <0>;
+
+		rear_camera: sensor@2d {
+			compatible = "samsung,s5k3p8";
+			reg = <0x2d>;
+			pinctrl-names = "default";
+			pinctrl-0 = <&cam_mclk0_pins>;
+			clocks = <&cam_mclk0>;
+			clock-names = "mclk";
+			reset-gpios = <&gpd3 5 GPIO_ACTIVE_LOW>;
+			avdd-supply = <&cam_avdd_rear>;
+			dvdd-supply = <&cam_dvdd_rear>;
+			dovdd-supply = <&ldo7>;
+			samsung,pdaf;
+
+			port {
+				rear_camera_ep: endpoint {
+					data-lanes = <1 2 3 4>;
+				};
+			};
+		};
 	};
 
 	i2c_cam_rear_rom: i2c-gpio-cam-rear-rom {
@@ -906,6 +928,25 @@
 		i2c-gpio,delay-us = <5>;
 		#address-cells = <1>;
 		#size-cells = <0>;
+
+		front_camera: sensor@10 {
+			compatible = "samsung,s5k3p8";
+			reg = <0x10>;
+			pinctrl-names = "default";
+			pinctrl-0 = <&cam_mclk1_pins>;
+			clocks = <&cam_mclk1>;
+			clock-names = "mclk";
+			reset-gpios = <&gpd4 6 GPIO_ACTIVE_LOW>;
+			avdd-supply = <&cam_avdd_front>;
+			dvdd-supply = <&cam_dvdd_front>;
+			dovdd-supply = <&ldo7>;
+
+			port {
+				front_camera_ep: endpoint {
+					data-lanes = <1 2 3 4>;
+				};
+			};
+		};
 	};
 
 	i2c_cam_front_rom: i2c-gpio-cam-front-rom {
