@@ -91,6 +91,7 @@ source="
 	0055-clk-samsung-exynos7870-pass-G3D-rate-changes-through.patch
 	0056-media-s5p-mfc-use-a-memory-region-pool-for-single-po.patch
 	0057-media-s5p-mfc-run-time-quirk-switches-and-register-d.patch
+	0058-media-s5p-mfc-keep-the-first-buffer-if-the-firmware-.patch
 	exynos7880.dtsi
 	exynos7880-pinctrl.dtsi
 	exynos7880-a5y17lte.dts

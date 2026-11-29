@@ -1,0 +1,42 @@
+From c000bceab34f5bbf42b26e3d0051e22fb803f626 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Mon, 30 Nov 2026 00:07:43 +0200
+Subject: [PATCH] media: s5p-mfc: keep the first buffer if the firmware did not
+ consume all of it (MFC v10)
+
+After the sequence header the driver dropped the first bitstream buffer
+for every codec except H.264, assuming it held headers only. For VP8, VP9
+and HEVC the first packet is a complete frame, of which the firmware
+parses just the header: the frame was lost, and for VP8/VP9 the decoding
+started on an inter frame and failed with a firmware error. Use the
+consumed-bytes check of H.264 for MFC v10 as well.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/media/platform/samsung/s5p-mfc/s5p_mfc.c | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc.c b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc.c
+index 9795231d3..175c293dd 100644
+--- a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc.c
++++ b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc.c
+@@ -548,8 +548,15 @@ static void s5p_mfc_handle_seq_done(struct s5p_mfc_ctx *ctx,
+ 		else
+ 			ctx->state = MFCINST_HEAD_PARSED;
+ 
++		/*
++		 * The first buffer is only a header if the firmware consumed all of it. H.264 always worked
++		 * that way; MFC v10 also needs it for the other codecs, whose first packet can be a complete
++		 * frame (VP8, VP9, HEVC access units): dropping it loses the first frame, and for VP8/VP9
++		 * the decoding then starts on an inter frame and fails with a firmware error.
++		 */
+ 		if ((ctx->codec_mode == S5P_MFC_CODEC_H264_DEC ||
+-			ctx->codec_mode == S5P_MFC_CODEC_H264_MVC_DEC) &&
++			ctx->codec_mode == S5P_MFC_CODEC_H264_MVC_DEC ||
++			IS_MFCV10_PLUS(dev)) &&
+ 				!list_empty(&ctx->src_queue)) {
+ 			struct s5p_mfc_buf *src_buf;
+ 
+-- 
+2.43.0
+
