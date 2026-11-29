@@ -1,0 +1,172 @@
+== /sys/class/power_supply/ac
+current_max: 500000 
+online: 0 
+temp: 330 
+type: Mains 
+voltage_max: 5000000 
+== /sys/class/power_supply/battery
+2g_call: 
+3g_call: 
+auth: 
+batt_capacity_max: 981 
+batt_charging_source: 4 
+batt_current_ua_avg: -1000 
+batt_current_ua_now: -7000 
+batt_ext_dev_chg: 
+batt_filter_cfg: 0 
+batt_high_current_usb: 0 
+batt_hv_wireless_pad_ctrl: 
+batt_hv_wireless_status: 0 
+batt_inbat_voltage: 4380 
+batt_inbat_voltage_adc: 4366 
+batt_inbat_voltage_ocv: 4381 
+batt_inbat_wireless_cs100: 0 
+batt_lp_charging: 
+batt_misc_event: 0 
+batt_present: 1 
+batt_read_adj_soc: 
+batt_read_raw_soc: 9951 
+batt_reset_soc: 
+batt_slate_mode: 0 
+batt_swelling_control: 0 
+batt_temp: 301 
+batt_temp_adc: 1812 
+batt_temp_adc_aver: 
+batt_temp_aver: 
+batt_temp_table: 500 450 0 50 500 450 0 50 
+batt_tune_chg_limit_cur: 1100 
+batt_tune_chg_temp_high: 465 
+batt_tune_chg_temp_rec: 460 
+batt_tune_coil_limit_cur: 
+batt_tune_coil_temp_high: 
+batt_tune_coil_temp_rec: 
+batt_tune_fast_charge_current: 2100 
+batt_tune_float_voltage: 4350 
+batt_tune_input_charge_current: 1800 
+batt_tune_temp_high_normal: 500 
+batt_tune_temp_high_rec_normal: 450 
+batt_tune_temp_low_normal: 0 
+batt_tune_temp_low_rec_normal: 50 
+batt_tune_ui_term_cur_1st: 300 
+batt_tune_ui_term_cur_2nd: 300 
+batt_type:  
+batt_vf_adc: 
+batt_vfocv: 43138 
+batt_vol_adc: 2816 
+batt_vol_adc_aver: 
+batt_vol_adc_cal: 
+batt_vol_aver: 
+batt_wdt_control: 0 
+batt_wpc_temp: 0 
+batt_wpc_temp_adc: 0 
+battery_cycle: -1 
+browser: 
+call: 
+camcorder: 
+camera: 
+capacity: 100 
+charge_control_limit: 0 
+charge_counter: 3000000 
+charge_counter_shadow: 4 
+charge_full: cat: /sys/class/power_supply/battery/charge_full: No data available 
+charge_full_design: 3000000 
+charge_now: 0 
+charge_otg_control: 4096 
+charge_type: N/A 
+charge_uno_control: 4096 
+check_ps_ready: 0 
+check_slave_chg: 0 
+chg_current_adc: 0 
+chg_temp: 333 
+chg_temp_adc: 1659 
+cisd_data: 2, 3000, 3000, 3000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2147483647, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 309, 290, 372, 301, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 
+cisd_data_efs_path: a5y17lte 
+cisd_data_json: "FULL_COUNT":"2","CAP_MAX":"3000","CAP_MIN":"3000","CAP_ONCE":"3000","LEAKAGE_A":"0","LEAKAGE_B":"0","LEAKAGE_C":"0","LEAKAGE_D":"0","CAP_PER_TIME":"0","ERRCAP_LOW":"0","ERRCAP_HIGH":"0","OVER_VOLTAGE":"0","LEAKAGE_E":"0","LEAKAGE_F":"0","LEAKAGE_G":"0","RECHARGING_TIME":"2147483647","VALERT_COUNT":"0","BATT_CYCLE":"0","WIRE_COUNT":"0","WIRELESS_COUNT":"0","HIGH_SWELLING_COUNT":"0","LOW_SWELLING_COUNT":"0","SWELLING_CHARGING":"0","SAFETY_TIMER_3":"0","SAFETY_TIMER_5":"0","SAFETY_TIMER_10":"0","AICL_COUNT":"0","BATT_THM_MAX":"309","BATT_THM_MIN":"290","CHG_THM_MAX":"372","CHG_THM_MIN":"301","WPC_THM_MAX":"0","WPC_THM_MIN":"0","UNSAFE_VOLTAGE":"0","UNSAFE_TEMPERATURE":"0","SAFETY_TIMER":"0","VSYS_OVP":"0","VBAT_OVP":"0","WATER_DETECT":"0","AFC_FAIL":"0","ALG_INDEX":"1" 
+cisd_fullcaprep_max: 3000 
+cisd_wire_count: 0 
+current_avg: 0 
+current_now: -3 
+data_call: 
+event: 
+factory_mode: 0 
+factory_mode_bypass: 
+factory_mode_disable: 
+factory_mode_relieve: 
+factory_voltage_regulation: 
+fg_asoc: -1 
+fg_capacity: 0x0bb8 0x0000 0x0000 0x0000 
+fg_cycle: 0 
+fg_full_voltage: 4350 
+fg_fullcapnom: 0 
+fg_reset_cap: 
+gps: 
+health: Good 
+hmt_ta_charge: 0 
+hmt_ta_connected: 0 
+hotspot: 
+hv_charger_set: 
+hv_charger_status: 0 
+hv_wc_charger_status: 0 
+lcd: 
+lte: 
+mode: master 
+music: 
+normal_mode_bypass: 
+online: 4 
+present: 1 
+safety_timer_info: 48715200 
+safety_timer_set: 1 
+set_stability_test: 0 
+siop_activated: 
+siop_event: 0 
+siop_level: 100 
+slave_chg_temp: 0 
+slave_chg_temp_adc: 0 
+status: Full 
+store_mode: 0 
+talk_gsm: 
+talk_wcdma: 
+technology: Li-ion 
+temp: 301 
+temp_ambient: 302 
+test_mode: 0 
+thermal_siop_level: 100 
+type: Battery 
+update: 
+usb_temp: 0 
+usb_temp_adc: 0 
+video: 
+voltage_avg: 4330000 
+voltage_now: 4330000 
+wc_adc: 
+wc_cmd_info: 0x00 0x00 
+wc_control: 1 
+wc_control_cnt: 3 
+wc_enable: 1 
+wc_op_freq: 0 
+wc_status: 0 
+wc_vout: 0 
+wc_vrect: 0 
+wibro: 
+wifi: 
+== /sys/class/power_supply/otg
+online: 0 
+type: OTG 
+== /sys/class/power_supply/ps
+online: 0 
+status: Unknown 
+type: POWER_SHARING 
+== /sys/class/power_supply/s2mu004-charger
+chip_id: S2MU004 
+type: Unknown 
+== /sys/class/power_supply/s2mu004-fuelgauge
+type: Unknown 
+== /sys/class/power_supply/usb
+current_max: 500000 
+online: 1 
+type: USB 
+voltage_max: 5000000 
+== /sys/class/power_supply/wireless
+online: 0 
+present: 0 
+type: Wireless 

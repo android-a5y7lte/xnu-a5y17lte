@@ -1,0 +1,14 @@
+== /sys/class/backlight/panel/brightness
+0
+== /sys/class/backlight/panel/actual_brightness
+2
+== /sys/class/backlight/panel/max_brightness
+365
+== /sys/class/backlight/panel/bl_power
+0
+== /sys/class/backlight/panel/type
+raw
+== /sys/devices/14830000.decon_f/psr_info
+2
+== /sys/devices/14830000.decon_f/vsync
+1118517001624

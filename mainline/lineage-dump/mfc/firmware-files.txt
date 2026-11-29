@@ -1,0 +1,44 @@
+ls: /vendor/etc/*mfc*: No such file or directory
+/system/vendor/firmware:
+total 5808
+-rw-r--r-- 1 root root   100319 2009-01-01 02:00 Data.msc
+-rw-r--r-- 1 root root     8124 2009-01-01 02:00 bdwlan30.bin
+-rw-r--r-- 1 root root     8124 2009-01-01 02:00 bdwlan30_OLD.bin
+-rw-r--r-- 1 root root     8124 2009-01-01 02:00 bdwlan32.bin
+-rw-r--r-- 1 root root  3215710 2009-01-01 02:00 fimc_is_lib.bin
+-rw-r--r-- 1 root root   778268 2009-01-01 02:00 mfc_fw.bin
+drwxr-xr-x 2 root shell    4096 2009-01-01 02:00 nfc
+-rw-r--r-- 1 root root     2001 2009-01-01 02:00 nvm_tlv_tf_1.1.bin
+-rw-r--r-- 1 root root    24917 2009-01-01 02:00 otp30.bin
+-rw-r--r-- 1 root root   580716 2009-01-01 02:00 qwlan30.bin
+-rw-r--r-- 1 root root   557516 2009-01-01 02:00 qwlan30_ibss.bin
+-rw-r--r-- 1 root root    68600 2009-01-01 02:00 rampatch_tlv_tf_1.1.tlv
+-rw-r--r-- 1 root root   495552 2009-01-01 02:00 setfile_3p8.bin
+-rw-r--r-- 1 root root   495552 2009-01-01 02:00 setfile_3p8_front.bin
+-rw-r--r-- 1 root root   353324 2009-01-01 02:00 utf30.bin
+-rw-r--r-- 1 root root     8124 2009-01-01 02:00 utfbd30.bin
+-rw-r--r-- 1 root root     8124 2009-01-01 02:00 utfbd30_OLD.bin
+-rw-r--r-- 1 root root     8124 2009-01-01 02:00 utfbd32.bin
+drwxr-xr-x 2 root shell    4096 2009-01-01 02:00 wlan
+
+/vendor/firmware:
+total 5808
+-rw-r--r-- 1 root root   100319 2009-01-01 02:00 Data.msc
+-rw-r--r-- 1 root root     8124 2009-01-01 02:00 bdwlan30.bin
+-rw-r--r-- 1 root root     8124 2009-01-01 02:00 bdwlan30_OLD.bin
+-rw-r--r-- 1 root root     8124 2009-01-01 02:00 bdwlan32.bin
+-rw-r--r-- 1 root root  3215710 2009-01-01 02:00 fimc_is_lib.bin
+-rw-r--r-- 1 root root   778268 2009-01-01 02:00 mfc_fw.bin
+drwxr-xr-x 2 root shell    4096 2009-01-01 02:00 nfc
+-rw-r--r-- 1 root root     2001 2009-01-01 02:00 nvm_tlv_tf_1.1.bin
+-rw-r--r-- 1 root root    24917 2009-01-01 02:00 otp30.bin
+-rw-r--r-- 1 root root   580716 2009-01-01 02:00 qwlan30.bin
+-rw-r--r-- 1 root root   557516 2009-01-01 02:00 qwlan30_ibss.bin
+-rw-r--r-- 1 root root    68600 2009-01-01 02:00 rampatch_tlv_tf_1.1.tlv
+-rw-r--r-- 1 root root   495552 2009-01-01 02:00 setfile_3p8.bin
+-rw-r--r-- 1 root root   495552 2009-01-01 02:00 setfile_3p8_front.bin
+-rw-r--r-- 1 root root   353324 2009-01-01 02:00 utf30.bin
+-rw-r--r-- 1 root root     8124 2009-01-01 02:00 utfbd30.bin
+-rw-r--r-- 1 root root     8124 2009-01-01 02:00 utfbd30_OLD.bin
+-rw-r--r-- 1 root root     8124 2009-01-01 02:00 utfbd32.bin
+drwxr-xr-x 2 root shell    4096 2009-01-01 02:00 wlan

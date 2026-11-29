@@ -1,0 +1,110 @@
+== /sys/devices/11400000.mali/asv_table
+GPU, vol, min, max, down_stay, mif, int, cpu
+962,  918750, 98,  99, 1, 1539000, 400000, 1482000
+845,  856250, 78,  98, 1, 1539000, 400000,  962000
+756,  812500, 78,  85, 1, 1352000, 400000,       0
+676,  775000, 78,  85, 1, 1014000, 400000,       0
+548,  718750, 78,  85, 1, 845000, 267000,       0
+449,  675000, 78,  85, 1, 676000, 267000,       0
+343,  612500, 78,  85, 1, 450000, 134000,       0
+
+== /sys/devices/11400000.mali/clock
+0
+== /sys/devices/11400000.mali/core_mask
+Current core mask (JS0) : 0x7
+Current core mask (JS1) : 0x7
+Current core mask (JS2) : 0x7
+Available core mask : 0x7
+== /sys/devices/11400000.mali/debug_level
+[Current] 3 (1 ~ 4)
+== /sys/devices/11400000.mali/down_staycount
+Clock 962 - 1
+Clock 845 - 1
+Clock 756 - 1
+Clock 676 - 1
+Clock 548 - 1
+Clock 449 - 1
+Clock 343 - 1
+
+== /sys/devices/11400000.mali/dvfs
+1
+== /sys/devices/11400000.mali/dvfs_governor
+Default
+Interactive
+Static
+Booster
+[Current Governor] Interactive
+== /sys/devices/11400000.mali/dvfs_max_lock_status
+[0:0][1:0][2:0][3:0][4:0]
+== /sys/devices/11400000.mali/dvfs_min_lock_status
+[0:0][1:0][2:0][3:0][4:0]
+== /sys/devices/11400000.mali/dvfs_period
+100
+== /sys/devices/11400000.mali/dvfs_table
+ 962 845 756 676 548 449 343
+
+== /sys/devices/11400000.mali/gpu_status
+reset count : 0
+data invalid count : 0
+mmu fault count : 0
+warmup retry count 1 : 0
+warmup retry count 2 : 0
+warmup retry count 3 : 0
+warmup retry count 4 : 0
+warmup retry count 5 : 0
+warmup retry count 6 : 0
+warmup retry count 7 : 0
+warmup retry count 8 : 0
+warmup retry count 9 : 0
+warmup retry count 10 : 0
+
+== /sys/devices/11400000.mali/gpuinfo
+Mali-T83x 3 cores r0p1 0x0830
+== /sys/devices/11400000.mali/highspeed_clock
+756
+== /sys/devices/11400000.mali/highspeed_delay
+0
+== /sys/devices/11400000.mali/highspeed_load
+95
+== /sys/devices/11400000.mali/js_ctx_scheduling_mode
+0
+== /sys/devices/11400000.mali/js_scheduling_period
+50
+== /sys/devices/11400000.mali/js_timeouts
+300 300 5000 5000 750000 5500 5500 751000
+== /sys/devices/11400000.mali/lp_mem_pool_max_size
+32
+== /sys/devices/11400000.mali/lp_mem_pool_size
+0
+== /sys/devices/11400000.mali/mem_pool_max_size
+16384
+== /sys/devices/11400000.mali/mem_pool_size
+0
+== /sys/devices/11400000.mali/polling_speed
+30
+== /sys/devices/11400000.mali/power_policy
+[coarse_demand] always_on 
+== /sys/devices/11400000.mali/power_state
+0
+== /sys/devices/11400000.mali/reset_timeout
+3000
+== /sys/devices/11400000.mali/soft_job_timeout
+3000
+== /sys/devices/11400000.mali/thermal_max_lock
+0
+== /sys/devices/11400000.mali/time_in_state
+343 31068
+449 175
+548 163
+676 165
+756 144
+845 88
+962 6
+== /sys/devices/11400000.mali/utilization
+0
+== /sys/devices/11400000.mali/vol
+612500
+== /sys/devices/11400000.mali/trace_level
+<2> <3> <4> <5> <6> <7> 
+List: 2 ~ 7
+(None: 1, All: 8)

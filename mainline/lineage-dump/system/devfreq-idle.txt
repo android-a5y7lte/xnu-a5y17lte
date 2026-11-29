@@ -1,0 +1,69 @@
+== /sys/class/devfreq/17000010.devfreq_mif
+governor: simple_exynos
+available_governors: simple_exynos simple_ondemand
+available_frequencies: 450000 546000 676000 845000 1014000 1144000 1352000 1539000
+cur_freq: 1539000
+min_freq: 450000
+max_freq: 1539000
+polling_interval: 0
+   From  :   To
+         : 1794000 1716000 1539000 1352000 1144000 1014000  845000  676000  546000  450000  286000  208000   time(ms)
+  1794000:       0       0       0       0       0       0       0       0       0       0       0       0         0
+  1716000:       0       0       0       0       0       0       0       0       0       0       0       0         0
+  1539000:       0       0       0      15      33      42      28      25       9      31       0       0    375970
+  1352000:       0       0      46       0       8      19       2       1       1       6       0       0      2990
+  1144000:       0       0     123      41       0      37      22      12       4      30       0       0     10950
+* 1014000:       0       0       2      17     227       0      97      25      13      42       0       0     23670
+   845000:       0       0       0       8       0     149       0      32      14      80       0       0     76390
+   676000:       0       0       2       1       0     177      78       0      48     104       0       0     33800
+   546000:       0       0       1       1       0       0       1      66       0      69       0       0      7550
+   450000:       0       0       8       0       1       0      55     249      49       0       0       0    578120
+   286000:       0       0       0       0       0       0       0       0       0       0       0       0         0
+   208000:       0       0       0       0       0       0       0       0       0       0       0       0         0
+Total transition : 2151
+== /sys/class/devfreq/17000020.devfreq_int
+governor: simple_ondemand
+available_governors: simple_exynos simple_ondemand
+available_frequencies: 134000 267000 400000 534000
+cur_freq: 134000
+min_freq: 134000
+max_freq: 534000
+polling_interval: 0
+   From  :   To
+         :  534000  400000  267000  134000   time(ms)
+   534000:       0      26      19    2741     94710
+   400000:      26       0      39       3      4250
+   267000:      19      23       0      36      3170
+*  134000:    2740      19      20       0   1007610
+Total transition : 5711
+== /sys/class/devfreq/17000030.devfreq_disp
+governor: simple_ondemand
+available_governors: simple_exynos simple_ondemand
+available_frequencies: 222000 333000
+cur_freq: 222000
+min_freq: 222000
+max_freq: 333000
+polling_interval: 0
+   From  :   To
+         :  333000  222000   time(ms)
+   333000:       0     203    356560
+*  222000:     202       0    753450
+Total transition : 405
+== /sys/class/devfreq/17000040.devfreq_cam
+governor: simple_ondemand
+available_governors: simple_exynos simple_ondemand
+available_frequencies: 200000 400000 510000 520000 530000 540000 550000
+cur_freq: 200000
+min_freq: 200000
+max_freq: 550000
+polling_interval: 0
+   From  :   To
+         :  550000  540000  530000  520000  510000  400000  200000   time(ms)
+   550000:       0       0       3       0       0       0       0      2080
+   540000:       0       0       0       0       0       0       0         0
+   530000:       0       0       0       0       0       3       0       580
+   520000:       0       0       0       0       0       0       0         0
+   510000:       0       0       0       0       0       0       0         0
+   400000:       0       0       0       0       0       0       3    175900
+*  200000:       3       0       0       0       0       0       0    931760
+Total transition : 12

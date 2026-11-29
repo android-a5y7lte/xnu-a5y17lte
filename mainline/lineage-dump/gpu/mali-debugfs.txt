@@ -1,0 +1,31 @@
+== /sys/kernel/debug/mali/quirks_jm
+0
+== /sys/kernel/debug/mali/quirks_mmu
+0
+== /sys/kernel/debug/mali/quirks_sc
+65536
+== /sys/kernel/debug/mali/quirks_tiler
+1
+== /sys/kernel/debug/mali/serialize_jobs
+[none] intra-slot inter-slot full full-reset 
+== /sys/kernel/debug/mali/regs_history_enabled
+N
+== /sys/kernel/debug/mali/regs_history_size
+512
+===========================================================
+         dev name    total used pages    total shrink pages
+-----------------------------------------------------------
+            mali0                7331                 27382
+===========================================================
+
+                context name             context addr        used pages  shrink pages
+============================================================================================
+  (            RenderThread), kctx-0x0000000000000000             189       15089
+  (            RenderThread), kctx-0x0000000000000000             849        1006
+  (            RenderThread), kctx-0x0000000000000000             141         351
+  (         PowerManagerSer), kctx-0x0000000000000000            3131         712
+  (            RenderThread), kctx-0x0000000000000000             188         824
+  (            RenderThread), kctx-0x0000000000000000            1044        3331
+  (            RenderThread), kctx-0x0000000000000000             990        2713
+  (            RenderThread), kctx-0x0000000000000000             212        3210
+  (          surfaceflinger), kctx-0x0000000000000000             587         146

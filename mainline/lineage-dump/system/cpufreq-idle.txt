@@ -1,0 +1,32 @@
+== /sys/devices/system/cpu/cpu0/cpufreq
+scaling_governor: interactive
+scaling_min_freq: 449000
+scaling_max_freq: 1872000
+scaling_cur_freq: 1872000
+scaling_available_frequencies: 1872000 1794000 1690000 1586000 1482000 1352000 1242000 1144000 1014000 962000 845000 757000 676000 546000 449000 
+scaling_available_governors: userspace interactive performance 
+cpuinfo_max_freq: 1872000
+== /sys/devices/system/cpu/cpu1/cpufreq
+scaling_governor: interactive
+scaling_min_freq: 449000
+scaling_max_freq: 1872000
+scaling_cur_freq: 1872000
+scaling_available_frequencies: 1872000 1794000 1690000 1586000 1482000 1352000 1242000 1144000 1014000 962000 845000 757000 676000 546000 449000 
+scaling_available_governors: userspace interactive performance 
+cpuinfo_max_freq: 1872000
+== /sys/devices/system/cpu/cpu2/cpufreq
+scaling_governor: interactive
+scaling_min_freq: 449000
+scaling_max_freq: 1872000
+scaling_cur_freq: 1872000
+scaling_available_frequencies: 1872000 1794000 1690000 1586000 1482000 1352000 1242000 1144000 1014000 962000 845000 757000 676000 546000 449000 
+scaling_available_governors: userspace interactive performance 
+cpuinfo_max_freq: 1872000
+== /sys/devices/system/cpu/cpu3/cpufreq
+scaling_governor: interactive
+scaling_min_freq: 449000
+scaling_max_freq: 1872000
+scaling_cur_freq: 1144000
+scaling_available_frequencies: 1872000 1794000 1690000 1586000 1482000 1352000 1242000 1144000 1014000 962000 845000 757000 676000 546000 449000 
+scaling_available_governors: userspace interactive performance 
+cpuinfo_max_freq: 1872000

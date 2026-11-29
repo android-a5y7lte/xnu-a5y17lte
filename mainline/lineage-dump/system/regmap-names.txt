@@ -1,0 +1,5 @@
+dummy
+cod3026x
+sec_pmic
+syscon
+audmixer

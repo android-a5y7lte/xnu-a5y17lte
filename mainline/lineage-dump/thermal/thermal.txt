@@ -1,0 +1,87 @@
+== /sys/class/thermal/thermal_zone0
+type: therm_zone0
+temp: 40000
+mode: enabled
+policy: step_wise
+passive: 0
+trip_point_0: active 20000 hyst cat: /sys/class/thermal/thermal_zone0/trip_point_0_hyst: No such file or directory
+trip_point_1: active 76000 hyst cat: /sys/class/thermal/thermal_zone0/trip_point_1_hyst: No such file or directory
+trip_point_2: active 86000 hyst cat: /sys/class/thermal/thermal_zone0/trip_point_2_hyst: No such file or directory
+trip_point_3: active 91000 hyst cat: /sys/class/thermal/thermal_zone0/trip_point_3_hyst: No such file or directory
+trip_point_4: active 96000 hyst cat: /sys/class/thermal/thermal_zone0/trip_point_4_hyst: No such file or directory
+trip_point_5: active 101000 hyst cat: /sys/class/thermal/thermal_zone0/trip_point_5_hyst: No such file or directory
+trip_point_6: active 106000 hyst cat: /sys/class/thermal/thermal_zone0/trip_point_6_hyst: No such file or directory
+trip_point_7: cat: /sys/class/thermal/thermal_zone0/trip_point_7_type: Invalid argument 115000 hyst cat: /sys/class/thermal/thermal_zone0/trip_point_7_hyst: No such file or directory
+cdev0 cdev0_trip_point cdev1 cdev1_trip_point cdev2 cdev2_trip_point cdev3 cdev3_trip_point cdev4 cdev4_trip_point cdev5 cdev5_trip_point cdev6 cdev6_trip_point cdev7 cdev7_trip_point curr_temp emul_temp mode passive policy power subsystem temp trip_point_0_temp trip_point_0_type trip_point_1_temp trip_point_1_type trip_point_2_temp trip_point_2_type trip_point_3_temp trip_point_3_type trip_point_4_temp trip_point_4_type trip_point_5_temp trip_point_5_type trip_point_6_temp trip_point_6_type trip_point_7_temp trip_point_7_type type uevent 
+== /sys/class/thermal/thermal_zone1
+type: therm_zone1
+temp: 41000
+mode: enabled
+policy: step_wise
+passive: 0
+trip_point_0: active 20000 hyst cat: /sys/class/thermal/thermal_zone1/trip_point_0_hyst: No such file or directory
+trip_point_1: active 76000 hyst cat: /sys/class/thermal/thermal_zone1/trip_point_1_hyst: No such file or directory
+trip_point_2: active 86000 hyst cat: /sys/class/thermal/thermal_zone1/trip_point_2_hyst: No such file or directory
+trip_point_3: active 91000 hyst cat: /sys/class/thermal/thermal_zone1/trip_point_3_hyst: No such file or directory
+trip_point_4: active 96000 hyst cat: /sys/class/thermal/thermal_zone1/trip_point_4_hyst: No such file or directory
+trip_point_5: active 101000 hyst cat: /sys/class/thermal/thermal_zone1/trip_point_5_hyst: No such file or directory
+trip_point_6: active 106000 hyst cat: /sys/class/thermal/thermal_zone1/trip_point_6_hyst: No such file or directory
+trip_point_7: cat: /sys/class/thermal/thermal_zone1/trip_point_7_type: Invalid argument 115000 hyst cat: /sys/class/thermal/thermal_zone1/trip_point_7_hyst: No such file or directory
+cdev0 cdev0_trip_point cdev1 cdev1_trip_point cdev2 cdev2_trip_point cdev3 cdev3_trip_point cdev4 cdev4_trip_point cdev5 cdev5_trip_point cdev6 cdev6_trip_point cdev7 cdev7_trip_point curr_temp emul_temp mode passive policy power subsystem temp trip_point_0_temp trip_point_0_type trip_point_1_temp trip_point_1_type trip_point_2_temp trip_point_2_type trip_point_3_temp trip_point_3_type trip_point_4_temp trip_point_4_type trip_point_5_temp trip_point_5_type trip_point_6_temp trip_point_6_type trip_point_7_temp trip_point_7_type type uevent 
+== /sys/class/thermal/thermal_zone2
+type: therm_zone2
+temp: 41000
+mode: enabled
+policy: step_wise
+passive: 0
+trip_point_0: active 20000 hyst cat: /sys/class/thermal/thermal_zone2/trip_point_0_hyst: No such file or directory
+trip_point_1: active 76000 hyst cat: /sys/class/thermal/thermal_zone2/trip_point_1_hyst: No such file or directory
+trip_point_2: active 81000 hyst cat: /sys/class/thermal/thermal_zone2/trip_point_2_hyst: No such file or directory
+trip_point_3: active 86000 hyst cat: /sys/class/thermal/thermal_zone2/trip_point_3_hyst: No such file or directory
+trip_point_4: active 91000 hyst cat: /sys/class/thermal/thermal_zone2/trip_point_4_hyst: No such file or directory
+trip_point_5: active 96000 hyst cat: /sys/class/thermal/thermal_zone2/trip_point_5_hyst: No such file or directory
+trip_point_6: active 101000 hyst cat: /sys/class/thermal/thermal_zone2/trip_point_6_hyst: No such file or directory
+trip_point_7: cat: /sys/class/thermal/thermal_zone2/trip_point_7_type: Invalid argument 115000 hyst cat: /sys/class/thermal/thermal_zone2/trip_point_7_hyst: No such file or directory
+cdev0 cdev0_trip_point cdev1 cdev1_trip_point cdev2 cdev2_trip_point cdev3 cdev3_trip_point cdev4 cdev4_trip_point cdev5 cdev5_trip_point cdev6 cdev6_trip_point cdev7 cdev7_trip_point curr_temp emul_temp mode passive policy power subsystem temp trip_point_0_temp trip_point_0_type trip_point_1_temp trip_point_1_type trip_point_2_temp trip_point_2_type trip_point_3_temp trip_point_3_type trip_point_4_temp trip_point_4_type trip_point_5_temp trip_point_5_type trip_point_6_temp trip_point_6_type trip_point_7_temp trip_point_7_type type uevent 
+== /sys/class/thermal/thermal_zone3
+type: ac
+temp: 32800
+policy: step_wise
+passive: 0
+trip_point_*: cat: /sys/class/thermal/thermal_zone3/trip_point_*_type: No such file or directory cat: /sys/class/thermal/thermal_zone3/trip_point_*_temp: No such file or directory hyst cat: /sys/class/thermal/thermal_zone3/trip_point_*_hyst: No such file or directory
+curr_temp emul_temp passive policy power subsystem temp type uevent 
+== /sys/class/thermal/thermal_zone4
+type: battery
+temp: 30200
+policy: step_wise
+passive: 0
+trip_point_*: cat: /sys/class/thermal/thermal_zone4/trip_point_*_type: No such file or directory cat: /sys/class/thermal/thermal_zone4/trip_point_*_temp: No such file or directory hyst cat: /sys/class/thermal/thermal_zone4/trip_point_*_hyst: No such file or directory
+curr_temp emul_temp passive policy power subsystem temp type uevent 
+== /sys/class/thermal/cooling_device0
+type: thermal-cpufreq-0
+cur_state: 0
+max_state: 14
+== /sys/class/thermal/cooling_device1
+type: thermal-cpufreq-1
+cur_state: 0
+max_state: 14
+== /sys/class/thermal/cooling_device2
+type: thermal-gpufreq-0
+cur_state: 0
+max_state: 4
+== /sys/class/thermal/cooling_device3
+type: battery
+cur_state: 0
+max_state: cat: /sys/class/thermal/cooling_device3/max_state: Invalid argument
+== /sys/devices/10130000.tmuctrl_CPUCL0
+driver driver_override modalias of_node power subsystem uevent 
+== /sys/devices/10130000.tmuctrl_CPUCL1
+driver driver_override modalias of_node power subsystem uevent 
+== /sys/devices/10130000.tmuctrl_G3D
+driver driver_override modalias of_node power subsystem uevent 
+/sys/devices/10130000.tmuctrl_CPUCL0/driver_override: (null)
+/sys/devices/10130000.tmuctrl_CPUCL0/modalias: of:Ntmuctrl_CPUCL0T<NULL>Csamsung,exynos7880-tmu
+/sys/devices/10130000.tmuctrl_CPUCL1/driver_override: (null)
+/sys/devices/10130000.tmuctrl_CPUCL1/modalias: of:Ntmuctrl_CPUCL1T<NULL>Csamsung,exynos7880-tmu
+/sys/devices/10130000.tmuctrl_G3D/driver_override: (null)
+/sys/devices/10130000.tmuctrl_G3D/modalias: of:Ntmuctrl_G3DT<NULL>Csamsung,exynos7880-tmu

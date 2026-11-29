@@ -1,0 +1,40 @@
+[ECT] : Minlock Information
+	[PARSER VERSION] : 1
+	[VERSION] : 0.0 
+	[NUM OF DOMAIN] : 2
+		[DOMAIN NAME] : dvfs_cpucl0
+			[Frequency] : (MAIN)2002000, (SUB)1539000
+			[Frequency] : (MAIN)1872000, (SUB)1539000
+			[Frequency] : (MAIN)1794000, (SUB)1539000
+			[Frequency] : (MAIN)1690000, (SUB)1352000
+			[Frequency] : (MAIN)1586000, (SUB)1144000
+			[Frequency] : (MAIN)1482000, (SUB)1144000
+			[Frequency] : (MAIN)1352000, (SUB)1014000
+			[Frequency] : (MAIN)1242000, (SUB)1014000
+			[Frequency] : (MAIN)1144000, (SUB)845000
+			[Frequency] : (MAIN)1014000, (SUB)845000
+			[Frequency] : (MAIN)962000, (SUB)676000
+			[Frequency] : (MAIN)845000, (SUB)546000
+			[Frequency] : (MAIN)757000, (SUB)546000
+			[Frequency] : (MAIN)676000, (SUB)450000
+			[Frequency] : (MAIN)546000, (SUB)450000
+			[Frequency] : (MAIN)449000, (SUB)450000
+			[Frequency] : (MAIN)345000, (SUB)450000
+		[DOMAIN NAME] : dvfs_cpucl1
+			[Frequency] : (MAIN)2002000, (SUB)1539000
+			[Frequency] : (MAIN)1872000, (SUB)1539000
+			[Frequency] : (MAIN)1794000, (SUB)1539000
+			[Frequency] : (MAIN)1690000, (SUB)1352000
+			[Frequency] : (MAIN)1586000, (SUB)1144000
+			[Frequency] : (MAIN)1482000, (SUB)1144000
+			[Frequency] : (MAIN)1352000, (SUB)1014000
+			[Frequency] : (MAIN)1242000, (SUB)1014000
+			[Frequency] : (MAIN)1144000, (SUB)845000
+			[Frequency] : (MAIN)1014000, (SUB)845000
+			[Frequency] : (MAIN)962000, (SUB)676000
+			[Frequency] : (MAIN)845000, (SUB)546000
+			[Frequency] : (MAIN)757000, (SUB)546000
+			[Frequency] : (MAIN)676000, (SUB)450000
+			[Frequency] : (MAIN)546000, (SUB)450000
+			[Frequency] : (MAIN)449000, (SUB)450000
+			[Frequency] : (MAIN)345000, (SUB)450000

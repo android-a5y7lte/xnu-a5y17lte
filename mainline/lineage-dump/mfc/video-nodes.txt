@@ -1,0 +1,57 @@
+v4l-subdev0: vpp-sd.0
+v4l-subdev1: vpp-sd.1
+v4l-subdev2: vpp-sd.2
+v4l-subdev3: vpp-sd.3
+v4l-subdev4: exynos-decon0
+video101: exynos-fimc-is-ss0
+video102: exynos-fimc-is-ss1
+video110: exynos-fimc-is-30s
+video111: exynos-fimc-is-30c
+video112: exynos-fimc-is-30p
+video12: exynos-jpeg
+video130: exynos-fimc-is-i0s
+video131: exynos-fimc-is-i0c
+video132: exynos-fimc-is-i0p
+video160: exynos-fimc-is-m0s
+video161: exynos-fimc-is-m1s
+video170: exynos-fimc-is-m0p
+video171: exynos-fimc-is-m1p
+video172: exynos-fimc-is-m2p
+video173: exynos-fimc-is-m3p
+video174: exynos-fimc-is-m4p
+video180: exynos-fimc-is-vra
+video211: exynos-fimc-is-ssinstancevc1
+video215: exynos-fimc-is-ssinstancevc1
+video50: exynos5-scaler:m2m
+video51: exynos5-scaler:m2m
+video6: s5p-mfc-dec0
+video7: s5p-mfc-enc0
+video8: s5p-mfc-dec-secure0
+video9: s5p-mfc-enc-secure0
+crw-rw-rw- 1 cameraserver graphics     10,  47 2026-11-29 20:10 /dev/m2m1shot_scaler0
+crw-rw-rw- 1 cameraserver graphics     10,  46 2026-11-29 20:10 /dev/m2m1shot_scaler1
+crw-rw---- 1 cameraserver cameraserver 81,  26 2026-11-29 20:10 /dev/video101
+crw-rw---- 1 cameraserver cameraserver 81,  28 2026-11-29 20:10 /dev/video102
+crw-rw---- 1 cameraserver cameraserver 81,   7 2026-11-29 20:10 /dev/video110
+crw-rw---- 1 cameraserver cameraserver 81,   8 2026-11-29 20:10 /dev/video111
+crw-rw---- 1 cameraserver cameraserver 81,   9 2026-11-29 20:10 /dev/video112
+crw-rw---- 1 cameraserver media        81,   6 2026-11-29 20:10 /dev/video12
+crw-rw---- 1 cameraserver cameraserver 81,  10 2026-11-29 20:10 /dev/video130
+crw-rw---- 1 cameraserver cameraserver 81,  11 2026-11-29 20:10 /dev/video131
+crw-rw---- 1 cameraserver cameraserver 81,  12 2026-11-29 20:10 /dev/video132
+crw-rw---- 1 cameraserver cameraserver 81,  13 2026-11-29 20:10 /dev/video160
+crw-rw---- 1 cameraserver cameraserver 81,  14 2026-11-29 20:10 /dev/video161
+crw-rw---- 1 cameraserver cameraserver 81,  15 2026-11-29 20:10 /dev/video170
+crw-rw---- 1 cameraserver cameraserver 81,  16 2026-11-29 20:10 /dev/video171
+crw-rw---- 1 cameraserver cameraserver 81,  17 2026-11-29 20:10 /dev/video172
+crw-rw---- 1 cameraserver cameraserver 81,  18 2026-11-29 20:10 /dev/video173
+crw-rw---- 1 cameraserver cameraserver 81,  19 2026-11-29 20:10 /dev/video174
+crw-rw---- 1 cameraserver cameraserver 81,  20 2026-11-29 20:10 /dev/video180
+crw------- 1 root         root         81,  27 2026-11-29 20:10 /dev/video211
+crw------- 1 root         root         81,  29 2026-11-29 20:10 /dev/video215
+crw-rw-rw- 1 media        graphics     81,   0 2026-11-29 20:10 /dev/video50
+crw-rw-rw- 1 media        graphics     81,   1 2026-11-29 20:10 /dev/video51
+crw-rw---- 1 mediacodec   mediadrm     81,   2 2026-11-29 20:10 /dev/video6
+crw-rw---- 1 mediacodec   mediadrm     81,   3 2026-11-29 20:10 /dev/video7
+crw-rw---- 1 mediacodec   mediadrm     81,   4 2026-11-29 20:10 /dev/video8
+crw-rw---- 1 mediacodec   mediadrm     81,   5 2026-11-29 20:10 /dev/video9

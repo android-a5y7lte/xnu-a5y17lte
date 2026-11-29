@@ -1,0 +1,1 @@
+Linux version 3.18.140-06239-7870q-a5y17ltexx (filiprrs@192.168.100.35) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #4 SMP PREEMPT Thu Nov 26 17:27:45 CET 2026
