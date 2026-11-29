@@ -12,6 +12,7 @@ for f in $*; do
   [ $t0 -ge $LIMIT ] && { echo "STOP: battery temp $t0 >= $LIMIT before $f"; break; }
   e0=$(errs); setf $f; [ "$(cat $D/cur_freq)" = "$f" ] || { echo "STOP: could not set $f (cur $(cat $D/cur_freq))"; break; }
   pll=$(grep -E "^ *fout_g3d_pll" /sys/kernel/debug/clk/clk_summary | awk '{print $5}')
+  [ "$pll" = "$f" ] || { echo "STOP: the PLL is at $pll, not $f (the request did not reach the clock)"; break; }
   out=$(timeout $((DUR+30)) glmark2-es2-drm --off-screen -b build:duration=5.0 -b texture:duration=5.0 -b shading:duration=5.0 -b bump:duration=5.0 -b effect2d:duration=5.0 -b function:duration=5.0 -b loop:duration=5.0 2>&1)
   rc=$?
   score=$(echo "$out" | sed -n 's/.*glmark2 Score: *\([0-9]*\).*/\1/p')

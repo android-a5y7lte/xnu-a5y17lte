@@ -88,6 +88,7 @@ source="
 	0052-media-s5k3p8-exynos7880-csis-exposure-gain-controls-.patch
 	0053-clk-samsung-exynos7870-G3D-PLL-rate-table-and-rate-p.patch
 	0054-clk-samsung-exynos7870-CPU-PLL-rates-for-1586-1690-1.patch
+	0055-clk-samsung-exynos7870-pass-G3D-rate-changes-through.patch
 	exynos7880.dtsi
 	exynos7880-pinctrl.dtsi
 	exynos7880-a5y17lte.dts

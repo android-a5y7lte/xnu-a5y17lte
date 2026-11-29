@@ -1,0 +1,35 @@
+From 0f3b6cccd33bdd2ec8ac2d3d72788483b5f54f0b Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sun, 29 Nov 2026 22:45:08 +0200
+Subject: [PATCH] clk: samsung: exynos7870: pass G3D rate changes through the
+ bus divider
+
+The vendor keeps the G3D bus divider at ratio 1 (and the APB divider at 4)
+for every operating point and only changes the PLL, so the divider has to
+forward set_rate requests to its parent; without it the Mali clock stayed
+at the 343 MHz S-Boot rate whatever devfreq asked for.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/clk/samsung/clk-exynos7870.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/clk/samsung/clk-exynos7870.c b/drivers/clk/samsung/clk-exynos7870.c
+index 92c15ae3f..489ae7060 100644
+--- a/drivers/clk/samsung/clk-exynos7870.c
++++ b/drivers/clk/samsung/clk-exynos7870.c
+@@ -1213,8 +1213,9 @@ static const struct samsung_mux_clock g3d_mux_clks[] __initconst = {
+ static const struct samsung_div_clock g3d_div_clks[] __initconst = {
+ 	DIV(CLK_DOUT_G3D_APB, "dout_g3d_apb", "dout_g3d_bus",
+ 	    CLK_CON_DIV_G3D_APB, 0, 3),
+-	DIV(CLK_DOUT_G3D_BUS, "dout_g3d_bus", "gout_g3d_mux",
+-	    CLK_CON_DIV_G3D_BUS, 0, 3),
++	/* ratio 1 at every vendor operating point: the rate request goes up to the PLL */
++	DIV_F(CLK_DOUT_G3D_BUS, "dout_g3d_bus", "gout_g3d_mux",
++	      CLK_CON_DIV_G3D_BUS, 0, 3, CLK_SET_RATE_PARENT, 0),
+ };
+ 
+ static const struct samsung_gate_clock g3d_gate_clks[] __initconst = {
+-- 
+2.43.0
+
