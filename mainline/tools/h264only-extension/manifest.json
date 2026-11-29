@@ -1,0 +1,15 @@
+{
+  "manifest_version": 2,
+  "name": "A5 H.264 only",
+  "version": "1.0",
+  "description": "Galaxy A5 (2017) has no video decoder hardware and software VP9 drops most frames: hide VP9, VP8 and AV1 from YouTube so it serves H.264 (EVIDENCE 157).",
+  "browser_specific_settings": { "gecko": { "id": "a5y17lte-h264only@local" } },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*", "https://music.youtube.com/*", "https://www.youtube-nocookie.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}
