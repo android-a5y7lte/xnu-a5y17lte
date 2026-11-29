@@ -81,6 +81,8 @@ source="
 	0045-phy-samsung-mipi-video-phy-add-Exynos7880-support.patch
 	0046-dt-bindings-media-add-the-Samsung-Exynos7880-MIPI-CS.patch
 	0047-media-platform-samsung-add-the-Exynos7880-CSIS-captu.patch
+	0048-media-exynos7880-csis-bypass-the-ISP-SysMMU-slave-PH.patch
+	0049-media-i2c-s5k3p8-use-the-BGGR10-media-bus-code.patch
 	exynos7880.dtsi
 	exynos7880-pinctrl.dtsi
 	exynos7880-a5y17lte.dts

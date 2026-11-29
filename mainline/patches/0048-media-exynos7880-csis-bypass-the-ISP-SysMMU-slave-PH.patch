@@ -1,0 +1,169 @@
+From 762f7745f98873e0d854b5b0c87903af364d929e Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sun, 29 Nov 2026 18:56:26 +0200
+Subject: [PATCH 48/49] media: exynos7880-csis: bypass the ISP SysMMU, slave
+ PHY byte clock, BGGR10, debug knobs
+
+S-Boot leaves the ISP SysMMU blocked, which stalls the receiver's DMA, so
+put it in bypass while streaming (optional samsung,isp-sysmmu syscon).
+The slave D-PHY of the second receiver needs its byte clock enabled
+(samsung,slave-phy). The vendor driver names the sensor format SBGGR10, so
+use the BGGR10 media bus code and pixel formats. Add debugfs knobs for the
+programmed resolution and extra ISP_CONFIG/DMA_FMT bits for experiments.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../media/samsung,exynos7880-csis.yaml        | 11 +++++
+ .../samsung/exynos7880-csis/exynos7880-csis.c | 41 +++++++++++++++----
+ 2 files changed, 43 insertions(+), 9 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/media/samsung,exynos7880-csis.yaml b/Documentation/devicetree/bindings/media/samsung,exynos7880-csis.yaml
+index 8a692721c..2a77cf487 100644
+--- a/Documentation/devicetree/bindings/media/samsung,exynos7880-csis.yaml
++++ b/Documentation/devicetree/bindings/media/samsung,exynos7880-csis.yaml
+@@ -47,6 +47,17 @@ properties:
+       Offsets in the ISP clock controller of the RX byte clock selectors of
+       the data lanes of this receiver.
+ 
++  samsung,isp-sysmmu:
++    $ref: /schemas/types.yaml#/definitions/phandle
++    description:
++      Syscon of the SysMMU of the ISP block that the receiver's DMA goes
++      through. S-Boot leaves it blocked, the driver puts it in bypass while
++      streaming, until there is an IOMMU driver for it.
++
++  samsung,slave-phy:
++    type: boolean
++    description: The receiver uses the slave D-PHY (S4S), whose byte clock has to be enabled.
++
+   samsung,hs-settle:
+     $ref: /schemas/types.yaml#/definitions/uint32
+     default: 32
+diff --git a/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c b/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
+index 0c65ad306..c1223e01f 100644
+--- a/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
++++ b/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
+@@ -114,7 +114,7 @@
+ #define CSIS_DEF_WIDTH			2312
+ #define CSIS_DEF_HEIGHT			1732
+ #define CSIS_DEF_HS_SETTLE		32
+-#define CSIS_MBUS_CODE			MEDIA_BUS_FMT_SGRBG10_1X10
++#define CSIS_MBUS_CODE			MEDIA_BUS_FMT_SBGGR10_1X10
+ 
+ enum { CSIS_PAD_SINK, CSIS_PAD_SOURCE, CSIS_NUM_PADS };
+ 
+@@ -146,6 +146,10 @@ struct csis {
+ 	unsigned int num_rx_mux;
+ 	u32 hs_settle;
+ 	bool pack12;
++	struct regmap *mmu;		/* ISP SysMMU, S-Boot leaves it blocked */
++	bool slave_phy;
++	u32 hres, vres;			/* debugfs: override the programmed resolution (0 = format) */
++	u32 isp_config_set, isp_config_clr, dma_fmt_set;	/* debugfs experiments */
+ 
+ 	struct media_device mdev;
+ 	struct v4l2_device v4l2_dev;
+@@ -209,7 +213,7 @@ static void csis_fill_pix(struct csis *c, unsigned int w, unsigned int h, u32 fo
+ 	p->pixelformat = fourcc;
+ 	p->field = V4L2_FIELD_NONE;
+ 	p->colorspace = V4L2_COLORSPACE_RAW;
+-	if (fourcc == V4L2_PIX_FMT_SGRBG10)
++	if (fourcc == V4L2_PIX_FMT_SBGGR10)
+ 		p->bytesperline = w * 2;
+ 	else
+ 		p->bytesperline = ALIGN(w * 5 / 4, 4);
+@@ -275,8 +279,15 @@ static void csis_start_hw(struct csis *c, unsigned int width, unsigned int heigh
+ {
+ 	u32 val;
+ 
++	/* S-Boot leaves the ISP SysMMU blocked (CTRL 3): without a driver for it, put it in bypass */
++	if (c->mmu)
++		regmap_write(c->mmu, 0, 0);
++
+ 	csis_hw_reset(c);
+ 
++	if (c->slave_phy)
++		csis_update(c, CSIS_DPHY_CMN_CTRL, BIT(21), BIT(21));
++
+ 	csis_update(c, CSIS_DPHY_CMN_CTRL, CSIS_DPHY_CMN_CTRL_HSSETTLE,
+ 		    FIELD_PREP(CSIS_DPHY_CMN_CTRL_HSSETTLE, c->hs_settle));
+ 
+@@ -293,9 +304,11 @@ static void csis_start_hw(struct csis *c, unsigned int width, unsigned int heigh
+ 	val &= ~(CSIS_ISP_CONFIG_VC | CSIS_ISP_CONFIG_DATAFORMAT | CSIS_ISP_CONFIG_PARALLEL);
+ 	val |= FIELD_PREP(CSIS_ISP_CONFIG_DATAFORMAT, CSIS_MIPI_DT_RAW10);
+ 	val |= CSIS_ISP_CONFIG_DOUBLE_CMPNT;
++	val |= c->isp_config_set;
++	val &= ~c->isp_config_clr;
+ 	csis_write(c, CSIS_ISP_CONFIG(0), val);
+-	csis_write(c, CSIS_ISP_RESOL(0), FIELD_PREP(CSIS_ISP_RESOL_HRESOL, width) |
+-					 FIELD_PREP(CSIS_ISP_RESOL_VRESOL, height));
++	csis_write(c, CSIS_ISP_RESOL(0), FIELD_PREP(CSIS_ISP_RESOL_HRESOL, c->hres ?: width) |
++					 FIELD_PREP(CSIS_ISP_RESOL_VRESOL, c->vres ?: height));
+ 
+ 	/* clear and unmask the interrupts */
+ 	csis_write(c, CSIS_INT_SRC0, 0xffffffff);
+@@ -304,7 +317,7 @@ static void csis_start_hw(struct csis *c, unsigned int width, unsigned int heigh
+ 	csis_write(c, CSIS_INT_MSK1, CSIS_IRQ_MASK1);
+ 
+ 	/* DMA: 2-D, the packing of 10 bit pixels is selected with the pack12 bit */
+-	csis_write(c, CSIS_DMA_FMT(0), c->pack12 ? CSIS_DMA_FMT_PACK12 : 0);
++	csis_write(c, CSIS_DMA_FMT(0), (c->pack12 ? CSIS_DMA_FMT_PACK12 : 0) | c->dma_fmt_set);
+ 	csis_write(c, CSIS_DMA_CTRL(0), CSIS_DMA_CTRL_UPDT_PTR_EN);
+ 
+ 	/* latch the shadow registers, switch the D-PHY clock lane and the receiver on */
+@@ -548,7 +561,7 @@ static int csis_enum_fmt(struct file *file, void *fh, struct v4l2_fmtdesc *f)
+ 	if (f->index > 1)
+ 		return -EINVAL;
+ 
+-	f->pixelformat = f->index ? V4L2_PIX_FMT_SGRBG10P : V4L2_PIX_FMT_SGRBG10;
++	f->pixelformat = f->index ? V4L2_PIX_FMT_SBGGR10P : V4L2_PIX_FMT_SBGGR10;
+ 
+ 	return 0;
+ }
+@@ -567,8 +580,8 @@ static int csis_try_fmt(struct file *file, void *fh, struct v4l2_format *f)
+ 	struct csis *c = video_drvdata(file);
+ 	u32 fourcc = f->fmt.pix.pixelformat;
+ 
+-	if (fourcc != V4L2_PIX_FMT_SGRBG10 && fourcc != V4L2_PIX_FMT_SGRBG10P)
+-		fourcc = V4L2_PIX_FMT_SGRBG10P;
++	if (fourcc != V4L2_PIX_FMT_SBGGR10 && fourcc != V4L2_PIX_FMT_SBGGR10P)
++		fourcc = V4L2_PIX_FMT_SBGGR10P;
+ 	/* the size is the sensor's mode */
+ 	csis_fill_pix(c, c->pix.width, c->pix.height, fourcc);
+ 	f->fmt.pix = c->pix;
+@@ -779,7 +792,7 @@ static int csis_register_video(struct csis *c)
+ 	if (ret)
+ 		return ret;
+ 
+-	csis_fill_pix(c, CSIS_DEF_WIDTH, CSIS_DEF_HEIGHT, V4L2_PIX_FMT_SGRBG10P);
++	csis_fill_pix(c, CSIS_DEF_WIDTH, CSIS_DEF_HEIGHT, V4L2_PIX_FMT_SBGGR10P);
+ 
+ 	c->vdev_pad.flags = MEDIA_PAD_FL_SINK | MEDIA_PAD_FL_MUST_CONNECT;
+ 	ret = media_entity_pads_init(&vdev->entity, 1, &c->vdev_pad);
+@@ -826,6 +839,11 @@ static int csis_parse_dt(struct csis *c)
+ 	c->hs_settle = CSIS_DEF_HS_SETTLE;
+ 	of_property_read_u32(np, "samsung,hs-settle", &c->hs_settle);
+ 
++	c->mmu = syscon_regmap_lookup_by_phandle_optional(np, "samsung,isp-sysmmu");
++	if (IS_ERR(c->mmu))
++		return PTR_ERR(c->mmu);
++	c->slave_phy = of_property_read_bool(np, "samsung,slave-phy");
++
+ 	return 0;
+ }
+ 
+@@ -935,6 +953,11 @@ static int csis_probe(struct platform_device *pdev)
+ 	debugfs_create_file("stats", 0444, c->debugfs, c, &csis_stats_fops);
+ 	debugfs_create_bool("pack12", 0644, c->debugfs, &c->pack12);
+ 	debugfs_create_u32("hs_settle", 0644, c->debugfs, &c->hs_settle);
++	debugfs_create_u32("hres", 0644, c->debugfs, &c->hres);
++	debugfs_create_u32("vres", 0644, c->debugfs, &c->vres);
++	debugfs_create_x32("isp_config_set", 0644, c->debugfs, &c->isp_config_set);
++	debugfs_create_x32("isp_config_clr", 0644, c->debugfs, &c->isp_config_clr);
++	debugfs_create_x32("dma_fmt_set", 0644, c->debugfs, &c->dma_fmt_set);
+ 
+ 	dev_info(dev, "CSIS version %#x\n", csis_read(c, CSIS_VERSION));
+ 
+-- 
+2.43.0
+

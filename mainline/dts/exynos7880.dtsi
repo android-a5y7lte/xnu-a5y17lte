@@ -648,6 +648,12 @@
 			reg = <0x144d0000 0x1000>;
 		};
 
+		/* ISP SysMMU (sysmmu_isp0, the MMU of both receivers); S-Boot leaves it blocked, the CSIS driver writes CTRL = 0 (bypass) */
+		sysmmu_isp0: syscon@14470000 {
+			compatible = "syscon";
+			reg = <0x14470000 0x1000>;
+		};
+
 		/*
 		 * [D] MIPI-CSIS0 (rear camera) 0x14420000 SPI 144 and MIPI-CSIS1 (front camera) 0x14460000 SPI 145, v4.1 with DMA.
 		 * RX byte clock selectors: CSIS0 uses lanes "S4" (0x230-0x23c), CSIS1 lanes "S4S" (0x240-0x24c).
@@ -660,6 +666,7 @@
 			phy-names = "csis";
 			samsung,isp-cmu = <&cmu_isp>;
 			samsung,rx-clk-muxes = <0x230 0x234 0x238 0x23c>;
+			samsung,isp-sysmmu = <&sysmmu_isp0>;
 
 			port {
 				csis0_ep: endpoint {
@@ -676,6 +683,8 @@
 			phy-names = "csis";
 			samsung,isp-cmu = <&cmu_isp>;
 			samsung,rx-clk-muxes = <0x240 0x244 0x248 0x24c>;
+			samsung,isp-sysmmu = <&sysmmu_isp0>;
+			samsung,slave-phy;
 
 			port {
 				csis1_ep: endpoint {

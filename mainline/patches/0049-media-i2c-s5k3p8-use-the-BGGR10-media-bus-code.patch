@@ -1,0 +1,37 @@
+From 0fc07d6d14f0c6e3a7bde19d8392a7dff71077fd Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sun, 29 Nov 2026 18:56:26 +0200
+Subject: [PATCH 49/49] media: i2c: s5k3p8: use the BGGR10 media bus code
+
+The vendor driver registers the sensor as V4L2 SBGGR10.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/media/i2c/s5k3p8.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/media/i2c/s5k3p8.c b/drivers/media/i2c/s5k3p8.c
+index 316c2671d..3b369e28f 100644
+--- a/drivers/media/i2c/s5k3p8.c
++++ b/drivers/media/i2c/s5k3p8.c
+@@ -5,7 +5,7 @@
+  * First cut for the cameras of the Samsung Galaxy A5 (2017): power sequence,
+  * chip identification, one mode (2312x1732, 30 fps, 10 bit) and streaming on
+  * and off. There are no exposure or gain controls, no other modes, no PDAF
+- * data and no autofocus yet. The Bayer pattern (SGRBG10 here) is not
++ * data and no autofocus yet. The Bayer pattern (BGGR10 here, the vendor driver's format) is not
+  * documented in Samsung's driver, the phone's ISP firmware hides it, and it
+  * has to be checked with a raw capture.
+  *
+@@ -60,7 +60,7 @@
+ #define S5K3P8_NATIVE_WIDTH		4624
+ #define S5K3P8_NATIVE_HEIGHT		3466
+ 
+-#define S5K3P8_MBUS_CODE		MEDIA_BUS_FMT_SGRBG10_1X10
++#define S5K3P8_MBUS_CODE		MEDIA_BUS_FMT_SBGGR10_1X10
+ 
+ static const char * const s5k3p8_supply_names[] = {
+ 	"avdd",		/* analogue, 2.8 V */
+-- 
+2.43.0
+
