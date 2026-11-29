@@ -1,0 +1,61 @@
+From 65689a7c4359fe544f648cdc7836db14f33316ec Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Mon, 30 Nov 2026 00:44:30 +0200
+Subject: [PATCH] media: s5p-mfc: offer NV12M before NV21M on the decoder
+ capture queue (module parameter)
+
+Players such as ffmpeg's v4l2m2m wrapper pick NV21M when both are listed;
+converting NV21 is much slower in swscale and in GL paths than NV12. The
+module parameter hide_nv21 (default 1, writable) hides NV21M from
+VIDIOC_ENUM_FMT on the capture queue; 0 restores the full list.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/media/platform/samsung/s5p-mfc/s5p_mfc_common.h | 1 +
+ drivers/media/platform/samsung/s5p-mfc/s5p_mfc_dec.c    | 2 ++
+ drivers/media/platform/samsung/s5p-mfc/s5p_mfc_opr_v6.c | 4 ++++
+ 3 files changed, 7 insertions(+)
+
+diff --git a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_common.h b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_common.h
+index 77ef62325..34c19f43e 100644
+--- a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_common.h
++++ b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_common.h
+@@ -810,6 +810,7 @@ void s5p_mfc_cleanup_queue(struct list_head *lh, struct vb2_queue *vq);
+ #define MFC_V10PLUS_BITS	(MFC_V10_BIT | MFC_V12_BIT)
+ 
+ extern unsigned int s5p_mfc_quirk_dump;
++extern unsigned int s5p_mfc_hide_nv21;
+ void s5p_mfc_quirk_dump_regs(struct s5p_mfc_dev *dev, const char *tag);
+ 
+ #endif /* S5P_MFC_COMMON_H_ */
+diff --git a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_dec.c b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_dec.c
+index afd28beab..0697d9500 100644
+--- a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_dec.c
++++ b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_dec.c
+@@ -319,6 +319,8 @@ static int vidioc_enum_fmt(struct file *file, struct v4l2_fmtdesc *f,
+ 			continue;
+ 		else if ((dev->variant->version_bit & formats[i].versions) == 0)
+ 			continue;
++		else if (!out && s5p_mfc_hide_nv21 && formats[i].fourcc == V4L2_PIX_FMT_NV21M)
++			continue;
+ 
+ 		if (j == f->index)
+ 			break;
+diff --git a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_opr_v6.c b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_opr_v6.c
+index f47cd156b..9f3a5287a 100644
+--- a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_opr_v6.c
++++ b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_opr_v6.c
+@@ -40,6 +40,10 @@ unsigned int s5p_mfc_quirk_force_pixel;	/* non-zero: written to D_FORCE_PIXEL_VA
+ module_param_named(quirk_force_pixel, s5p_mfc_quirk_force_pixel, uint, 0644);
+ unsigned int s5p_mfc_quirk_avail_mode;	/* 1: all DPB flags available, 2: also write 0 to the vendor's UPPER flag register (0xf5b8) */
+ module_param_named(quirk_avail_mode, s5p_mfc_quirk_avail_mode, uint, 0644);
++/* 1 (default): do not offer NV21M (NM21) on the decoder CAPTURE queue, so that players pick NV12M (NM12): software converters
++ * (swscale) and GL paths handle NV12 much better than NV21 (EVIDENCE 204). 0 lists both formats. */
++unsigned int s5p_mfc_hide_nv21 = 1;
++module_param_named(hide_nv21, s5p_mfc_hide_nv21, uint, 0644);
+ unsigned int s5p_mfc_quirk_dump;	/* bit 0: register dump before every frame command, bit 1: dump when the firmware reports an error */
+ module_param_named(quirk_dump, s5p_mfc_quirk_dump, uint, 0644);
+ 
+-- 
+2.43.0
+
