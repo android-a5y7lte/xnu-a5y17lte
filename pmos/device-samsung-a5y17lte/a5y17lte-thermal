@@ -1,0 +1,135 @@
+#!/usr/bin/python3
+# a5y17lte-thermal: software thermal safety net until there is a kernel TMU driver (EVIDENCE 191).
+#
+# Reads the SoC temperature from the TMU (0x10130000, CURRENT_TEMP at 0x40; one-point trim as in the vendor
+# driver: temp = code - TRIMINFO[8:0] + 25) once a second and applies the vendor's temperature steps (ECT
+# ap_thermal table of the Samsung reference tree, captured on Lineage):
+#   CPU: <=75 C 1872 MHz, <=85 1794, <=90 1586, <=100 1242, <=105 757, above 449 (the cap is the lower of this and
+#        the base cap from the config, default 1690 MHz)
+#   GPU: <=75 C 962 MHz, <=90 845, <=95 756, <=100 548, above 343 (above 75 C the devfreq governor is switched to
+#        "userspace" at the cap; it goes back to simple_ondemand with the usual hysteresis)
+#   >= 112 C: everything at the minimum, >= 115 C: power off.
+# Hysteresis: a step is only released when the temperature is 4 C below its lower bound.
+# Config /etc/a5y17lte/thermal.conf (KEY=value): CPU_BASE_KHZ, INTERVAL, FAKE_TEMP_FILE (tests only).
+import mmap, os, struct, sys, time, glob, syslog
+
+CFG = {"CPU_BASE_KHZ": "1690000", "INTERVAL": "1", "FAKE_TEMP_FILE": ""}
+for path in ("/etc/a5y17lte/thermal.conf", os.environ.get("A5_THERMAL_CONF", "")):
+    if path and os.path.exists(path):
+        for line in open(path):
+            line = line.split("#")[0].strip()
+            if "=" in line:
+                k, v = line.split("=", 1)
+                CFG[k.strip()] = v.strip()
+
+TMU_BASE, TRIM_REG, TEMP_REG = 0x10130000, 0x00, 0x40
+CPU_STEPS = [(75, 1872000), (85, 1794000), (90, 1586000), (100, 1242000), (105, 757000), (999, 449000)]
+GPU_STEPS = [(75, 962000000), (90, 845000000), (95, 756000000), (100, 548000000), (999, 343000000)]
+HYST = 4
+CRIT_MIN, CRIT_OFF = 112, 115
+CPUS = ["/sys/devices/system/cpu/cpu0/cpufreq", "/sys/devices/system/cpu/cpu4/cpufreq"]
+GPU = "/sys/class/devfreq/11400000.gpu"
+BAT = "/sys/class/power_supply/s2mu004-fuel-gauge/temp"
+
+
+def log(msg):
+    syslog.syslog(msg)
+    print(time.strftime("%H:%M:%S"), msg, flush=True)
+
+
+def wr(path, val):
+    try:
+        with open(path, "w") as f:
+            f.write(str(val))
+        return True
+    except OSError as e:
+        log("write %s=%s failed: %s" % (path, val, e))
+        return False
+
+
+def rd(path, default=""):
+    try:
+        return open(path).read().strip()
+    except OSError:
+        return default
+
+
+class Tmu:
+    def __init__(self):
+        fd = os.open("/dev/mem", os.O_RDONLY | os.O_SYNC)
+        self.m = mmap.mmap(fd, 0x1000, mmap.MAP_SHARED, mmap.PROT_READ, offset=TMU_BASE)
+        trim = struct.unpack_from("<I", self.m, TRIM_REG)[0]
+        self.trim25 = trim & 0x1ff
+        self.ptat = (trim >> 18) & 7
+        if self.trim25 == 0:
+            self.trim25 = 50  # vendor efuse default
+        log("TMU trim25=%d ptat=%d" % (self.trim25, self.ptat))
+
+    def temp(self):
+        code = struct.unpack_from("<I", self.m, TEMP_REG)[0] & 0x1ff
+        t = code - self.trim25 + 25
+        if self.ptat == 0:
+            t += t // 8
+        return t
+
+
+def step_index(temp, steps, cur):
+    """index into steps for temp with hysteresis (cur = current index); step i covers temp <= steps[i][0]"""
+    idx = next(i for i, (upper, _) in enumerate(steps) if temp <= upper)
+    if idx < cur and temp > steps[cur - 1][0] - HYST:
+        return cur  # cooling: leave the current step only HYST degrees below its lower bound
+    return idx
+
+
+def main():
+    tmu = None if CFG["FAKE_TEMP_FILE"] else Tmu()
+    base = int(CFG["CPU_BASE_KHZ"])
+    interval = float(CFG["INTERVAL"])
+    ci = gi = 0
+    last_cpu = last_gpu = None
+    log("start: CPU base cap %d kHz" % base)
+    while True:
+        if tmu:
+            t = tmu.temp()
+        else:
+            try:
+                t = int(open(CFG["FAKE_TEMP_FILE"]).read().strip())
+            except (OSError, ValueError):
+                t = 40
+        ci = step_index(t, CPU_STEPS, ci)
+        gi = step_index(t, GPU_STEPS, gi)
+        cpu_cap = min(base, CPU_STEPS[ci][1])
+        gpu_cap = GPU_STEPS[gi][1]
+        if t >= CRIT_MIN:
+            cpu_cap, gpu_cap = 448500, 343000000
+        if cpu_cap != last_cpu:
+            for p in CPUS:
+                # keep min below max; a policy never goes below its lowest step
+                wr(p + "/scaling_max_freq", cpu_cap)
+            log("temp %d C: CPU cap %d kHz (battery %s)" % (t, cpu_cap, rd(BAT)))
+            last_cpu = cpu_cap
+        if gpu_cap != last_gpu:
+            if gi == 0 and t < CRIT_MIN:
+                wr(GPU + "/governor", "simple_ondemand")
+            else:
+                wr(GPU + "/governor", "userspace")
+                wr(GPU + "/userspace/set_freq", gpu_cap)
+            log("temp %d C: GPU cap %d Hz (governor %s)" % (t, gpu_cap, rd(GPU + "/governor")))
+            last_gpu = gpu_cap
+        if t >= CRIT_OFF:
+            log("CRITICAL %d C: powering off" % t)
+            os.sync()
+            os.system("poweroff -f")
+            time.sleep(60)
+        os.makedirs("/run/a5y17lte-thermal", exist_ok=True)
+        with open("/run/a5y17lte-thermal/state", "w") as f:
+            f.write("temp=%d cpu_cap_khz=%d gpu_cap_hz=%d battery=%s\n" % (t, cpu_cap, gpu_cap, rd(BAT)))
+        time.sleep(interval)
+
+
+if __name__ == "__main__":
+    syslog.openlog("a5y17lte-thermal")
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass
