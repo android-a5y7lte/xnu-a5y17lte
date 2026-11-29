@@ -4176,3 +4176,18 @@ m22c = m22b + CONFIG_DEVFREQ_GOV_USERSPACE/PERFORMANCE/POWERSAVE (so tune-gpu-ph
 m22c flashed (BOOT only, verified), all 7 GPU OPPs registered (756 MHz now accepted), governors userspace/powersave/performance/simple_ondemand present. Pinned run (tune-gpu-phone.sh: governor userspace + userspace/set_freq): devfreq cur_freq followed the request (343/676/756 MHz) but `fout_g3d_pll` in clk_summary stayed at 343000000 in every step, and glmark2 scored 154 / 157 / 157 (no scaling), 0 faults, battery 31.5 -> 31.6 C. So the earlier "962 MHz" observation in EVIDENCE 186 was devfreq's bookkeeping only: the real GPU clock never changed (correction of that entry). Cause: dout_g3d_bus (DIV) had no CLK_SET_RATE_PARENT, so clk_set_rate on the Mali clock stopped at the divider, which kept ratio 1 and silently "succeeded" at the 343 MHz parent rate.
 Vendor dividers (ECT dvfs_table, dvfs_g3d): DIV_CLK_G3D_BUS = 0 (ratio 1) and DIV_CLK_G3D_APB = 3 (ratio 4) at EVERY frequency from 343 to 1200 MHz; only the PLL changes (APB = 240 MHz at 962 MHz in the vendor too).
 Patch 0055: dout_g3d_bus gets CLK_SET_RATE_PARENT. m22d = m22c + 0055: out/a5y17lte-mainline-m22d-boot.img, sha256 750768dc681a59b85eb3fe65c68f6c446f35f7b2c50ce6587c391a3f218a0afe (copy in ~/a5-reflash), not flashed. tune-gpu-phone.sh now stops when the PLL rate does not equal the requested one. First real clock changes happen with the GPU idle (pinned, between benchmark runs); the default simple_ondemand would relock the PLL under load (untested: the vendor first switches the mux to the 399.75 MHz switch clock), so keep the governor pinned for tests.
+
+## 188. m22d on the phone: the GPU clock really scales, 343 -> 962 MHz = 2.5x glmark2 (2026-11-29)
+m22d flashed (BOOT only, verified) and booted; `fout_g3d_pll` follows the pinned request in every step. glmark2-es2-drm --off-screen (build/texture/shading/bump/effect2d/function/loop, 5 s each), governor userspace + set_freq, battery temperature in C (fuel gauge), panfrost errors from dmesg:
+| GPU MHz | rail (mV) | score | vs 343 | temp start/end |
+| 343 | 750 | 156 | 1.00 | 31.0 / 30.9 |
+| 449 | 775 | 200 | 1.28 | 30.9 / 31.1 |
+| 548 | 825 | 239 | 1.53 | 31.1 / 31.2 |
+| 676 | 850 | 289 | 1.85 | 31.2 / 31.3 |
+| 756 | 893.75 | 318 | 2.04 | 31.3 / 31.4 |
+| 845 | 925 | 349 | 2.24 | 31.4 / 31.6 |
+| 962 | 1000 | 387 | 2.48 | 31.6 / 31.7 |
+0 faults/timeouts/resets everywhere. Default devfreq (simple_ondemand, the PLL relocks while the GPU is busy, which the vendor avoids with its switch-clock mux): 5 x 8 s glmark2 run = score 397, 111 transitions across all OPPs (343 <-> 962 mostly), 0 errors, 31.8 -> 32.0 C. So dynamic scaling is safe in this test.
+Worst case together (CPU 1872 MHz with 8 burner processes AND GPU pinned at 962 MHz, 40 s): GPU score 368, CPU 28,904,747 hashes (-2 % vs alone), battery temperature 32.0 -> 32.9 C (33.5 C a few seconds later), no GPU or kernel errors. dmesg shows the touchscreen driver's "Zinitix-TS 3-0020: Failed to read in touchpoint struct" during the load (bit-banged I2C under heavy CPU load; seen before on idle too, EVIDENCE earlier today at 68 s uptime), not a regression to chase tonight.
+Against the Lineage reference (EVIDENCE 176-178): GPU max clock and voltage points now match (962 MHz); CPU 1872 MHz reached; MIF is still at S-Boot's rate (the real CMU_MIF driver is still missing, Lineage pairs 962 MHz with mif 1539 MHz: nothing in these runs showed a bandwidth problem, but the benchmark is not memory heavy). No thermal driver yet: all limits above are the battery sensor and short runs.
+Defaults today (m22d): GPU devfreq simple_ondemand over 343-962 MHz (active), CPU ondemand capped at 1482 MHz (turbo OPPs 1586-1872 need /sys/devices/system/cpu/cpufreq/boost = 1).
