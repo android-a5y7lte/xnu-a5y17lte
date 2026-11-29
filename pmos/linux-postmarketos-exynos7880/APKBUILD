@@ -86,6 +86,8 @@ source="
 	0050-phy-samsung-mipi-video-phy-select-the-second-D-PHY-f.patch
 	0051-media-i2c-s5k3p8-switch-the-clock-pad-on-after-the-r.patch
 	0052-media-s5k3p8-exynos7880-csis-exposure-gain-controls-.patch
+	0053-clk-samsung-exynos7870-G3D-PLL-rate-table-and-rate-p.patch
+	0054-clk-samsung-exynos7870-CPU-PLL-rates-for-1586-1690-1.patch
 	exynos7880.dtsi
 	exynos7880-pinctrl.dtsi
 	exynos7880-a5y17lte.dts

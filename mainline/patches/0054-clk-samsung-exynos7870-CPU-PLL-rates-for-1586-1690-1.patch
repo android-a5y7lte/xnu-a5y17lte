@@ -1,0 +1,40 @@
+From 2e76140276211afbd8ee58a4d6300365616627e0 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sun, 29 Nov 2026 22:24:44 +0200
+Subject: [PATCH] clk: samsung: exynos7870: CPU PLL rates for 1586, 1690, 1794
+ and 1872 MHz
+
+M/P/S from the vendor's ECT table (P=3, M=183/195/207/216, S=0, VCO below
+2 GHz); the cpuclk dividers stay at ratio 1 like for the lower rates.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/clk/samsung/clk-exynos7870.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/drivers/clk/samsung/clk-exynos7870.c b/drivers/clk/samsung/clk-exynos7870.c
+index 771d1e824..92c15ae3f 100644
+--- a/drivers/clk/samsung/clk-exynos7870.c
++++ b/drivers/clk/samsung/clk-exynos7870.c
+@@ -1309,6 +1309,10 @@ static const unsigned long cpucl_clk_regs[] __initconst = {
+  * like the vendor table (lowest VCO seen there: 1001 MHz). 1014 MHz is what S-Boot leaves running.
+  */
+ static const struct samsung_pll_rate_table cpucl_pll_rates[] __initconst = {
++	PLL_35XX_RATE(26 * MHZ, 1872000000, 216, 3, 0),
++	PLL_35XX_RATE(26 * MHZ, 1794000000, 207, 3, 0),
++	PLL_35XX_RATE(26 * MHZ, 1690000000, 195, 3, 0),
++	PLL_35XX_RATE(26 * MHZ, 1586000000, 183, 3, 0),
+ 	PLL_35XX_RATE(26 * MHZ, 1482000000, 171, 3, 0),
+ 	PLL_35XX_RATE(26 * MHZ, 1352000000, 156, 3, 0),
+ 	PLL_35XX_RATE(26 * MHZ, 1241500000, 191, 4, 0),
+@@ -1328,6 +1332,7 @@ static const struct samsung_pll_rate_table cpucl_pll_rates[] __initconst = {
+  * changes it either, ACLK/PCLK/ATCLK follow the core rate through their fixed dividers.
+  */
+ static const struct exynos_cpuclk_cfg_data cpucl_cfg_data[] __initconst = {
++	{ 1872000, 0 }, { 1794000, 0 }, { 1690000, 0 }, { 1586000, 0 },
+ 	{ 1482000, 0 }, { 1352000, 0 }, { 1241500, 0 }, { 1144000, 0 },
+ 	{ 1014000, 0 }, {  962000, 0 }, {  845000, 0 }, {  756600, 0 },
+ 	{  676000, 0 }, {  546000, 0 }, {  448500, 0 },
+-- 
+2.43.0
+

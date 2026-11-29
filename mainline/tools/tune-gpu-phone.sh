@@ -1,0 +1,23 @@
+#!/bin/sh
+# GPU frequency steps on the phone (run as root through tune.sh gpu "343 449 ..."); EVIDENCE 185.
+# Needs glmark2 (glmark2-es2-drm). Stop criteria: battery temperature >= 60 C, any panfrost fault/timeout, or a benchmark failure.
+D=/sys/class/devfreq/11400000.gpu; T=/sys/class/power_supply/s2mu004-fuel-gauge/temp
+LIMIT=${LIMIT:-600}; DUR=${DUR:-40}
+errs() { dmesg | grep -c -i -E "js fault|gpu reset|timeout|MMU fault|panfrost.*(error|fail)"; }
+setf() { f=$1; cur=$(cat $D/max_freq); if [ $f -ge $cur ]; then echo $f > $D/max_freq; echo $f > $D/min_freq; else echo $f > $D/min_freq; echo $f > $D/max_freq; fi; sleep 0.5; }
+echo "# gpu tune $(date) devfreq $(cat $D/governor), available: $(cat $D/available_frequencies)"
+echo "freq_hz  cur_freq  pll_clk  temp_before temp_after  score  panfrost_errors"
+for f in $*; do
+  t0=$(cat $T)
+  [ $t0 -ge $LIMIT ] && { echo "STOP: battery temp $t0 >= $LIMIT before $f"; break; }
+  e0=$(errs); setf $f
+  pll=$(grep -E "^ *fout_g3d_pll" /sys/kernel/debug/clk/clk_summary | awk '{print $5}')
+  out=$(timeout $((DUR+30)) glmark2-es2-drm --off-screen -b build:duration=5.0 -b texture:duration=5.0 -b shading:duration=5.0 -b bump:duration=5.0 -b effect2d:duration=5.0 -b function:duration=5.0 -b loop:duration=5.0 2>&1)
+  rc=$?
+  score=$(echo "$out" | sed -n 's/.*glmark2 Score: *\([0-9]*\).*/\1/p')
+  e1=$(errs); t1=$(cat $T)
+  echo "$f  $(cat $D/cur_freq)  $pll  $t0  $t1  ${score:-none(rc=$rc)}  $((e1-e0))"
+  if [ $((e1-e0)) -gt 0 ] || [ -z "$score" ]; then echo "STOP: errors or no score at $f"; echo "$out" | tail -5; dmesg | tail -12; break; fi
+  [ $t1 -ge $LIMIT ] && { echo "STOP: battery temp $t1 >= $LIMIT after $f"; break; }
+done
+setf 343000000; echo "back at $(cat $D/cur_freq)"

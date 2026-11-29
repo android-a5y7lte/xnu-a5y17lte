@@ -1,0 +1,73 @@
+From 749e9c9d4f2892f51a1b0ee67534a76100e40419 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sun, 29 Nov 2026 22:23:01 +0200
+Subject: [PATCH] clk: samsung: exynos7870: G3D PLL rate table and rate
+ propagation through the G3D mux
+
+Rates 343 to 1034 MHz from the vendor's ECT PLL table (26 MHz input,
+M/P/S), so the Mali clock can be set by the clock framework (devfreq).
+The G3D mux passes rate changes to the PLL path and never reparents to the
+switch clock.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ arch/arm64/boot/dts/exynos/Makefile  |  1 +
+ drivers/clk/samsung/clk-exynos7870.c | 21 +++++++++++++++++++--
+ 2 files changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/exynos/Makefile b/arch/arm64/boot/dts/exynos/Makefile
+index 76cc23acb..987f1db79 100644
+--- a/arch/arm64/boot/dts/exynos/Makefile
++++ b/arch/arm64/boot/dts/exynos/Makefile
+@@ -12,6 +12,7 @@ dtb-$(CONFIG_ARCH_EXYNOS) += \
+ 	exynos7870-j6lte.dtb		\
+ 	exynos7870-j7xelte.dtb		\
+ 	exynos7870-on7xelte.dtb		\
++	exynos7880-a5y17lte.dtb		\
+ 	exynos7885-jackpotlte.dtb	\
+ 	exynos850-e850-96.dtb		\
+ 	exynos8895-dreamlte.dtb		\
+diff --git a/drivers/clk/samsung/clk-exynos7870.c b/drivers/clk/samsung/clk-exynos7870.c
+index ee9add5ca..771d1e824 100644
+--- a/drivers/clk/samsung/clk-exynos7870.c
++++ b/drivers/clk/samsung/clk-exynos7870.c
+@@ -1177,9 +1177,24 @@ static const unsigned long g3d_clk_regs[] __initconst = {
+ 	CLK_CON_GAT_G3D_SYSREG_PCLK,
+ };
+ 
++/*
++ * G3D PLL (26 MHz input): rate = 26 MHz * M / (P * 2^S), the values of the vendor's ECT table
++ * (pll_list, G3D_PLL; 343 MHz is what S-Boot leaves running).
++ */
++static const struct samsung_pll_rate_table g3d_pll_rates[] __initconst = {
++	PLL_35XX_RATE(26 * MHZ, 1033500000, 159, 4, 0),
++	PLL_35XX_RATE(26 * MHZ,  962000000, 148, 4, 0),
++	PLL_35XX_RATE(26 * MHZ,  845000000, 130, 4, 0),
++	PLL_35XX_RATE(26 * MHZ,  756000000, 378, 13, 0),
++	PLL_35XX_RATE(26 * MHZ,  676000000, 104, 4, 0),
++	PLL_35XX_RATE(26 * MHZ,  548000000, 548, 13, 1),
++	PLL_35XX_RATE(26 * MHZ,  449000000, 449, 13, 1),
++	PLL_35XX_RATE(26 * MHZ,  343000000, 343, 13, 1),
++};
++
+ static const struct samsung_pll_clock g3d_pll_clks[] __initconst = {
+ 	PLL(pll_1417x, CLK_FOUT_G3D_PLL, "fout_g3d_pll", "oscclk",
+-	    PLL_LOCKTIME_G3D_PLL, PLL_CON0_G3D_PLL, NULL),
++	    PLL_LOCKTIME_G3D_PLL, PLL_CON0_G3D_PLL, g3d_pll_rates),
+ };
+ 
+ /* List of parent clocks for muxes in CMU_G3D */
+@@ -1190,7 +1205,9 @@ PNAME(mout_g3d_p)		= { "gout_g3d_mux_pll_con",
+ static const struct samsung_mux_clock g3d_mux_clks[] __initconst = {
+ 	MUX(CLK_MOUT_G3D_SWITCH_USER, "mout_g3d_switch_user",
+ 	    mout_g3d_switch_user_p, CLK_CON_MUX_G3D_SWITCH_USER, 12, 1),
+-	MUX(CLK_MOUT_G3D, "mout_g3d", mout_g3d_p, CLK_CON_MUX_G3D, 12, 1),
++	/* rate changes go to the PLL path (the parent S-Boot selected); never reparent to the switch path */
++	MUX_F(CLK_MOUT_G3D, "mout_g3d", mout_g3d_p, CLK_CON_MUX_G3D, 12, 1,
++	      CLK_SET_RATE_PARENT | CLK_SET_RATE_NO_REPARENT, 0),
+ };
+ 
+ static const struct samsung_div_clock g3d_div_clks[] __initconst = {
+-- 
+2.43.0
+

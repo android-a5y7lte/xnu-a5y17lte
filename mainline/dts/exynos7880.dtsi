@@ -733,16 +733,20 @@
 	};
 
 	/*
-	 * Mali-T830 operating points. The vendor table
-	 * ([D] gpu_exynos7880.c gpu_dvfs_table_default) runs every frequency from
-	 * 343 MHz up to 1034 MHz at 900 mV; S-Boot leaves the G3D PLL at 343 MHz.
-	 * Only that first point is described: the PLL and the real CMU_CCORE
-	 * switch clock are not under Linux control yet.
+	 * Mali-T830 operating points. Frequencies and PLL values from the vendor's ECT tables (captured on Lineage,
+	 * EVIDENCE 176); the voltages are the vendor's ASV values for this chip (group 5/6: 612.5 mV at 343 MHz,
+	 * 918.75 mV at 962 MHz, EVIDENCE 176) plus a margin of 75 mV or more, because there is no thermal driver
+	 * and no calibration here. S-Boot leaves the G3D PLL at 343 MHz. Switching rate while the GPU is busy is not
+	 * safe (the PLL relocks with the GPU clock on it, the vendor goes through the switch clock), so for tests pin
+	 * the devfreq governor/limits from user space while the GPU is idle (min_freq/max_freq).
 	 */
 	/*
-	 * CPU operating points (vendor table, arch/arm64/boot/dts/exynos7880.dtsi of the reference tree: 17 steps up to
-	 * 2002 MHz at 1.2 V). Capped at 1482 MHz / 1.1 V for now: no thermal driver yet, the faster steps (1586-2002 MHz) come
-	 * after thermal testing. S-Boot leaves both clusters at 1014 MHz / 800 mV (EVIDENCE 124, 126).
+	 * CPU operating points: the vendor's ECT table (EVIDENCE 176): 449 to 1872 MHz. Voltages are the vendor's ASV values
+	 * for this chip (S-Boot's 793.75 mV at 1014 MHz pins ASV group 5/6, tables 1-3: 937.5 mV at 1482, 968.75 at 1586,
+	 * 1006 at 1690, 1050 at 1794, 1075 at 1872) plus a margin of 50-75 mV, never below 800 mV (the switch path runs
+	 * at 799.5 MHz during a relock). The steps above 1482 MHz are marked turbo-mode: cpufreq ignores them until
+	 * /sys/devices/system/cpu/cpufreq/boost is set to 1, because there is no thermal driver yet (stop criteria while
+	 * testing: battery temperature above 60 C). S-Boot leaves both clusters at 1014 MHz / 800 mV (EVIDENCE 124, 126).
 	 */
 	cpucl0_opp_table: opp-table-cpucl0 {
 		compatible = "operating-points-v2";
@@ -755,59 +759,83 @@
 		/* conservative transition time: PLL relock + supply settling */
 		clock-latency-ns = <300000>;
 
+		opp-1872000000 {
+			opp-hz = /bits/ 64 <1872000000>;
+			opp-microvolt = <1150000 1150000 1200000>;
+			turbo-mode;
+		};
+
+		opp-1794000000 {
+			opp-hz = /bits/ 64 <1794000000>;
+			opp-microvolt = <1125000 1125000 1200000>;
+			turbo-mode;
+		};
+
+		opp-1690000000 {
+			opp-hz = /bits/ 64 <1690000000>;
+			opp-microvolt = <1075000 1075000 1200000>;
+			turbo-mode;
+		};
+
+		opp-1586000000 {
+			opp-hz = /bits/ 64 <1586000000>;
+			opp-microvolt = <1050000 1050000 1200000>;
+			turbo-mode;
+		};
+
 		opp-1482000000 {
 			opp-hz = /bits/ 64 <1482000000>;
-			opp-microvolt = <1100000 1100000 1100000>;
+			opp-microvolt = <1000000 1000000 1200000>;
 		};
 
 		opp-1352000000 {
 			opp-hz = /bits/ 64 <1352000000>;
-			opp-microvolt = <900000 900000 1100000>;
+			opp-microvolt = <950000 950000 1200000>;
 		};
 
 		opp-1241500000 {
 			opp-hz = /bits/ 64 <1241500000>;
-			opp-microvolt = <900000 900000 1100000>;
+			opp-microvolt = <925000 925000 1200000>;
 		};
 
 		opp-1144000000 {
 			opp-hz = /bits/ 64 <1144000000>;
-			opp-microvolt = <900000 900000 1100000>;
+			opp-microvolt = <900000 900000 1200000>;
 		};
 
 		opp-1014000000 {
 			opp-hz = /bits/ 64 <1014000000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 
 		opp-962000000 {
 			opp-hz = /bits/ 64 <962000000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 
 		opp-845000000 {
 			opp-hz = /bits/ 64 <845000000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 
 		opp-756600000 {
 			opp-hz = /bits/ 64 <756600000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 
 		opp-676000000 {
 			opp-hz = /bits/ 64 <676000000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 
 		opp-546000000 {
 			opp-hz = /bits/ 64 <546000000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 
 		opp-448500000 {
 			opp-hz = /bits/ 64 <448500000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 	};
 
@@ -822,59 +850,83 @@
 		/* conservative transition time: PLL relock + supply settling */
 		clock-latency-ns = <300000>;
 
+		opp-1872000000 {
+			opp-hz = /bits/ 64 <1872000000>;
+			opp-microvolt = <1150000 1150000 1200000>;
+			turbo-mode;
+		};
+
+		opp-1794000000 {
+			opp-hz = /bits/ 64 <1794000000>;
+			opp-microvolt = <1125000 1125000 1200000>;
+			turbo-mode;
+		};
+
+		opp-1690000000 {
+			opp-hz = /bits/ 64 <1690000000>;
+			opp-microvolt = <1075000 1075000 1200000>;
+			turbo-mode;
+		};
+
+		opp-1586000000 {
+			opp-hz = /bits/ 64 <1586000000>;
+			opp-microvolt = <1050000 1050000 1200000>;
+			turbo-mode;
+		};
+
 		opp-1482000000 {
 			opp-hz = /bits/ 64 <1482000000>;
-			opp-microvolt = <1100000 1100000 1100000>;
+			opp-microvolt = <1000000 1000000 1200000>;
 		};
 
 		opp-1352000000 {
 			opp-hz = /bits/ 64 <1352000000>;
-			opp-microvolt = <900000 900000 1100000>;
+			opp-microvolt = <950000 950000 1200000>;
 		};
 
 		opp-1241500000 {
 			opp-hz = /bits/ 64 <1241500000>;
-			opp-microvolt = <900000 900000 1100000>;
+			opp-microvolt = <925000 925000 1200000>;
 		};
 
 		opp-1144000000 {
 			opp-hz = /bits/ 64 <1144000000>;
-			opp-microvolt = <900000 900000 1100000>;
+			opp-microvolt = <900000 900000 1200000>;
 		};
 
 		opp-1014000000 {
 			opp-hz = /bits/ 64 <1014000000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 
 		opp-962000000 {
 			opp-hz = /bits/ 64 <962000000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 
 		opp-845000000 {
 			opp-hz = /bits/ 64 <845000000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 
 		opp-756600000 {
 			opp-hz = /bits/ 64 <756600000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 
 		opp-676000000 {
 			opp-hz = /bits/ 64 <676000000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 
 		opp-546000000 {
 			opp-hz = /bits/ 64 <546000000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 
 		opp-448500000 {
 			opp-hz = /bits/ 64 <448500000>;
-			opp-microvolt = <800000 800000 1100000>;
+			opp-microvolt = <800000 800000 1200000>;
 		};
 	};
 
@@ -883,7 +935,37 @@
 
 		opp-343000000 {
 			opp-hz = /bits/ 64 <343000000>;
-			opp-microvolt = <900000>;
+			opp-microvolt = <750000>;
+		};
+
+		opp-449000000 {
+			opp-hz = /bits/ 64 <449000000>;
+			opp-microvolt = <775000>;
+		};
+
+		opp-548000000 {
+			opp-hz = /bits/ 64 <548000000>;
+			opp-microvolt = <825000>;
+		};
+
+		opp-676000000 {
+			opp-hz = /bits/ 64 <676000000>;
+			opp-microvolt = <850000>;
+		};
+
+		opp-756000000 {
+			opp-hz = /bits/ 64 <756000000>;
+			opp-microvolt = <890000>;
+		};
+
+		opp-845000000 {
+			opp-hz = /bits/ 64 <845000000>;
+			opp-microvolt = <925000>;
+		};
+
+		opp-962000000 {
+			opp-hz = /bits/ 64 <962000000>;
+			opp-microvolt = <1000000>;
 		};
 	};
 

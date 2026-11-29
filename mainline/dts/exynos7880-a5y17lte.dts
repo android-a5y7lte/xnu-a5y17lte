@@ -516,7 +516,7 @@
 			buck1: buck1 {
 				regulator-name = "vdd_cpu";
 				regulator-min-microvolt = <700000>;
-				regulator-max-microvolt = <1100000>;
+				regulator-max-microvolt = <1200000>;
 				regulator-settling-time-up-us = <150>;
 				regulator-settling-time-down-us = <150>;
 			};
