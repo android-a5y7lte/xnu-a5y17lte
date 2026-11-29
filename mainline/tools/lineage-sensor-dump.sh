@@ -12,7 +12,7 @@ esac
 command -v i2ctransfer >/dev/null || { echo "no i2ctransfer on this system"; exit 1; }
 echo "# S5K3P8 on i2c-$BUS addr $ADDR, $(date)"
 dump_range() {
-	a=$1; end=$2
+	a=$(($1)); end=$(($2))
 	while [ $a -lt $end ]; do
 		hi=$(printf "0x%02x" $((a >> 8))); lo=$(printf "0x%02x" $((a & 255)))
 		printf "%04x: " $a

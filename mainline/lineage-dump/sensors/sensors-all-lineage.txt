@@ -1,0 +1,288 @@
+# sensors dump Sun Nov 29 20:20:52 EET 2026
+accelerometer_sensor/name: K6DS3TR 
+accelerometer_sensor/vendor: STM 
+accelerometer_sensor/raw_data: 71,-212,4070 
+accelerometer_sensor/lowpassfilter: cat: /sys/class/sensors/accelerometer_sensor/lowpassfilter: Permission denied 
+accelerometer_sensor/reactive_alert: 0 
+barometer_sensor/name: LPS25H 
+barometer_sensor/vendor: STM 
+barometer_sensor/temperature: 42.50 
+barometer_sensor/sea_level_pressure: cat: /sys/class/sensors/barometer_sensor/sea_level_pressure: Permission denied 
+gyro_sensor/name: K6DS3TR 
+gyro_sensor/vendor: STM 
+gyro_sensor/temperature: 27 
+light_sensor/name: TMD3725 
+light_sensor/vendor: AMS 
+light_sensor/raw_data: 10,8,11,25,17,3 
+light_sensor/lux: 10,8,11,25,17,3 
+light_sensor/coef: -830,1100,-1180,1000,925,3521,2095 
+magnetic_sensor/name: AK09916C 
+magnetic_sensor/vendor: AKM 
+magnetic_sensor/raw_data: -1,-1,-1 
+magnetic_sensor/status: NG,0 
+magnetic_sensor/ak09911_asa: 0,0,0 
+magnetic_sensor/matrix: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
+magnetic_sensor/logging_data: 88,8192,20,0,91,20,0,-40,0,0,0 
+magnetic_sensor/adc: OK,-77,-1086,-509 
+magnetic_sensor/dac: OK,1,0,0 
+magnetic_sensor/hw_offset: 0 0 0 
+proximity_sensor/name: TMD3725 
+proximity_sensor/vendor: AMS 
+proximity_sensor/raw_data: 7 
+proximity_sensor/thresh_detect_high: 250 
+proximity_sensor/thresh_detect_low: 130 
+proximity_sensor/thresh_high: 55 
+proximity_sensor/thresh_low: 40 
+proximity_sensor/prox_avg: 0,0,0 
+proximity_sensor/prox_trim: 29 
+ssp_sensor/mcu_name: STM32F410TBY6TR 
+ssp_sensor/mcu_rev: ST0118011800,ST0118011800 
+ssp_sensor/sensor_state: 0000000000000000000011010111111 
+ssp_sensor/enable: 2 
+ssp_sensor/debug_enable: 0 
+ssp_sensor/accel_poll_delay: 66667000 
+ssp_sensor/gyro_poll_delay: 200000000 
+ssp_sensor/mag_poll_delay: 200000000 
+ssp_sensor/light_poll_delay: 200000000 
+ssp_sensor/prox_poll_delay: 200000000 
+ssp_sensor/pressure_poll_delay: 200000000 
+ssp_sensor/rot_poll_delay: 200000000 
+ssp_sensor/game_rot_poll_delay: 200000000 
+ssp_sensor/step_cnt_poll_delay: 200000000 
+ssp_sensor/step_det_poll_delay: 200000000 
+ssp_sensor/sig_motion_poll_delay: 200000000 
+ssp_sensor/tilt_poll_delay: 200000000 
+ssp_sensor/pickup_poll_delay: 200000000 
+ssp_sensor/uncal_gyro_poll_delay: 200000000 
+ssp_sensor/uncal_mag_poll_delay: 200000000 
+ssp_sensor/sensor_axis: 1: 5 2: 7 
+ssp_sensor/sensor_dot: -1 
+# vibrator sysfs
+total 0
+-rw-r--r-- 1 system system 4096 2026-11-29 20:17 enable
+drwxr-xr-x 2 root   root      0 2026-11-29 20:20 power
+lrwxrwxrwx 1 root   root      0 2026-11-29 20:20 subsystem -> ../../../../class/timed_output
+-rw-r--r-- 1 root   root   4096 2026-11-29 20:20 uevent
+/sys/class/timed_output/vibrator/enable: 0 
+/sys/class/timed_output/vibrator/uevent: 
+# android sensor list (incl. wake-up / always-on)
+Captured at: 20:20:57.220
+Sensor Device:
+Total 16 h/w sensors, 16 running 0 disabled clients:
+0x00000001) active-count = 4; sampling_period(ms) = {160.0, 66.7, 160.0, 160.0}, selected = 66.67 ms; batching_period(ms) = {0.0, 100.0, 2000.0, 0.0}, selected = 100.00 ms
+Sensor List:
+0x00000001) K6DS3TR Accelerometer     | STM             | ver: 1 | type: android.sensor.accelerometer(1) | perm: n/a | flags: 0x00000000
+	continuous | minRate=6.25Hz | maxRate=200.00Hz | no batching | non-wakeUp | 
+0x00000002) AK09916 Magnetometer      | Asahi Kasei Microdevices | ver: 1 | type: android.sensor.magnetic_field(2) | perm: n/a | flags: 0x00000000
+	continuous | minRate=6.25Hz | maxRate=100.00Hz | no batching | non-wakeUp | 
+0x00000004) K6DS3TR Gyroscope         | STM             | ver: 1 | type: android.sensor.gyroscope(4) | perm: n/a | flags: 0x00000000
+	continuous | minRate=6.25Hz | maxRate=200.00Hz | no batching | non-wakeUp | 
+0x00000005) TMD3725 Light             | AMS, Inc.       | ver: 1 | type: android.sensor.light(5) | perm: n/a | flags: 0x00000002
+	on-change | minRate=5.00Hz | maxRate=5.00Hz | no batching | non-wakeUp | 
+0x00000006) LPS25H Barometer          | STM             | ver: 1 | type: android.sensor.pressure(6) | perm: n/a | flags: 0x00000000
+	continuous | minRate=5.56Hz | maxRate=5.56Hz | no batching | non-wakeUp | 
+0x00000008) TMD3725 Proximity         | AMS, Inc.       | ver: 1 | type: android.sensor.proximity(8) | perm: n/a | flags: 0x00000003
+	on-change | maxDelay=0us | minDelay=0us | no batching | wakeUp | 
+0x0000000e) AK09916C Magnetometer UnCalibrated | Asahi Kasei Microdevices | ver: 1 | type: android.sensor.magnetic_field_uncalibrated(14) | perm: n/a | flags: 0x00000000
+	continuous | minRate=6.25Hz | maxRate=100.00Hz | no batching | non-wakeUp | 
+0x00000010) K6DS3TR Gyroscope Uncalibrated | STM             | ver: 1 | type: android.sensor.gyroscope_uncalibrated(16) | perm: n/a | flags: 0x00000000
+	continuous | minRate=6.25Hz | maxRate=200.00Hz | no batching | non-wakeUp | 
+0x00000011) Samsung Significant Motion | Samsung Inc.    | ver: 2 | type: android.sensor.significant_motion(17) | perm: n/a | flags: 0x00000005
+	one-shot | maxDelay=0us | minDelay=-1us | no batching | wakeUp | 
+0x00000012) Samsung Step Detector     | Samsung Inc.    | ver: 1 | type: android.sensor.step_detector(18) | perm: android.permission.ACTIVITY_RECOGNITION | flags: 0x00000006
+	special-trigger | maxDelay=0us | minDelay=0us | no batching | non-wakeUp | 
+0x00000013) Samsung Step Counter      | Samsung Inc.    | ver: 1 | type: android.sensor.step_counter(19) | perm: android.permission.ACTIVITY_RECOGNITION | flags: 0x00000002
+	on-change | maxDelay=0us | minDelay=0us | no batching | non-wakeUp | 
+0x00000016) Samsung Tilt Detector     | Samsung Inc.    | ver: 1 | type: android.sensor.tilt_detector(22) | perm: n/a | flags: 0x00000007
+	special-trigger | maxDelay=0us | minDelay=0us | no batching | wakeUp | 
+0x00000019) Samsung Pick Up Gesture   | Samsung Inc.    | ver: 1 | type: android.sensor.pick_up_gesture(25) | perm: n/a | flags: 0x00000005
+	one-shot | maxDelay=0us | minDelay=-1us | no batching | wakeUp | 
+0x0000001f) Interrupt Gyroscope       | Samsung Inc.    | ver: 1 | type: com.samsung.sensor.interrupt_gyro(65579) | perm: n/a | flags: 0x00000002
+	on-change | minRate=50.00Hz | maxRate=50.00Hz | no batching | non-wakeUp | 
+0x00000020) SContext                  | Samsung         | ver: 1 | type: com.samsung.sensor.sensorhubs(65586) | perm: n/a | flags: 0x00000006
+	special-trigger | minRate=50.00Hz | minDelay=0us | no batching | non-wakeUp | 
+0x00000022) TMD3725 Light CCT         | AMS, Inc.       | ver: 1 | type: com.samsung.sensor.light_cct(65587) | perm: n/a | flags: 0x00000000
+	continuous | minRate=5.00Hz | maxRate=5.00Hz | no batching | non-wakeUp | 
+0x5f636779) Corrected Gyroscope Sensor | AOSP            | ver: 1 | type: android.sensor.gyroscope(4) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=200.00Hz | no batching | non-wakeUp | 
+0x5f676172) Game Rotation Vector Sensor | AOSP            | ver: 3 | type: android.sensor.game_rotation_vector(15) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=200.00Hz | no batching | non-wakeUp | 
+0x5f676273) Gyroscope Bias (debug)    | AOSP            | ver: 1 | type: android.sensor.accelerometer(1) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=200.00Hz | no batching | non-wakeUp | 
+0x5f67656f) GeoMag Rotation Vector Sensor | AOSP            | ver: 3 | type: android.sensor.geomagnetic_rotation_vector(20) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=200.00Hz | no batching | non-wakeUp | 
+0x5f677276) Gravity Sensor            | AOSP            | ver: 3 | type: android.sensor.gravity(9) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=200.00Hz | no batching | non-wakeUp | 
+0x5f6c696e) Linear Acceleration Sensor | AOSP            | ver: 3 | type: android.sensor.linear_acceleration(10) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=200.00Hz | no batching | non-wakeUp | 
+0x5f726f76) Rotation Vector Sensor    | AOSP            | ver: 3 | type: android.sensor.rotation_vector(11) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=200.00Hz | no batching | non-wakeUp | 
+0x5f797072) Orientation Sensor        | AOSP            | ver: 1 | type: android.sensor.orientation(3) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=200.00Hz | no batching | non-wakeUp | 
+Fusion States:
+9-axis fusion disabled (0 clients), gyro-rate= 200.00Hz, q=< 0, 0, 0, 0 > (0), b=< 0, 0, 0 >
+game fusion(no mag) disabled (0 clients), gyro-rate= 200.00Hz, q=< 0, 0, 0, 0 > (0), b=< 0, 0, 0 >
+geomag fusion (no gyro) disabled (0 clients), gyro-rate= 200.00Hz, q=< 0, 0, 0, 0 > (0), b=< 0, 0, 0 >
+Recent Sensor events:
+TMD3725 Light: last 50 events
+	 1 (ts=384.834329994, wall=20:16:34.844) 3.00, 0.00, 0.00, 
+	 2 (ts=385.013023648, wall=20:16:35.023) 3.00, 0.00, 0.00, 
+	 3 (ts=385.195351879, wall=20:16:35.205) 3.00, 0.00, 0.00, 
+	 4 (ts=385.374222878, wall=20:16:35.384) 3.00, 0.00, 0.00, 
+	 5 (ts=385.557094878, wall=20:16:35.568) 3.00, 0.00, 0.00, 
+	 6 (ts=385.737203147, wall=20:16:35.748) 3.00, 0.00, 0.00, 
+	 7 (ts=385.917550224, wall=20:16:35.927) 3.00, 0.00, 0.00, 
+	 8 (ts=386.097210147, wall=20:16:36.108) 4.00, 0.00, 0.00, 
+	 9 (ts=386.277176301, wall=20:16:36.288) 3.00, 0.00, 0.00, 
+	10 (ts=386.459143685, wall=20:16:36.470) 3.00, 0.00, 0.00, 
+	11 (ts=386.639284416, wall=20:16:36.650) 4.00, 0.00, 0.00, 
+	12 (ts=386.817242031, wall=20:16:36.827) 3.00, 0.00, 0.00, 
+	13 (ts=386.999622916, wall=20:16:37.010) 4.00, 0.00, 0.00, 
+	14 (ts=387.180367069, wall=20:16:37.190) 3.00, 0.00, 0.00, 
+	15 (ts=387.360376839, wall=20:16:37.370) 3.00, 0.00, 0.00, 
+	16 (ts=387.542236646, wall=20:16:37.552) 3.00, 0.00, 0.00, 
+	17 (ts=387.720588761, wall=20:16:37.731) 3.00, 0.00, 0.00, 
+	18 (ts=387.902837415, wall=20:16:37.913) 3.00, 0.00, 0.00, 
+	19 (ts=388.084182953, wall=20:16:38.093) 3.00, 0.00, 0.00, 
+	20 (ts=388.265094453, wall=20:16:38.275) 3.00, 0.00, 0.00, 
+	21 (ts=388.446277453, wall=20:16:38.456) 3.00, 0.00, 0.00, 
+	22 (ts=388.627101992, wall=20:16:38.637) 3.00, 0.00, 0.00, 
+	23 (ts=388.807104607, wall=20:16:38.818) 3.00, 0.00, 0.00, 
+	24 (ts=388.987021107, wall=20:16:38.998) 3.00, 0.00, 0.00, 
+	25 (ts=389.169229568, wall=20:16:39.179) 3.00, 0.00, 0.00, 
+	26 (ts=389.349198183, wall=20:16:39.359) 3.00, 0.00, 0.00, 
+	27 (ts=389.529125414, wall=20:16:39.539) 3.00, 0.00, 0.00, 
+	28 (ts=389.709290683, wall=20:16:39.719) 3.00, 0.00, 0.00, 
+	29 (ts=389.889952068, wall=20:16:39.899) 3.00, 0.00, 0.00, 
+	30 (ts=390.071194914, wall=20:16:40.081) 3.00, 0.00, 0.00, 
+	31 (ts=390.251143452, wall=20:16:40.261) 3.00, 0.00, 0.00, 
+	32 (ts=390.432153836, wall=20:16:40.442) 3.00, 0.00, 0.00, 
+	33 (ts=390.611475413, wall=20:16:40.622) 3.00, 0.00, 0.00, 
+	34 (ts=390.789299605, wall=20:16:40.798) 3.00, 0.00, 0.00, 
+	35 (ts=390.972008759, wall=20:16:40.981) 3.00, 0.00, 0.00, 
+	36 (ts=391.153134528, wall=20:16:41.163) 3.00, 0.00, 0.00, 
+	37 (ts=391.333076682, wall=20:16:41.343) 3.00, 0.00, 0.00, 
+	38 (ts=391.513116566, wall=20:16:41.523) 3.00, 0.00, 0.00, 
+	39 (ts=391.691690759, wall=20:16:41.702) 3.00, 0.00, 0.00, 
+	40 (ts=391.873202989, wall=20:16:41.882) 3.00, 0.00, 0.00, 
+	41 (ts=392.054219258, wall=20:16:42.064) 3.00, 0.00, 0.00, 
+	42 (ts=392.233266989, wall=20:16:42.242) 3.00, 0.00, 0.00, 
+	43 (ts=392.416053758, wall=20:16:42.426) 3.00, 0.00, 0.00, 
+	44 (ts=392.597310027, wall=20:16:42.607) 3.00, 0.00, 0.00, 
+	45 (ts=392.774628719, wall=20:16:42.783) 3.00, 0.00, 0.00, 
+	46 (ts=392.958128181, wall=20:16:42.967) 3.00, 0.00, 0.00, 
+	47 (ts=393.136348911, wall=20:16:43.145) 3.00, 0.00, 0.00, 
+	48 (ts=393.316368027, wall=20:16:43.326) 3.00, 0.00, 0.00, 
+	49 (ts=393.496489488, wall=20:16:43.506) 3.00, 0.00, 0.00, 
+	50 (ts=393.678360026, wall=20:16:43.688) 3.00, 0.00, 0.00, 
+K6DS3TR Accelerometer: last 50 events
+	 1 (ts=644.213881925, wall=20:20:54.222) 0.11, -0.48, 9.75, 
+	 2 (ts=644.273878925, wall=20:20:54.283) 0.15, -0.49, 9.75, 
+	 3 (ts=644.333817925, wall=20:20:54.342) 0.14, -0.49, 9.75, 
+	 4 (ts=644.393875925, wall=20:20:54.402) 0.16, -0.59, 9.69, 
+	 5 (ts=644.453873925, wall=20:20:54.463) 0.10, -0.56, 9.72, 
+	 6 (ts=644.513870925, wall=20:20:54.523) 0.14, -0.51, 9.71, 
+	 7 (ts=644.574844925, wall=20:20:54.585) 0.15, -0.51, 9.73, 
+	 8 (ts=644.634841925, wall=20:20:54.645) 0.13, -0.49, 9.74, 
+	 9 (ts=644.695876925, wall=20:20:54.706) 0.16, -0.51, 9.75, 
+	10 (ts=644.755874925, wall=20:20:54.765) 0.15, -0.51, 9.76, 
+	11 (ts=644.815688925, wall=20:20:54.852) 0.13, -0.50, 9.72, 
+	12 (ts=644.875869925, wall=20:20:54.885) 0.14, -0.50, 9.74, 
+	13 (ts=644.935866925, wall=20:20:54.945) 0.15, -0.52, 9.73, 
+	14 (ts=644.995863925, wall=20:20:55.005) 0.16, -0.52, 9.72, 
+	15 (ts=645.055861925, wall=20:20:55.065) 0.13, -0.50, 9.74, 
+	16 (ts=645.115858925, wall=20:20:55.124) 0.15, -0.51, 9.74, 
+	17 (ts=645.175734925, wall=20:20:55.187) 0.15, -0.49, 9.75, 
+	18 (ts=645.236830925, wall=20:20:55.246) 0.13, -0.49, 9.74, 
+	19 (ts=645.296830925, wall=20:20:55.307) 0.13, -0.48, 9.73, 
+	20 (ts=645.357865925, wall=20:20:55.367) 0.14, -0.50, 9.76, 
+	21 (ts=645.458878925, wall=20:20:55.468) 0.14, -0.49, 9.75, 
+	22 (ts=645.518875925, wall=20:20:55.527) 0.12, -0.49, 9.73, 
+	23 (ts=645.578773539, wall=20:20:55.587) 0.16, -0.50, 9.76, 
+	24 (ts=645.638771539, wall=20:20:55.647) 0.15, -0.49, 9.75, 
+	25 (ts=645.698707539, wall=20:20:55.707) 0.12, -0.51, 9.75, 
+	26 (ts=645.758644539, wall=20:20:55.770) 0.15, -0.48, 9.75, 
+	27 (ts=645.818763539, wall=20:20:55.828) 0.14, -0.49, 9.75, 
+	28 (ts=645.878760539, wall=20:20:55.887) 0.12, -0.48, 9.74, 
+	29 (ts=645.938697539, wall=20:20:55.947) 0.16, -0.50, 9.75, 
+	30 (ts=645.998755539, wall=20:20:56.007) 0.16, -0.49, 9.75, 
+	31 (ts=646.058692539, wall=20:20:56.067) 0.14, -0.48, 9.75, 
+	32 (ts=646.119788539, wall=20:20:56.128) 0.15, -0.51, 9.73, 
+	33 (ts=646.179778884, wall=20:20:56.188) 0.15, -0.51, 9.74, 
+	34 (ts=646.239775884, wall=20:20:56.248) 0.14, -0.49, 9.74, 
+	35 (ts=646.299653884, wall=20:20:56.308) 0.15, -0.51, 9.73, 
+	36 (ts=646.359773884, wall=20:20:56.368) 0.14, -0.49, 9.73, 
+	37 (ts=646.419770884, wall=20:20:56.428) 0.14, -0.49, 9.73, 
+	38 (ts=646.479768884, wall=20:20:56.488) 0.13, -0.48, 9.74, 
+	39 (ts=646.539704884, wall=20:20:56.548) 0.15, -0.49, 9.74, 
+	40 (ts=646.600739884, wall=20:20:56.609) 0.14, -0.49, 9.75, 
+# android vibrator
+VibratorManagerService:
+  VibrationSettings:
+    vibrateOn = true
+    vibrateInputDevices = false
+    batterySaverMode = false
+    ringerMode = normal
+    onWirelessCharger = false
+    processStateCache size = 40
+    VibrationIntensities:
+      UNKNOWN = MEDIUM, default: MEDIUM
+      ALARM = MEDIUM, default: MEDIUM
+      TOUCH = MEDIUM, default: MEDIUM
+      MEDIA = MEDIUM, default: MEDIUM
+      RINGTONE = MEDIUM, default: MEDIUM
+      PHYSICAL_EMULATION = MEDIUM, default: MEDIUM
+      NOTIFICATION = MEDIUM, default: MEDIUM
+      HARDWARE_FEEDBACK = MEDIUM, default: MEDIUM
+      COMMUNICATION_REQUEST = MEDIUM, default: MEDIUM
+      ACCESSIBILITY = MEDIUM, default: MEDIUM
+      IME = MEDIUM, default: MEDIUM
+    VibrationConfig:
+      ignoreVibrationsOnWirelessCharger = false
+      defaultVibrationAmplitude = 255
+      hapticChannelMaxAmplitude = 0.0
+      rampStepDurationMs = 5
+      rampDownDurationMs = 0
+      requestVibrationParamsForUsages = [ALARM, RINGTONE, NOTIFICATION, COMMUNICATION_REQUEST]
+      requestVibrationParamsTimeoutMs = 50
+  
+  VibrationScaler:
+    ScaleLevels:
+      VERY_LOW = 0.6
+      LOW = 0.8
+      NONE = 1.0
+      HIGH = 1.2
+      VERY_HIGH = 1.4
+    AdaptiveHapticsScales:
+  
+  Vibrators:
+    Vibrator (id=0):
+      currentState = IDLE
+      currentAmplitude = 0.0
+      vibratorInfoLoadSuccessful = true
+      vibratorStateListener size = 0
+      VibratorInfo:
+        id = 0
+        capabilities = [ON_CALLBACK, PERFORM_CALLBACK]
+        capabilitiesFlags = 11
+        supportedEffects = [CLICK, TICK, TEXTURE_TICK]
+        supportedPrimitives = []
+        supportedBraking = []
+        primitiveDelayMax = 0
+        compositionSizeMax = 0
+        pwlePrimitiveDurationMax = 0
+        pwleSizeMax = 0
+        q-factor = NaN
+        frequencyProfileLegacy = FrequencyProfileLegacy{mFrequencyRange=null, mMinFrequency=NaN, mResonantFrequency=NaN, mFrequencyResolution=NaN, mMaxAmplitudes count=0}
+        frequencyProfile = FrequencyProfile{mResonantFrequency=NaN, mFrequenciesHz=null, mOutputAccelerationsGs=null, mMinFrequencyHz=NaN, mMaxFrequencyHz=NaN, mMaxOutputAccelerationGs=NaN}
+        mMaxEnvelopeEffectSize = 0
+        mMinEnvelopeEffectControlPointDurationMillis = 0
+Can't find service: vibrator
+# always-on display / doze settings
+doze_always_on=null
+doze_enabled=null
+doze_pulse_on_pick_up=null
+doze_pulse_on_double_tap=null
+aod_mode=null
+null
+null
