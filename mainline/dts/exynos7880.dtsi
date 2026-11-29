@@ -744,7 +744,7 @@
 	 * CPU operating points: the vendor's ECT table (EVIDENCE 176): 449 to 1872 MHz. Voltages are the vendor's ASV values
 	 * for this chip (S-Boot's 793.75 mV at 1014 MHz pins ASV group 5/6, tables 1-3: 937.5 mV at 1482, 968.75 at 1586,
 	 * 1006 at 1690, 1050 at 1794, 1075 at 1872) plus a margin of 50-75 mV, never below 800 mV (the switch path runs
-	 * at 799.5 MHz during a relock). The steps above 1482 MHz are marked turbo-mode: cpufreq ignores them until
+	 * at 799.5 MHz during a relock). 1586 and 1690 MHz are normal steps (default cap 1690 MHz, tested stable, EVIDENCE 186); 1794 and 1872 MHz are marked turbo-mode: cpufreq ignores them until
 	 * /sys/devices/system/cpu/cpufreq/boost is set to 1, because there is no thermal driver yet (stop criteria while
 	 * testing: battery temperature above 60 C). S-Boot leaves both clusters at 1014 MHz / 800 mV (EVIDENCE 124, 126).
 	 */
@@ -774,13 +774,11 @@
 		opp-1690000000 {
 			opp-hz = /bits/ 64 <1690000000>;
 			opp-microvolt = <1075000 1075000 1200000>;
-			turbo-mode;
 		};
 
 		opp-1586000000 {
 			opp-hz = /bits/ 64 <1586000000>;
 			opp-microvolt = <1050000 1050000 1200000>;
-			turbo-mode;
 		};
 
 		opp-1482000000 {
@@ -865,13 +863,11 @@
 		opp-1690000000 {
 			opp-hz = /bits/ 64 <1690000000>;
 			opp-microvolt = <1075000 1075000 1200000>;
-			turbo-mode;
 		};
 
 		opp-1586000000 {
 			opp-hz = /bits/ 64 <1586000000>;
 			opp-microvolt = <1050000 1050000 1200000>;
-			turbo-mode;
 		};
 
 		opp-1482000000 {
