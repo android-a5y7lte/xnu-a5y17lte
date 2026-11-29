@@ -1,0 +1,99 @@
+From 3c12305d488b85c32143d6cc5b0a2dcbdb1149be Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Sun, 29 Nov 2026 23:49:12 +0200
+Subject: [PATCH] media: s5p-mfc: use a memory-region pool for single-port
+ variants without an IOMMU
+
+The MFC addresses its buffers relative to the firmware base and cannot
+reach anything below it. In the non-IOMMU single-port configuration the
+firmware block is taken from the default CMA area at probe time, but the
+vb2 buffers can later land in holes below it (VP8, VP9 and MPEG-4 streams
+then fail at the sequence header with a firmware error, while H.264 and
+HEVC happened to work). With a "memory-region" property the device now
+takes all its DMA memory from that pool, the first allocation being the
+lowest one.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../media/platform/samsung/s5p-mfc/s5p_mfc.c  | 29 +++++++++++++++++--
+ .../platform/samsung/s5p-mfc/s5p_mfc_common.h |  1 +
+ 2 files changed, 28 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc.c b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc.c
+index 32eb402d4..eb1f324d5 100644
+--- a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc.c
++++ b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc.c
+@@ -1226,9 +1226,23 @@ static int s5p_mfc_configure_common_memory(struct s5p_mfc_dev *mfc_dev)
+ 	if (mfc_mem_size)
+ 		mem_size = memparse(mfc_mem_size, NULL);
+ 
++	/*
++	 * The MFC addresses its buffers relative to the firmware base (the start of the block
++	 * allocated below) and cannot reach anything under it. Without an IOMMU, a "memory-region"
++	 * pool of the device makes sure that the first allocation, this block, is the lowest one and
++	 * that all the buffers of the device come from the same pool, above it.
++	 */
++	if (!exynos_is_iommu_available(dev) && of_property_present(dev->of_node, "memory-region")) {
++		int ret = of_reserved_mem_device_init(dev);
++
++		if (ret)
++			return dev_err_probe(dev, ret, "failed to use the memory-region pool\n");
++		mfc_dev->reserved_pool = true;
++	}
++
+ 	mfc_dev->mem_bitmap = bitmap_zalloc(mem_size >> PAGE_SHIFT, GFP_KERNEL);
+ 	if (!mfc_dev->mem_bitmap)
+-		return -ENOMEM;
++		goto err_release;
+ 
+ 	mfc_dev->mem_virt = dma_alloc_coherent(dev, mem_size,
+ 					       &mfc_dev->mem_base, GFP_KERNEL);
+@@ -1236,7 +1250,7 @@ static int s5p_mfc_configure_common_memory(struct s5p_mfc_dev *mfc_dev)
+ 		bitmap_free(mfc_dev->mem_bitmap);
+ 		dev_err(dev, "failed to preallocate %ld MiB for the firmware and context buffers\n",
+ 			(mem_size / SZ_1M));
+-		return -ENOMEM;
++		goto err_release;
+ 	}
+ 	mfc_dev->mem_size = mem_size;
+ 	mfc_dev->dma_base[BANK_L_CTX] = mfc_dev->mem_base;
+@@ -1264,6 +1278,13 @@ static int s5p_mfc_configure_common_memory(struct s5p_mfc_dev *mfc_dev)
+ 		 (mem_size / SZ_1M));
+ 
+ 	return 0;
++
++err_release:
++	if (mfc_dev->reserved_pool) {
++		of_reserved_mem_device_release(dev);
++		mfc_dev->reserved_pool = false;
++	}
++	return -ENOMEM;
+ }
+ 
+ static void s5p_mfc_unconfigure_common_memory(struct s5p_mfc_dev *mfc_dev)
+@@ -1274,6 +1295,10 @@ static void s5p_mfc_unconfigure_common_memory(struct s5p_mfc_dev *mfc_dev)
+ 			  mfc_dev->mem_base);
+ 	bitmap_free(mfc_dev->mem_bitmap);
+ 	vb2_dma_contig_clear_max_seg_size(dev);
++	if (mfc_dev->reserved_pool) {
++		of_reserved_mem_device_release(dev);
++		mfc_dev->reserved_pool = false;
++	}
+ }
+ 
+ static int s5p_mfc_configure_dma_memory(struct s5p_mfc_dev *mfc_dev)
+diff --git a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_common.h b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_common.h
+index 58dc17680..4a14616d2 100644
+--- a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_common.h
++++ b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_common.h
+@@ -327,6 +327,7 @@ struct s5p_mfc_dev {
+ 	size_t mem_size;
+ 	dma_addr_t mem_base;
+ 	unsigned long *mem_bitmap;
++	bool reserved_pool;		/* memory taken from the "memory-region" pool of the device */
+ 	void *mem_virt;
+ 	dma_addr_t dma_base[BANK_CTX_NUM];
+ 	unsigned long hw_lock;
+-- 
+2.43.0
+

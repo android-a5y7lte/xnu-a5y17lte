@@ -267,6 +267,17 @@
 			linux,cma-default;
 		};
 
+		/*
+		 * MFC pool (EVIDENCE 197): the MFC cannot address anything below its firmware block, so the device takes the firmware
+		 * block and all its buffers from this pool (the first allocation is the lowest). Low RAM bank, between the TIMA
+		 * region and the default CMA; 144 MiB.
+		 */
+		mfc_pool: mfc@53000000 {
+			compatible = "shared-dma-pool";
+			reg = <0x0 0x53000000 0x9000000>;
+			reusable;
+		};
+
 		/* [D] extra_info */
 		extra-info@45fff000 {
 			reg = <0x0 0x45fff000 0x1000>;

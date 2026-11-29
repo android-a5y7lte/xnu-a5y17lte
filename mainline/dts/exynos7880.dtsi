@@ -704,6 +704,7 @@
 			interrupts = <GIC_SPI 354 IRQ_TYPE_LEVEL_HIGH>;
 			clocks = <&clk_mfc>;
 			clock-names = "mfc";
+			memory-region = <&mfc_pool>;
 		};
 
 		cmu_g3d: clock-controller@11460000 {

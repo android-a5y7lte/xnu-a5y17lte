@@ -89,6 +89,7 @@ source="
 	0053-clk-samsung-exynos7870-G3D-PLL-rate-table-and-rate-p.patch
 	0054-clk-samsung-exynos7870-CPU-PLL-rates-for-1586-1690-1.patch
 	0055-clk-samsung-exynos7870-pass-G3D-rate-changes-through.patch
+	0056-media-s5p-mfc-use-a-memory-region-pool-for-single-po.patch
 	exynos7880.dtsi
 	exynos7880-pinctrl.dtsi
 	exynos7880-a5y17lte.dts
