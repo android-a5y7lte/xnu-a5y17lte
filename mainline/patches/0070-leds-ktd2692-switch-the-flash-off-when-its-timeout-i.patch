@@ -1,0 +1,99 @@
+From 2dbaf5ed12c3a1028bfd414cd23b5c6b9e14557e Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Tue, 1 Dec 2026 00:06:25 +0200
+Subject: [PATCH] leds: ktd2692: switch the flash off when its timeout is over
+
+A flash strobe only sent the flash mode command and relied on the chip
+ending the flash by itself. On the Galaxy A5 (2017) the LED stayed on
+after a strobe from Megapixels (libmegapixels writes 1 to flash_strobe
+and never writes 0), which heats the LED and drains the battery. Send
+the disable command from a delayed work when the flash timeout is over
+(500 ms if none is set) and cancel it when the strobe is switched off by
+hand.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/leds/flash/leds-ktd2692.c | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
+diff --git a/drivers/leds/flash/leds-ktd2692.c b/drivers/leds/flash/leds-ktd2692.c
+index 69e491318..f135d0ce5 100644
+--- a/drivers/leds/flash/leds-ktd2692.c
++++ b/drivers/leds/flash/leds-ktd2692.c
+@@ -16,6 +16,7 @@
+ #include <linux/of.h>
+ #include <linux/platform_device.h>
+ #include <linux/regulator/consumer.h>
++#include <linux/workqueue.h>
+ 
+ /* Value related the movie mode */
+ #define KTD2692_MOVIE_MODE_CURRENT_LEVELS	16
+@@ -81,6 +82,9 @@ struct ktd2692_context {
+ 
+ 	struct gpio_desc *aux_gpio;
+ 
++	/* switches the flash off when its timeout is over, see ktd2692_led_flash_strobe_set() */
++	struct delayed_work off_work;
++
+ 	/* flash current as a percentage of the chip's full scale (set by the Rset resistor) */
+ 	u32 flash_current_percent;
+ 
+@@ -117,6 +121,18 @@ static int ktd2692_led_brightness_set(struct led_classdev *led_cdev,
+ 	return 0;
+ }
+ 
++static void ktd2692_flash_off_work(struct work_struct *work)
++{
++	struct ktd2692_context *led = container_of(to_delayed_work(work),
++						   struct ktd2692_context, off_work);
++
++	mutex_lock(&led->lock);
++	led->mode = KTD2692_MODE_DISABLE;
++	gpiod_direction_output(led->aux_gpio, 0);
++	expresswire_write_u8(&led->props, led->mode | KTD2692_REG_MODE_BASE);
++	mutex_unlock(&led->lock);
++}
++
+ static int ktd2692_led_flash_strobe_set(struct led_classdev_flash *fled_cdev,
+ 					bool state)
+ {
+@@ -124,6 +140,8 @@ static int ktd2692_led_flash_strobe_set(struct led_classdev_flash *fled_cdev,
+ 	struct led_flash_setting *timeout = &fled_cdev->timeout;
+ 	u32 flash_tm_reg;
+ 
++	cancel_delayed_work_sync(&led->off_work);
++
+ 	mutex_lock(&led->lock);
+ 
+ 	if (state) {
+@@ -133,6 +151,11 @@ static int ktd2692_led_flash_strobe_set(struct led_classdev_flash *fled_cdev,
+ 
+ 		led->mode = KTD2692_MODE_FLASH;
+ 		gpiod_direction_output(led->aux_gpio, 1);
++		/*
++		 * On the Galaxy A5 (2017) the chip did not end the flash by itself and the LED stayed
++		 * on after a strobe: send the disable command when the flash timeout is over.
++		 */
++		schedule_delayed_work(&led->off_work, usecs_to_jiffies(timeout->val ?: 500000));
+ 	} else {
+ 		led->mode = KTD2692_MODE_DISABLE;
+ 		gpiod_direction_output(led->aux_gpio, 0);
+@@ -318,6 +341,7 @@ static int ktd2692_probe(struct platform_device *pdev)
+ 	led_cdev->flags |= LED_CORE_SUSPENDRESUME | LED_DEV_CAP_FLASH;
+ 
+ 	mutex_init(&led->lock);
++	INIT_DELAYED_WORK(&led->off_work, ktd2692_flash_off_work);
+ 
+ 	platform_set_drvdata(pdev, led);
+ 
+@@ -337,6 +361,7 @@ static void ktd2692_remove(struct platform_device *pdev)
+ {
+ 	struct ktd2692_context *led = platform_get_drvdata(pdev);
+ 
++	cancel_delayed_work_sync(&led->off_work);
+ 	led_classdev_flash_unregister(&led->fled_cdev);
+ 
+ 	mutex_destroy(&led->lock);
+-- 
+2.43.0
+
