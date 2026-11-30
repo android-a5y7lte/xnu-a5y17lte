@@ -1,2 +1,4 @@
-# seconds without a USB host before the input limit goes up
-charge_wait=4
+# auto = raise for a wall charger only (no USB host seen), usb = never raise, wall = raise whenever the input is online
+charge_mode=auto
+# seconds without any sign of a USB host before the input limit goes up
+charge_wait=6
