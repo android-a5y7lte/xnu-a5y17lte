@@ -1,0 +1,10 @@
+  mWakefulness=Dozing
+  mWakefulnessChanging=false
+  mScreenBrightnessBoostInProgress=false
+  mScreenBrightnessMinimum=0.0
+  mScreenBrightnessMaximum=1.0
+  mScreenBrightnessDefault=0.39763778
+  DOZE_WAKE_LOCK                    'dream:doze' ACQ=-2s194ms (uid=1000 pid=3748)
+Display Power: com.android.server.power.PowerManagerService$1@2490f17
+    enable_quick_doze=true
+    enable_quick_doze=true

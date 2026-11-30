@@ -1,0 +1,4 @@
+brightness: 127
+actual_brightness: 183
+max_brightness: 365
+bl_power: 0
