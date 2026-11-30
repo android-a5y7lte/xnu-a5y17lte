@@ -1,0 +1,70 @@
+From b456a0bca0682bbd2a501d53a8ac3b7925588c6c Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Mon, 30 Nov 2026 22:02:06 +0200
+Subject: [PATCH 63/63] media: i2c: s5k3p8: switch the PDAF tail and the BPC
+ off on the rear sensor
+
+The vendor driver writes a short "PDAF/TAIL/BPC disable" sequence after
+the mode table of the phase detection sensor (0x3059 = 0, the indirect
+word 0x2000:0x19e0 = 1, 0x30e2 = 0, 0x0b0e = 0). Without it the rear
+sensor of the Galaxy A5 (2017) sends its tail virtual channel data in
+the picture: the captured frames were noise in horizontal bands and
+about 3 % longer than the image. With the sequence applied the stream
+has the size of the frame and the exposure and gain controls change the
+picture like on the front sensor.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/media/i2c/s5k3p8.c | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/drivers/media/i2c/s5k3p8.c b/drivers/media/i2c/s5k3p8.c
+index b0536ec67..e5a37fab5 100644
+--- a/drivers/media/i2c/s5k3p8.c
++++ b/drivers/media/i2c/s5k3p8.c
+@@ -99,6 +99,7 @@ struct s5k3p8 {
+ 	struct v4l2_ctrl *pixel_rate;
+ 	struct dentry *debugfs;
+ 
++	bool pdaf;
+ 	const struct s5k3p8_reg *global_regs;
+ 	unsigned int num_global_regs;
+ 	const struct s5k3p8_reg *mode_regs;
+@@ -250,6 +251,26 @@ static int s5k3p8_enable_streams(struct v4l2_subdev *sd, struct v4l2_subdev_stat
+ 	if (ret)
+ 		goto err_put;
+ 
++	if (s->pdaf) {
++		/*
++		 * The vendor driver switches the phase detection data, the tail virtual
++		 * channel and the bad pixel correction off after the mode table
++		 * ("PDAF/TAIL/BPC disable"): with the tail on, its lines are mixed
++		 * into the picture.
++		 */
++		cci_write(s->regmap, S5K3P8_REG_PAGE, 0x4000, &ret);
++		cci_write(s->regmap, CCI_REG8(0x3059), 0x00, &ret);
++		cci_write(s->regmap, CCI_REG16(0x6028), 0x2000, &ret);
++		cci_write(s->regmap, CCI_REG16(0x602a), 0x19e0, &ret);
++		cci_write(s->regmap, CCI_REG16(0x6f12), 0x0001, &ret);
++		cci_write(s->regmap, S5K3P8_REG_PAGE, 0x4000, &ret);
++		cci_write(s->regmap, CCI_REG16(0x30e2), 0x0000, &ret);
++		cci_write(s->regmap, S5K3P8_REG_PAGE, 0x4000, &ret);
++		cci_write(s->regmap, CCI_REG8(0x0b0e), 0x00, &ret);
++		if (ret)
++			goto err_put;
++	}
++
+ 	/* the exposure and gain controls (the state lock is the control lock) */
+ 	ret = __v4l2_ctrl_handler_setup(&s->ctrl_handler);
+ 	if (ret)
+@@ -565,6 +586,7 @@ static int s5k3p8_probe(struct i2c_client *client)
+ 
+ 	/* the rear sensor has phase detection (setfile B), the front one has not (setfile A) */
+ 	if (of_property_read_bool(dev->of_node, "samsung,pdaf")) {
++		s->pdaf = true;
+ 		s->global_regs = s5k3p8_b_global;
+ 		s->num_global_regs = ARRAY_SIZE(s5k3p8_b_global);
+ 		s->mode_regs = s5k3p8_b_2312x1732_30;
+-- 
+2.43.0
+

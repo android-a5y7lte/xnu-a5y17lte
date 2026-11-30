@@ -72,6 +72,7 @@ source="
 	a5y17lte.gschema.override
 	a5y17lte-firefox.desktop
 	a5y17lte-epiphany.desktop
+	a5y17lte-megapixels-launcher.desktop
 	a5y17lte-megapixels.conf
 	a5y17lte-thermal
 	a5y17lte-thermal.initd
@@ -111,6 +112,8 @@ package() {
 	install -Dm644 "$srcdir"/a5y17lte-firefox.desktop "$pkgdir"/usr/share/a5y17lte/xdg/applications/org.mozilla.firefox-esr.desktop
 	# a5-phosh-session sets GSK_RENDERER=cairo for all GTK4 clients (EVIDENCE 217); Epiphany keeps the GL renderer (cairo broke its YouTube player)
 	install -Dm644 "$srcdir"/a5y17lte-epiphany.desktop "$pkgdir"/usr/share/a5y17lte/xdg/applications/org.gnome.Epiphany.desktop
+	# Megapixels' GL preview logged "No EGL configuration available" under GSK_RENDERER=cairo (EVIDENCE 227): same treatment as Epiphany
+	install -Dm644 "$srcdir"/a5y17lte-megapixels-launcher.desktop "$pkgdir"/usr/share/a5y17lte/xdg/applications/me.gapixels.Megapixels.desktop
 	# wallpaper (green mountains from the Yoga Tab 3, EVIDENCE 108) as the default background and lock screen
 	install -Dm644 "$srcdir"/a5y17lte-wallpaper.png "$pkgdir"/usr/share/backgrounds/a5-custom/yt3-wallpaper.png
 	# libmegapixels: both S5K3P8 cameras through the CSIS capture nodes (EVIDENCE 172)

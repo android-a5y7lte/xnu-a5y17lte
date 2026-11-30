@@ -1,0 +1,46 @@
+From c14cf506324f46328a25e0e853143b3ed4810b4d Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Mon, 30 Nov 2026 22:02:06 +0200
+Subject: [PATCH 62/63] media: exynos7880-csis: size the capture buffers
+ exactly to one frame
+
+The capture buffers were allocated with a margin (the frame size plus
+1/16 and 4 KiB) for the rear sensor's PDAF tail, and every completed
+frame reported that whole size as its payload. Applications that check
+the buffer geometry, for example Megapixels (libmegapixels asserts that
+bytesused equals bytesperline * height and equals the buffer length),
+abort on the first frame.
+
+A frame is bytesperline * height bytes, so use exactly that as sizeimage.
+The DMA allocation is page aligned and the receiver writes only a short
+trailer after the frame, which fits in the slack of the last page. The
+PDAF tail that needed the margin is switched off in the sensor driver by
+the next patch.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../platform/samsung/exynos7880-csis/exynos7880-csis.c     | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c b/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
+index 0206f72cf..111162691 100644
+--- a/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
++++ b/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
+@@ -216,10 +216,11 @@ static void csis_fill_pix(struct csis *c, unsigned int w, unsigned int h, u32 fo
+ 	/* 10 bit pixels in 16 bit words; the DMA stride is HRESOL * 2 */
+ 	p->bytesperline = w * 2;
+ 	/*
+-	 * The rear sensor (PDAF tail enabled) delivers about 3 % more data than the
+-	 * image, and the DMA does not stop at the buffer size: keep a margin of 1/16.
++	 * One frame is exactly bytesperline * height: applications such as Megapixels require the
++	 * buffer length to equal the payload. The DMA allocation is page aligned; the small
++	 * trailer the receiver writes after the frame fits in that slack.
+ 	 */
+-	p->sizeimage = ALIGN(w * h * 2 + w * h / 8 + 4096, PAGE_SIZE);
++	p->sizeimage = p->bytesperline * h;
+ }
+ 
+ /* ---- hardware ---- */
+-- 
+2.43.0
+
