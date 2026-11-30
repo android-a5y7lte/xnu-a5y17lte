@@ -3,3 +3,4 @@
 #   pixman = everything in software (the fallback if the GPU session misbehaves)
 # Change it over ssh and restart the session: rm -f /run/greetd.run; rc-service greetd restart
 RENDERER=gles2
+#   GSK_RENDERER=cairo  = GTK4 apps draw on the CPU (default: GskGLRenderer faults the Mali, EVIDENCE 217); set GSK_RENDERER=ngl to try the GL renderer

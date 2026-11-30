@@ -16,6 +16,11 @@ export WLR_RENDERER_ALLOW_SOFTWARE=1
 if [ "$RENDERER" = gles2 ]; then
 	export WLR_RENDERER=gles2
 	export WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128
+	# GTK4 clients draw with cairo on the CPU: GskGLRenderer faults the Mali-T830 (js fault INSTR_INVALID_ENC, flicker in
+	# Settings/Software, EVIDENCE 217). phoc itself stays on the GPU. Everything D-Bus starts inherits it. Override in session.conf.
+	GSK_RENDERER=cairo
+	[ -r /etc/a5y17lte/session.conf ] && . /etc/a5y17lte/session.conf
+	export GSK_RENDERER
 else
 	export WLR_RENDERER=pixman
 	export GSK_RENDERER=cairo

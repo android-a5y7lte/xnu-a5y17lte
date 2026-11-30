@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=org.gnome.Software
-Exec=/usr/bin/env GSK_RENDERER=cairo /usr/bin/gnome-software --gapplication-service

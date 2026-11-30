@@ -70,8 +70,6 @@ source="
 	a5y17lte-wallpaper.png
 	a5y17lte.gschema.override
 	a5y17lte-firefox.desktop
-	a5y17lte-software.desktop
-	a5y17lte-software.service
 	a5y17lte-megapixels.conf
 	a5y17lte-thermal
 	a5y17lte-thermal.initd
@@ -109,9 +107,6 @@ package() {
 	# Firefox's own GL faults the GPU (EVIDENCE 123/125): its launcher forces software GL. Alpine packages may not use
 	# /usr/local, so the file lives in our own XDG data dir, which a5-phosh-session puts first in XDG_DATA_DIRS
 	install -Dm644 "$srcdir"/a5y17lte-firefox.desktop "$pkgdir"/usr/share/a5y17lte/xdg/applications/org.mozilla.firefox-esr.desktop
-	# GNOME Software's GskGLRenderer faults the Mali (INSTR_INVALID_ENC, EVIDENCE 217): launcher and D-Bus activation both force cairo
-	install -Dm644 "$srcdir"/a5y17lte-software.desktop "$pkgdir"/usr/share/a5y17lte/xdg/applications/org.gnome.Software.desktop
-	install -Dm644 "$srcdir"/a5y17lte-software.service "$pkgdir"/usr/share/a5y17lte/xdg/dbus-1/services/org.gnome.Software.service
 	# wallpaper (green mountains from the Yoga Tab 3, EVIDENCE 108) as the default background and lock screen
 	install -Dm644 "$srcdir"/a5y17lte-wallpaper.png "$pkgdir"/usr/share/backgrounds/a5-custom/yt3-wallpaper.png
 	# libmegapixels: both S5K3P8 cameras through the CSIS capture nodes (EVIDENCE 172)
