@@ -1,0 +1,57 @@
+From f4b1355ed35d23074ff184150bcaca7268d16ff1 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Mon, 30 Nov 2026 23:45:03 +0200
+Subject: [PATCH] media: i2c: ak7375: power the lens motor without runtime PM
+
+The driver only powers the voice coil through its runtime PM callbacks.
+A kernel without CONFIG_PM never calls them: the supplies stay off and
+the lens cannot be moved. Without CONFIG_PM, power the motor once at
+probe (the same resume function) and switch it off in remove.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/media/i2c/ak7375.c | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/drivers/media/i2c/ak7375.c b/drivers/media/i2c/ak7375.c
+index 9382accfc..aa7a781fc 100644
+--- a/drivers/media/i2c/ak7375.c
++++ b/drivers/media/i2c/ak7375.c
+@@ -189,6 +189,9 @@ static int ak7375_init_controls(struct ak7375_device *dev_vcm)
+ 	return hdl->error;
+ }
+ 
++static int __maybe_unused ak7375_vcm_suspend(struct device *dev);
++static int __maybe_unused ak7375_vcm_resume(struct device *dev);
++
+ static int ak7375_probe(struct i2c_client *client)
+ {
+ 	struct ak7375_device *ak7375_dev;
+@@ -230,6 +233,15 @@ static int ak7375_probe(struct i2c_client *client)
+ 	if (ret < 0)
+ 		goto err_cleanup;
+ 
++	if (!IS_ENABLED(CONFIG_PM)) {
++		/* no runtime PM in this kernel: power the lens motor once and keep it on */
++		ret = ak7375_vcm_resume(&client->dev);
++		if (ret) {
++			v4l2_async_unregister_subdev(&ak7375_dev->sd);
++			goto err_cleanup;
++		}
++	}
++
+ 	pm_runtime_set_active(&client->dev);
+ 	pm_runtime_enable(&client->dev);
+ 	pm_runtime_idle(&client->dev);
+@@ -251,6 +263,8 @@ static void ak7375_remove(struct i2c_client *client)
+ 	ak7375_subdev_cleanup(ak7375_dev);
+ 	pm_runtime_disable(&client->dev);
+ 	pm_runtime_set_suspended(&client->dev);
++	if (!IS_ENABLED(CONFIG_PM))
++		ak7375_vcm_suspend(&client->dev);
+ }
+ 
+ /*
+-- 
+2.43.0
+

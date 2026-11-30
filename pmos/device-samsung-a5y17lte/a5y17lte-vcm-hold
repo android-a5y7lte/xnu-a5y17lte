@@ -16,6 +16,14 @@ if dev is None:
     sys.exit(0)
 fd = os.open(dev, os.O_RDWR)
 fcntl.ioctl(fd, VIDIOC_S_CTRL, struct.pack("Ii", CID_FOCUS_ABSOLUTE, pos))
-signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))
+def done(*a):
+    # no runtime PM in this kernel: the motor stays powered, so put the lens back to infinity (0) when leaving
+    try:
+        fcntl.ioctl(fd, VIDIOC_S_CTRL, struct.pack("Ii", CID_FOCUS_ABSOLUTE, 0))
+    except OSError:
+        pass
+    sys.exit(0)
+
+signal.signal(signal.SIGTERM, done)
 while True:
     time.sleep(3600)
