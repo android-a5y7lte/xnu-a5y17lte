@@ -1,0 +1,36 @@
+From a7661a7a6fc35297eb589d7495deeec8abb983f7 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Mon, 30 Nov 2026 14:24:35 +0200
+Subject: [PATCH] media: s5p-mfc: report V4L2_FIELD_NONE from TRY_FMT/S_FMT on
+ the decoder
+
+vidioc_g_fmt() only sets pix_mp->field once the stream header has been
+parsed, and vidioc_try_fmt() (also used by S_FMT) never sets it, so a
+client that probes the formats before the first buffer sees whatever it
+passed in, typically V4L2_FIELD_ANY. GStreamer's v4l2 plugin then logs
+"Driver bug detected" from gst_v4l2_object_get_interlace_mode().
+
+The MFC only produces progressive frames, so report V4L2_FIELD_NONE.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/media/platform/samsung/s5p-mfc/s5p_mfc_dec.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_dec.c b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_dec.c
+index 0697d9500..1f171efab 100644
+--- a/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_dec.c
++++ b/drivers/media/platform/samsung/s5p-mfc/s5p_mfc_dec.c
+@@ -410,6 +410,9 @@ static int vidioc_try_fmt(struct file *file, void *priv, struct v4l2_format *f)
+ 	struct s5p_mfc_dev *dev = video_drvdata(file);
+ 	const struct s5p_mfc_fmt *fmt;
+ 
++	/* The MFC only produces progressive frames. */
++	f->fmt.pix_mp.field = V4L2_FIELD_NONE;
++
+ 	mfc_debug(2, "Type is %d\n", f->type);
+ 	if (f->type == V4L2_BUF_TYPE_VIDEO_OUTPUT_MPLANE) {
+ 		fmt = find_format(f, MFC_FMT_DEC);
+-- 
+2.43.0
+

@@ -3,6 +3,14 @@
 Owner: Jimmy (GitHub android-a5y7lte). Read README.md (status) and
 EVIDENCE.md (every hardware finding, in order) before changing anything.
 
+## Device cheat-sheet (a5y17lte)
+- RAM: 3 GB LPDDR4
+- Screen: 1920x1080, 5.2" S6E3FA3 OLED
+- Battery: 3000 mAh
+- CPU: 8x Cortex-A53 up to 1872 MHz (Lineage parity via m22e)
+- GPU: Mali-T830 MC3 via Panfrost (Mesa 26.3.1)
+- MFC v10: HW decode for H.264/HEVC/VP8/VP9 bit-exact
+
 ## State (2026-10-19)
 - Boot chain: Samsung S-Boot → mainline U-Boot v2026.10 → Linux v7.2 + our
   patches (mainline/patches) and DT (mainline/dts), FIT inside boot.img ramdisk.
