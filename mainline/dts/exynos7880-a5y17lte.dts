@@ -478,6 +478,8 @@
 	 */
 	flash_led: led-controller {
 		compatible = "kinetic,ktd2692";
+		pinctrl-names = "default";
+		pinctrl-0 = <&flash_ctrl_pins>;
 		ctrl-gpios = <&gpd3 2 GPIO_ACTIVE_HIGH>;
 
 		led {
@@ -840,6 +842,14 @@
  * the AK7372 actuator and the flash are not described yet.
  */
 &pinctrl_top {
+	/* KTD2692 ExpressWire control pin: an output without pull (vendor pinctrl state "host"); the mainline driver takes the
+	 * GPIO as it is and never sets a direction, so without this the pin stays an input and the LED never lights */
+	flash_ctrl_pins: flash-ctrl-pins {
+		samsung,pins = "gpd3-2";
+		samsung,pin-function = <1>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+
 	cam_mclk0_idle_pins: cam-mclk0-idle-pins {
 		samsung,pins = "gpe0-0";
 		samsung,pin-function = <0>;
