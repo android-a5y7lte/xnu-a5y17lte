@@ -4371,3 +4371,11 @@ Phone on m24b + r22, Wi-Fi up (its address not found from the PC, so no live vie
 - wall charger: "no USB host after 6 s: input 1800000 uA, fast charge 2100000 uA (raised=1)".
 - back on the PC: "USB host seen (usb0 rx 23607 -> 23621)": restored to 500 mA / 450 mA (sysfs read-back ilim 500000, fcc 450000).
 The time-based policy v2 behaves as designed in the image. Not captured this time: the battery current while on the wall charger (the raise to 1.66 A itself was measured in EVIDENCE 211 with the hand-run script). Still open: a USB host with no traffic and no ping reply would be taken for a wall charger (`charge_mode=usb` overrides).
+
+## 216. gst-launch MFC slowness explained: fakesink forces a CPU copy of every frame (2026-11-30)
+Question from EVIDENCE 214: `... ! v4l2vp9dec ! fakesink sync=false` took ~40 s (1213 frames, ~30 fps, 100 % of one core) against 13.9 s for software avdec_vp9, although Epiphany plays the same file at ~7 % CPU.
+- Timings (1080p60 file, 1213 frames): default 42 s, capture-io-mode=dmabuf 52 s, =mmap 39 s; output-io-mode=dmabuf-import fails ("Failed to allocate required memory"). Demux+parse alone: instant.
+- `top -H` / /proc task stat: the thread `v4l2vp9dec0:src` has ~774 of 800 ticks in USER time (5 in kernel), so the time is not the MFC or the kernel.
+- GST_DEBUG=v4l2bufferpool:5,GST_PERFORMANCE:5: every captured frame logs `gst_v4l2_buffer_pool_copy_buffer <pool0:src> copy video frame` followed by `gst_video_frame_copy_plane` (plane 0 and 1, 1920 x 1080/540). fakesink offers no buffer pool or dmabuf, so the decoder copies each NM12 frame out of the MFC's mmap'd (CMA, uncached) buffer into system memory with the CPU; ~3 MB per frame read from uncached memory is the 30 fps ceiling.
+- Same file into `fpsdisplaysink video-sink=waylandsink sync=false` (dmabuf to phoc): ZERO "copy video frame" lines, 1213 frames in 6.6 s (~183 fps decode rate, the sink drops frames because sync=false), no errors.
+Conclusion: not an MFC, driver or kernel problem. fakesink is a bad benchmark sink for v4l2 decoders here; use a dmabuf-capable sink (waylandsink) or count MFC interrupts. Consistent with ffmpeg's 147 fps (EVIDENCE 198-201) and Epiphany's clean playback. The memory is uncached for userspace, so any consumer that maps frames with the CPU will be slow (e.g. mpv's `--hwdec=v4l2m2m-copy`, EVIDENCE 207).
