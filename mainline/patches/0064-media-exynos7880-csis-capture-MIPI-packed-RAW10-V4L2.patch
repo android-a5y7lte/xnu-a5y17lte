@@ -1,0 +1,129 @@
+From e4994b63d4d1911d0701b11a2ee98c56223015ce Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Mon, 30 Nov 2026 22:38:28 +0200
+Subject: [PATCH] media: exynos7880-csis: capture MIPI packed RAW10
+ (V4L2_PIX_FMT_SBGGR10P)
+
+Applications that write DNG files, such as Megapixels through libdng,
+expect the packed form of a 10 bit sensor stream (4 pixels in 5 bytes).
+The receiver only delivered the 16 bit word layout (SBGGR10) which they
+treat as packed data and scramble.
+
+Program the receiver for RAW8 with a line of width * 5 / 4 bytes: it
+passes the RAW10 packets through unchanged and the DMA pads the lines to
+16 bytes (2896 bytes for the 2312 pixel wide mode). Offer SBGGR10P as the
+default format and keep SBGGR10 selectable with S_FMT. With a sensor test
+pattern the packed frames decode to the exact pattern value for the whole
+frame. The frames are also 5 MB instead of 8 MB, which eases the load on
+the contiguous memory pool.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../samsung/exynos7880-csis/exynos7880-csis.c | 44 ++++++++++++++-----
+ 1 file changed, 33 insertions(+), 11 deletions(-)
+
+diff --git a/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c b/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
+index 111162691..56e808f46 100644
+--- a/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
++++ b/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
+@@ -103,6 +103,7 @@
+ #define CSIS_DMA_ERR_CODE		0x1404
+ #define CSIS_NUM_DMA_SLOTS		8
+ 
++#define CSIS_MIPI_DT_RAW8		0x2a
+ #define CSIS_MIPI_DT_RAW10		0x2b
+ 
+ /* CMU_ISP: the RX byte clock selector of each lane: oscillator (0) or D-PHY clock (1) */
+@@ -213,8 +214,17 @@ static void csis_fill_pix(struct csis *c, unsigned int w, unsigned int h, u32 fo
+ 	p->pixelformat = fourcc;
+ 	p->field = V4L2_FIELD_NONE;
+ 	p->colorspace = V4L2_COLORSPACE_RAW;
+-	/* 10 bit pixels in 16 bit words; the DMA stride is HRESOL * 2 */
+-	p->bytesperline = w * 2;
++	if (fourcc == V4L2_PIX_FMT_SBGGR10P) {
++		/*
++		 * MIPI packed RAW10 (4 pixels in 5 bytes): the receiver is set to RAW8 with a
++		 * line of w * 5 / 4 bytes and passes the packets through; the DMA pads the
++		 * lines to 16 bytes.
++		 */
++		p->bytesperline = ALIGN(w * 5 / 4, 16);
++	} else {
++		/* 10 bit pixels in 16 bit words; the DMA stride is HRESOL * 2 */
++		p->bytesperline = w * 2;
++	}
+ 	/*
+ 	 * One frame is exactly bytesperline * height: applications such as Megapixels require the
+ 	 * buffer length to equal the payload. The DMA allocation is page aligned; the small
+@@ -276,6 +286,7 @@ static int csis_select_rx_clocks(struct csis *c)
+ 
+ static void csis_start_hw(struct csis *c, unsigned int width, unsigned int height)
+ {
++	bool packed = c->pix.pixelformat == V4L2_PIX_FMT_SBGGR10P;
+ 	u32 val;
+ 
+ 	/* S-Boot leaves the ISP SysMMU blocked (CTRL 3): without a driver for it, put it in bypass */
+@@ -301,13 +312,15 @@ static void csis_start_hw(struct csis *c, unsigned int width, unsigned int heigh
+ 	/* virtual channel 0: RAW10 */
+ 	val = csis_read(c, CSIS_ISP_CONFIG(0));
+ 	val &= ~(CSIS_ISP_CONFIG_VC | CSIS_ISP_CONFIG_DATAFORMAT | CSIS_ISP_CONFIG_PARALLEL);
+-	val |= FIELD_PREP(CSIS_ISP_CONFIG_DATAFORMAT, CSIS_MIPI_DT_RAW10);
++	val |= FIELD_PREP(CSIS_ISP_CONFIG_DATAFORMAT,
++			  packed ? CSIS_MIPI_DT_RAW8 : CSIS_MIPI_DT_RAW10);
+ 	val |= CSIS_ISP_CONFIG_DOUBLE_CMPNT;
+ 	val |= c->isp_config_set;
+ 	val &= ~c->isp_config_clr;
+ 	csis_write(c, CSIS_ISP_CONFIG(0), val);
+-	csis_write(c, CSIS_ISP_RESOL(0), FIELD_PREP(CSIS_ISP_RESOL_HRESOL, c->hres ?: width) |
+-					 FIELD_PREP(CSIS_ISP_RESOL_VRESOL, c->vres ?: height));
++	csis_write(c, CSIS_ISP_RESOL(0),
++		   FIELD_PREP(CSIS_ISP_RESOL_HRESOL, c->hres ?: (packed ? width * 5 / 4 : width)) |
++		   FIELD_PREP(CSIS_ISP_RESOL_VRESOL, c->vres ?: height));
+ 
+ 	/* clear and unmask the interrupts */
+ 	csis_write(c, CSIS_INT_SRC0, 0xffffffff);
+@@ -557,10 +570,16 @@ static int csis_querycap(struct file *file, void *fh, struct v4l2_capability *ca
+ 
+ static int csis_enum_fmt(struct file *file, void *fh, struct v4l2_fmtdesc *f)
+ {
+-	if (f->index)
++	switch (f->index) {
++	case 0:
++		f->pixelformat = V4L2_PIX_FMT_SBGGR10P;
++		break;
++	case 1:
++		f->pixelformat = V4L2_PIX_FMT_SBGGR10;
++		break;
++	default:
+ 		return -EINVAL;
+-
+-	f->pixelformat = V4L2_PIX_FMT_SBGGR10;
++	}
+ 
+ 	return 0;
+ }
+@@ -578,8 +597,11 @@ static int csis_try_fmt(struct file *file, void *fh, struct v4l2_format *f)
+ {
+ 	struct csis *c = video_drvdata(file);
+ 
+-	/* one format (BG10) and the size is the sensor's mode */
+-	csis_fill_pix(c, c->pix.width, c->pix.height, V4L2_PIX_FMT_SBGGR10);
++	/* BG10P (packed, the default) or BG10 (16 bit words); the size is the sensor's mode */
++	if (f->fmt.pix.pixelformat != V4L2_PIX_FMT_SBGGR10 &&
++	    f->fmt.pix.pixelformat != V4L2_PIX_FMT_SBGGR10P)
++		f->fmt.pix.pixelformat = V4L2_PIX_FMT_SBGGR10P;
++	csis_fill_pix(c, c->pix.width, c->pix.height, f->fmt.pix.pixelformat);
+ 	f->fmt.pix = c->pix;
+ 
+ 	return 0;
+@@ -788,7 +810,7 @@ static int csis_register_video(struct csis *c)
+ 	if (ret)
+ 		return ret;
+ 
+-	csis_fill_pix(c, CSIS_DEF_WIDTH, CSIS_DEF_HEIGHT, V4L2_PIX_FMT_SBGGR10);
++	csis_fill_pix(c, CSIS_DEF_WIDTH, CSIS_DEF_HEIGHT, V4L2_PIX_FMT_SBGGR10P);
+ 
+ 	c->vdev_pad.flags = MEDIA_PAD_FL_SINK | MEDIA_PAD_FL_MUST_CONNECT;
+ 	ret = media_entity_pads_init(&vdev->entity, 1, &c->vdev_pad);
+-- 
+2.43.0
+

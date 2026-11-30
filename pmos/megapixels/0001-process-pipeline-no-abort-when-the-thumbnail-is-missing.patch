@@ -1,0 +1,26 @@
+--- a/src/process_pipeline.c	2026-02-17 17:10:59.000000000 +0200
++++ b/src/process_pipeline.c	2026-11-30 22:33:01.350503800 +0200
+@@ -1407,7 +1407,22 @@
+                 process_image_for_capture(image, state_proc.counter++);
+ 
+                 if (state_proc.captures_remaining == 0) {
+-                        assert(thumb);
++                        if (!thumb) {
++                                /*
++                                 * process_image_for_preview() returns NULL when every
++                                 * preview buffer is still held by the main thread, which
++                                 * happens when rendering is slow (software GL): use a
++                                 * plain grey thumbnail instead of aborting the capture.
++                                 */
++                                size_t tsize = 64 * 64 * sizeof(uint32_t);
++                                uint32_t *tdata = g_malloc_n(tsize, 1);
++                                for (size_t ti = 0; ti < 64 * 64; ++ti)
++                                        tdata[ti] = 0xff808080;
++                                thumb = gdk_memory_texture_new(64, 64,
++                                                               GDK_MEMORY_R8G8B8A8,
++                                                               g_bytes_new_take(tdata, tsize),
++                                                               64 * sizeof(uint32_t));
++                        }
+                         process_capture_burst(thumb);
+                 } else {
+                         assert(!thumb);

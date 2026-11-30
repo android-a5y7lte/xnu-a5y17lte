@@ -260,9 +260,11 @@
 		 * fetches from 0x50000000 but not from the upper bank (0x80000000 and up; EVIDENCE 48),
 		 * and the default CMA otherwise lands at the top of RAM.
 		 */
+		/* 128 MiB: the camera capture buffers (about 5 MB per frame, several per stream) plus the display
+		 * and the GPU need more than the first 64 MiB (EVIDENCE 231); RAM up to the framebuffer carve-out is free */
 		linux,cma {
 			compatible = "shared-dma-pool";
-			reg = <0x0 0x5c000000 0x4000000>;
+			reg = <0x0 0x5c000000 0x8000000>;
 			reusable;
 			linux,cma-default;
 		};

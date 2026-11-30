@@ -36,7 +36,8 @@ KCONFIG_ALLCONFIG="$ROOT/mainline/config/a5y17lte.config" \
 echo "== our packages -> pmaports device/testing"
 # ours replaces the archived downstream port of the same name
 rm -rf "$PMA/device/archived/$DEV"
-for p in "$DEV" "$K"; do
+# megapixels: Alpine 2.1.0 plus our patch (pmos/megapixels), pkgrel above Alpine's so that pmbootstrap builds and prefers it
+for p in "$DEV" "$K" megapixels; do
 	rm -rf "$PMA/device/testing/$p"
 	cp -r "$ROOT/pmos/$p" "$PMA/device/testing/$p"
 done
@@ -69,7 +70,7 @@ echo "== checksums (kernel tarball pinned)"
 mkdir -p "$W/cache_distfiles"
 [ -f "$W/cache_distfiles/linux-7.2.tar.xz" ] || [ ! -f "$ROOT/upstream/tools/dl/linux-7.2.tar.xz" ] || \
 	cp "$ROOT/upstream/tools/dl/linux-7.2.tar.xz" "$W/cache_distfiles/"
-pmb checksum "$DEV" "$K"
+pmb checksum "$DEV" "$K" megapixels
 grep -q "^$KERNEL_SHA512  linux-7.2.tar.xz$" "$PMA/device/testing/$K/APKBUILD" || \
 	{ echo "linux-7.2.tar.xz checksum does not match the pinned one"; exit 1; }
 
@@ -77,6 +78,7 @@ echo "== build + install (console UI, SSH)"
 # (not built any more: the patched phosh of EVIDENCE 46 (auto-unlock at a passcode length) was based on Phosh 0.58; since the
 # pmaports bump of 2026-11-24 Phosh 0.59 comes from Alpine as it is. pmos/phosh stays as a reference for porting the patch.)
 pmb build --force "$K" "$DEV"
+pmb build --arch aarch64 --force megapixels
 # --zap: a fresh rootfs every time (post-install scripts, no upgrade leftovers)
 pmb install --zap --split --password "${A5_PMOS_PASSWORD:-147147}"
 
