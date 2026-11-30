@@ -1,0 +1,195 @@
+From 0e72b6abbdce873490098442d8f89fc90c11244e Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Mon, 30 Nov 2026 15:40:13 +0200
+Subject: [PATCH] power: supply: s2mu004-charger: make the input and fast
+ charge current settable
+
+The charger sat at the 500 mA USB default whatever cable was plugged in,
+which makes charging from a wall charger as slow as from a USB port.
+
+Register captures of the vendor driver on a Galaxy A5 (2017) show the two
+registers that set the currents: on a USB port 0x12 = 0x12 and 0x19 = 0x1f,
+on a wall charger 0x46 and 0x53 (the vendor code programs 1800 mA input and
+2100 mA fast charge; the battery then charged at 1.7-2.0 A). The values fit
+(reg + 2) * 25 mA for the input limit and (reg + 1) * 25 mA for the fast
+charge current. Expose both as writable INPUT_CURRENT_LIMIT and
+CONSTANT_CHARGE_CURRENT properties, clamped to the vendor maxima, and put
+the input limit back to 500 mA when the input goes away so that the next
+cable is treated as a USB host until user space says otherwise. Bit 7 of
+both registers is not touched.
+
+The cable type registers of the MUIC cannot be used for detection here
+(they read 0 once the vendor driver or the boot loader has consumed the
+event), so the decision between a USB host and a wall charger is left to
+user space.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/power/supply/s2mu004-charger.c | 106 ++++++++++++++++++++++++-
+ 1 file changed, 103 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/power/supply/s2mu004-charger.c b/drivers/power/supply/s2mu004-charger.c
+index 8f00f36d0..8edf0b671 100644
+--- a/drivers/power/supply/s2mu004-charger.c
++++ b/drivers/power/supply/s2mu004-charger.c
+@@ -2,12 +2,17 @@
+ /*
+  * Battery charger status driver for the Samsung S2MU004 PMIC
+  *
+- * Reports whether a valid power input (the USB cable) is present. The PMIC
+- * interrupt line is shared with the MUIC, which is still driven from user
+- * space, so the status registers are polled.
++ * Reports whether a valid power input (the USB cable) is present and lets
++ * user space set the input current limit and the fast charge current. The
++ * PMIC interrupt line is shared with the MUIC, which is still driven from
++ * user space, so the status registers are polled. The driver cannot tell a
++ * USB host from a wall charger by itself: it keeps the input limit at the
++ * USB default whenever the input goes away and leaves raising it to user
++ * space.
+  */
+ 
+ #include <linux/bitfield.h>
++#include <linux/minmax.h>
+ #include <linux/devm-helpers.h>
+ #include <linux/i2c.h>
+ #include <linux/module.h>
+@@ -22,6 +27,24 @@
+ #define S2MU004_CHGR_CHGIN_GOOD_A	3
+ #define S2MU004_CHGR_CHGIN_GOOD_B	5
+ 
++/*
++ * Input current limit and fast charge current, both in 25 mA steps. The
++ * offsets and ranges come from register captures of the vendor driver (a USB
++ * port: 0x12 = 0x12 and 0x19 = 0x1f; a wall charger: 0x46 and 0x53, which
++ * the vendor code programs for 1800 mA and 2100 mA). Bit 7 is left alone.
++ */
++#define S2MU004_REG_CHGR_ILIM		0x12
++#define S2MU004_REG_CHGR_FCC		0x19
++#define S2MU004_CHGR_CURRENT		GENMASK(6, 0)
++#define S2MU004_CHGR_STEP_UA		25000
++#define S2MU004_CHGR_ILIM_OFFSET	2
++#define S2MU004_CHGR_FCC_OFFSET		1
++#define S2MU004_CHGR_ILIM_MIN_UA	100000
++#define S2MU004_CHGR_ILIM_MAX_UA	1800000
++#define S2MU004_CHGR_ILIM_USB_UA	500000
++#define S2MU004_CHGR_FCC_MIN_UA		100000
++#define S2MU004_CHGR_FCC_MAX_UA		2100000
++
+ #define S2MU004_CHGR_POLL_MS		2000
+ 
+ struct s2mu004_chgr {
+@@ -54,9 +77,38 @@ static int s2mu004_chgr_get_online(struct s2mu004_chgr *priv, int *value)
+ 	return 0;
+ }
+ 
++static int s2mu004_chgr_get_current(struct s2mu004_chgr *priv, unsigned int reg,
++				    unsigned int offset, int *value)
++{
++	unsigned int val;
++	int ret;
++
++	ret = regmap_read(priv->regmap, reg, &val);
++	if (ret < 0)
++		return ret;
++
++	*value = (FIELD_GET(S2MU004_CHGR_CURRENT, val) + offset) *
++		 S2MU004_CHGR_STEP_UA;
++
++	return 0;
++}
++
++static int s2mu004_chgr_set_current(struct s2mu004_chgr *priv, unsigned int reg,
++				    unsigned int offset, int min_ua, int max_ua,
++				    int value)
++{
++	value = clamp(value, min_ua, max_ua);
++
++	return regmap_update_bits(priv->regmap, reg, S2MU004_CHGR_CURRENT,
++				  DIV_ROUND_CLOSEST(value, S2MU004_CHGR_STEP_UA) -
++				  offset);
++}
++
+ static const enum power_supply_property s2mu004_chgr_properties[] = {
+ 	POWER_SUPPLY_PROP_ONLINE,
+ 	POWER_SUPPLY_PROP_HEALTH,
++	POWER_SUPPLY_PROP_INPUT_CURRENT_LIMIT,
++	POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT,
+ };
+ 
+ static int s2mu004_chgr_get_property(struct power_supply *psy,
+@@ -72,17 +124,58 @@ static int s2mu004_chgr_get_property(struct power_supply *psy,
+ 		/* faults are not decoded yet */
+ 		val->intval = POWER_SUPPLY_HEALTH_GOOD;
+ 		return 0;
++	case POWER_SUPPLY_PROP_INPUT_CURRENT_LIMIT:
++		return s2mu004_chgr_get_current(priv, S2MU004_REG_CHGR_ILIM,
++						S2MU004_CHGR_ILIM_OFFSET,
++						&val->intval);
++	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT:
++		return s2mu004_chgr_get_current(priv, S2MU004_REG_CHGR_FCC,
++						S2MU004_CHGR_FCC_OFFSET,
++						&val->intval);
+ 	default:
+ 		return -EINVAL;
+ 	}
+ }
+ 
++static int s2mu004_chgr_set_property(struct power_supply *psy,
++				     enum power_supply_property psp,
++				     const union power_supply_propval *val)
++{
++	struct s2mu004_chgr *priv = power_supply_get_drvdata(psy);
++
++	switch (psp) {
++	case POWER_SUPPLY_PROP_INPUT_CURRENT_LIMIT:
++		return s2mu004_chgr_set_current(priv, S2MU004_REG_CHGR_ILIM,
++						S2MU004_CHGR_ILIM_OFFSET,
++						S2MU004_CHGR_ILIM_MIN_UA,
++						S2MU004_CHGR_ILIM_MAX_UA,
++						val->intval);
++	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT:
++		return s2mu004_chgr_set_current(priv, S2MU004_REG_CHGR_FCC,
++						S2MU004_CHGR_FCC_OFFSET,
++						S2MU004_CHGR_FCC_MIN_UA,
++						S2MU004_CHGR_FCC_MAX_UA,
++						val->intval);
++	default:
++		return -EINVAL;
++	}
++}
++
++static int s2mu004_chgr_property_is_writeable(struct power_supply *psy,
++					      enum power_supply_property psp)
++{
++	return psp == POWER_SUPPLY_PROP_INPUT_CURRENT_LIMIT ||
++	       psp == POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT;
++}
++
+ static const struct power_supply_desc s2mu004_chgr_desc = {
+ 	.name = "s2mu004-charger",
+ 	.type = POWER_SUPPLY_TYPE_USB,
+ 	.properties = s2mu004_chgr_properties,
+ 	.num_properties = ARRAY_SIZE(s2mu004_chgr_properties),
+ 	.get_property = s2mu004_chgr_get_property,
++	.set_property = s2mu004_chgr_set_property,
++	.property_is_writeable = s2mu004_chgr_property_is_writeable,
+ };
+ 
+ static void s2mu004_chgr_poll(struct work_struct *work)
+@@ -93,6 +186,13 @@ static void s2mu004_chgr_poll(struct work_struct *work)
+ 
+ 	if (!s2mu004_chgr_get_online(priv, &online) && online != priv->online) {
+ 		priv->online = online;
++		/* the next cable may be a USB host: start at the USB limit again */
++		if (!online)
++			s2mu004_chgr_set_current(priv, S2MU004_REG_CHGR_ILIM,
++						 S2MU004_CHGR_ILIM_OFFSET,
++						 S2MU004_CHGR_ILIM_MIN_UA,
++						 S2MU004_CHGR_ILIM_MAX_UA,
++						 S2MU004_CHGR_ILIM_USB_UA);
+ 		power_supply_changed(priv->psy);
+ 	}
+ 
+-- 
+2.43.0
+
