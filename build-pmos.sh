@@ -119,7 +119,7 @@ debugfs -R "ls /etc/runlevels/default" "$O/samsung-a5y17lte-root.img" 2>/dev/nul
 # greetd and drops the tty1 getty, but postmarketos-base's can run after it (same
 # ordering trap as hwclock/resolv.conf): check the image, fix what is missing
 IMG="$O/samsung-a5y17lte-root.img"
-for svc in elogind polkit greetd a5y17lte-usbnet a5y17lte-keyled a5y17lte-cpufreq a5y17lte-thermal bluetooth a5y17lte-btfw apk-polkit-server; do
+for svc in elogind polkit greetd a5y17lte-usbnet a5y17lte-keyled a5y17lte-cpufreq a5y17lte-thermal a5y17lte-mfc bluetooth a5y17lte-btfw apk-polkit-server; do
 	if ! debugfs -R "stat /etc/runlevels/default/$svc" "$IMG" 2>&1 | grep -q "Inode:"; then
 		echo "runlevel default lacks $svc: adding"
 		debugfs -w -R "symlink /etc/runlevels/default/$svc /etc/init.d/$svc" "$IMG" >/dev/null 2>&1
@@ -169,6 +169,23 @@ sif /boot/dtbs/exynos/exynos7880-a5y17lte.dtb uid 0
 sif /boot/dtbs/exynos/exynos7880-a5y17lte.dtb gid 0
 sif /boot/dtbs/exynos/exynos7880-a5y17lte.dtb mode 0100644
 EOF
+fi
+# MFC video decoder firmware (EVIDENCE 195/207): a Samsung blob from Lineage, so it is NOT in git or in
+# an apk; it is copied into the finished image from the PC (A5_MFC_FW, default ~/a5-reflash/lineage-firmware/mfc_fw.bin)
+MFCFW="${A5_MFC_FW:-$HOME/a5-reflash/lineage-firmware/mfc_fw.bin}"
+if [ -f "$MFCFW" ]; then
+	echo "installing the MFC firmware from $MFCFW"
+	debugfs -w -f - "$IMG" >/dev/null 2>&1 <<EOF
+rm /lib/firmware/s5p-mfc-v10.fw
+write $MFCFW /lib/firmware/s5p-mfc-v10.fw
+sif /lib/firmware/s5p-mfc-v10.fw uid 0
+sif /lib/firmware/s5p-mfc-v10.fw gid 0
+sif /lib/firmware/s5p-mfc-v10.fw mode 0100644
+EOF
+	[ "$(debugfs -R 'cat /lib/firmware/s5p-mfc-v10.fw' "$IMG" 2>/dev/null | sha256sum | cut -d' ' -f1)" = "$(sha256sum "$MFCFW" | cut -d' ' -f1)" ] \
+		|| echo "WARNING: the MFC firmware in the image does not match $MFCFW"
+else
+	echo "WARNING: no MFC firmware at $MFCFW: video decode will not start on this rootfs"
 fi
 # sleep-inhibitor cannot run without CONFIG_SUSPEND (EVIDENCE 37): no runlevel link
 if debugfs -R "stat /etc/runlevels/default/sleep-inhibitor" "$IMG" 2>&1 | grep -q "Inode:"; then
