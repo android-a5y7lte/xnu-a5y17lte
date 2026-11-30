@@ -10,6 +10,7 @@
 /dts-v1/;
 #include "exynos7880.dtsi"
 #include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/leds/common.h>
 #include <dt-bindings/input/input.h>
 #include <dt-bindings/interrupt-controller/irq.h>
 
@@ -468,6 +469,25 @@
 		/* the Bluetooth side of the combo chip has no supply property in hci_qca: power it from boot (EVIDENCE 64/65) */
 		regulator-boot-on;
 		gpio = <&gpd3 3 GPIO_ACTIVE_HIGH>;
+	};
+
+	/*
+	 * Rear camera flash/torch LED: Kinetic KTD2692 on one ExpressWire control pin (vendor DT: flash_control = gpd3-2;
+	 * its "second gpio 3" is not an AUX pin here: gpd3-3 is the WLAN supply above). Currents from the vendor DT:
+	 * flash 1200 mA (IMax 1.36 A), movie/torch 175 mA. Without AUX the mainline driver drives the modes by command.
+	 */
+	flash_led: led-controller {
+		compatible = "kinetic,ktd2692";
+		ctrl-gpios = <&gpd3 2 GPIO_ACTIVE_HIGH>;
+
+		led {
+			label = "white:flash";
+			function = LED_FUNCTION_FLASH;
+			color = <LED_COLOR_ID_WHITE>;
+			led-max-microamp = <175000>;
+			flash-max-microamp = <1200000>;
+			flash-max-timeout-us = <1000000>;
+		};
 	};
 
 	pwrseq_wifi: pwrseq-wifi {
