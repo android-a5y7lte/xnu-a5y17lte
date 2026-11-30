@@ -7,7 +7,7 @@
 maintainer="Jimmy <fakeandroit@gmail.com>"
 pkgname=linux-postmarketos-exynos7880
 pkgver=7.2
-pkgrel=21
+pkgrel=24
 pkgdesc="Mainline kernel for Samsung Exynos 7880 devices (Galaxy A5 2017)"
 arch="aarch64"
 _carch="arm64"
@@ -99,6 +99,9 @@ source="
 	0063-media-i2c-s5k3p8-switch-the-PDAF-tail-and-the-BPC-of.patch
 	0064-media-exynos7880-csis-capture-MIPI-packed-RAW10-V4L2.patch
 	0065-media-s5k3p8-exynos7880-csis-the-Bayer-pattern-is-GB.patch
+	0066-leds-ktd2692-request-the-control-and-AUX-pins-as-out.patch
+	0067-media-i2c-ak7375-add-the-AK7372-voice-coil-driver.patch
+	0068-leds-ktd2692-make-the-flash-current-configurable.patch
 	exynos7880.dtsi
 	exynos7880-pinctrl.dtsi
 	exynos7880-a5y17lte.dts

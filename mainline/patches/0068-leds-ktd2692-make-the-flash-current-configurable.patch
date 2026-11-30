@@ -1,0 +1,76 @@
+From 1a0d3c8db1efb62e25006dcd9ac1e8211df39dc8 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Mon, 30 Nov 2026 23:39:27 +0200
+Subject: [PATCH] leds: ktd2692: make the flash current configurable
+
+The flash mode current was fixed at 45 % of the full scale of the chip.
+On the Galaxy A5 (2017) the Rset resistor sets the full scale to about
+1.36 A, so the flash ran at about 600 mA and the LED warmed up within a
+second. Add the optional property kinetic,flash-current-percent to the
+LED node (default 45, so existing boards are unchanged).
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../devicetree/bindings/leds/kinetic,ktd2692.yaml    |  8 ++++++++
+ drivers/leds/flash/leds-ktd2692.c                    | 12 +++++++++++-
+ 2 files changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/Documentation/devicetree/bindings/leds/kinetic,ktd2692.yaml b/Documentation/devicetree/bindings/leds/kinetic,ktd2692.yaml
+index bac95a51a..6de5aa069 100644
+--- a/Documentation/devicetree/bindings/leds/kinetic,ktd2692.yaml
++++ b/Documentation/devicetree/bindings/leds/kinetic,ktd2692.yaml
+@@ -50,6 +50,14 @@ properties:
+         description: Minimum Threshold for Timer protection
+           is defined internally (Maximum 300mA).
+ 
++      kinetic,flash-current-percent:
++        $ref: /schemas/types.yaml#/definitions/uint32
++        minimum: 1
++        maximum: 100
++        default: 45
++        description: Flash mode current as a percentage of the full scale of
++          the chip (set by the Rset resistor).
++
+       flash-max-microamp:
+         maximum: 300000
+         description: Flash LED maximum current
+diff --git a/drivers/leds/flash/leds-ktd2692.c b/drivers/leds/flash/leds-ktd2692.c
+index fd5ecc03f..69e491318 100644
+--- a/drivers/leds/flash/leds-ktd2692.c
++++ b/drivers/leds/flash/leds-ktd2692.c
+@@ -81,6 +81,9 @@ struct ktd2692_context {
+ 
+ 	struct gpio_desc *aux_gpio;
+ 
++	/* flash current as a percentage of the chip's full scale (set by the Rset resistor) */
++	u32 flash_current_percent;
++
+ 	enum ktd2692_led_mode mode;
+ 	enum led_brightness torch_brightness;
+ };
+@@ -190,7 +193,7 @@ static void ktd2692_setup(struct ktd2692_context *led)
+ 
+ 	expresswire_write_u8(&led->props, (KTD2692_MM_MIN_CURR_THRESHOLD_SCALE - 1)
+ 				 | KTD2692_REG_MM_MIN_CURR_THRESHOLD_BASE);
+-	expresswire_write_u8(&led->props, KTD2692_FLASH_MODE_CURR_PERCENT(45)
++	expresswire_write_u8(&led->props, KTD2692_FLASH_MODE_CURR_PERCENT(led->flash_current_percent)
+ 				 | KTD2692_REG_FLASH_CURRENT_BASE);
+ }
+ 
+@@ -270,6 +273,13 @@ static int ktd2692_parse_dt(struct ktd2692_context *led, struct device *dev,
+ 		return ret;
+ 	}
+ 
++	/* optional, the default is 45 % as before */
++	led->flash_current_percent = 45;
++	of_property_read_u32(child_node, "kinetic,flash-current-percent",
++			     &led->flash_current_percent);
++	if (led->flash_current_percent > 100)
++		led->flash_current_percent = 100;
++
+ 	return 0;
+ }
+ 
+-- 
+2.43.0
+

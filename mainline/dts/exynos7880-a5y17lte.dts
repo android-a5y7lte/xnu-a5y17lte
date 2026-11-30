@@ -486,9 +486,12 @@
 			label = "white:flash";
 			function = LED_FUNCTION_FLASH;
 			color = <LED_COLOR_ID_WHITE>;
-			led-max-microamp = <175000>;
+			/* cooler than the vendor's values (EVIDENCE 234): torch up to 100 mA, flash at 20 % of the full scale
+			 * (about 270 mA) for at most 0.5 s: the LED warmed up fast at the vendor's 175 mA / 600 mA / 1 s */
+			led-max-microamp = <100000>;
 			flash-max-microamp = <1200000>;
-			flash-max-timeout-us = <1000000>;
+			kinetic,flash-current-percent = <20>;
+			flash-max-timeout-us = <500000>;
 		};
 	};
 
@@ -929,6 +932,16 @@
 		gpio = <&gpd3 7 GPIO_ACTIVE_HIGH>;
 	};
 
+	/* rear camera lens motor supply: the vendor DT's CAM_AF_2P8_EN (gpd4-4) */
+	cam_af_rear: regulator-cam-af-rear {
+		compatible = "regulator-fixed";
+		regulator-name = "cam_af_2p8";
+		regulator-min-microvolt = <2800000>;
+		regulator-max-microvolt = <2800000>;
+		enable-active-high;
+		gpio = <&gpd4 4 GPIO_ACTIVE_HIGH>;
+	};
+
 	cam_dvdd_front: regulator-cam-dvdd-front {
 		compatible = "regulator-fixed";
 		regulator-name = "vtcam_1p2";
@@ -960,6 +973,7 @@
 			dvdd-supply = <&cam_dvdd_rear>;
 			dovdd-supply = <&ldo7>;
 			samsung,pdaf;
+			lens-focus = <&rear_vcm>;
 
 			port {
 				rear_camera_ep: endpoint {
@@ -977,6 +991,14 @@
 		i2c-gpio,delay-us = <5>;
 		#address-cells = <1>;
 		#size-cells = <0>;
+
+		/* rear lens motor (vendor DT: AK7372 at 0x18 8 bit = 0x0c) */
+		rear_vcm: lens-motor@c {
+			compatible = "asahi-kasei,ak7372";
+			reg = <0x0c>;
+			vdd-supply = <&cam_af_rear>;
+			vio-supply = <&ldo7>;
+		};
 	};
 
 	i2c_cam_front: i2c-gpio-cam-front {

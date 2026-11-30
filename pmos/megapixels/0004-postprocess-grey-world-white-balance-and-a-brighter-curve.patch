@@ -1,0 +1,21 @@
+--- a/data/postprocess.sh	2026-11-30 23:22:55.274513809 +0200
++++ b/data/postprocess.sh	2026-11-30 23:22:55.309169314 +0200
+@@ -78,13 +78,16 @@
+ 	# -o 1		Output in sRGB colorspace
+ 	# -q 3		Debayer with AHD algorithm
+ 	# -T		Output TIFF
+-	$DCRAW +M -H 4 -o 1 -q 3 -T "$@" "$MAIN_PICTURE.dng"
++	# -a		grey-world white balance from the picture: the sensor has no colour calibration yet and the
++	#		AWB values of the DNG start at 1.0 (Galaxy A5 2017, EVIDENCE 234)
++	$DCRAW +M -H 4 -o 1 -q 3 -T -a "$@" "$MAIN_PICTURE.dng"
+ 
+ 	# If imagemagick is available, convert the tiff to jpeg and apply slight sharpening
+ 	if [ -n "$CONVERT" ];
+ 	then
+ 		if [ "$CONVERT" = "convert" ]; then
+-			convert "$MAIN_PICTURE.$TIFF_EXT" -sharpen 0x1.0 -sigmoidal-contrast 6,50% "$TARGET_NAME.jpg"
++			# a softer curve than 6,50% and a gamma lift: dark rooms were turned nearly black
++			convert "$MAIN_PICTURE.$TIFF_EXT" -sharpen 0x1.0 -sigmoidal-contrast 2,25% -gamma 1.3 "$TARGET_NAME.jpg"
+ 		else
+ 			# sadly sigmoidal contrast is not available in imagemagick
+ 			gm convert "$MAIN_PICTURE.$TIFF_EXT" -sharpen 0x1.0 "$TARGET_NAME.jpg"

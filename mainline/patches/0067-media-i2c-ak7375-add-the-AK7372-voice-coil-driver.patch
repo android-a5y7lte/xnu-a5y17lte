@@ -1,0 +1,70 @@
+From 51a095d313cdc694d4a1a001c3af8df0ed7a320f Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Mon, 30 Nov 2026 23:38:11 +0200
+Subject: [PATCH] media: i2c: ak7375: add the AK7372 voice coil driver
+
+The AK7372 of the Samsung Galaxy A5 (2017) rear camera has the register
+layout of the AK7345 and AK7375: the position word at register 0, the
+operation mode at register 2 (0x40 is standby, 0 is active) and the
+product ID at register 3 (0x0c). Its position has 10 bits, so it is
+written shifted left by 6 (the vendor driver writes position >> 2 and
+(position & 3) << 6 to registers 0 and 1).
+
+On the phone the chip answers at address 0x0c on the rear ROM bus, the
+product ID register reads 0x0c and sweeping the position moves the focus
+through a clear sharpness peak.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ .../bindings/media/i2c/asahi-kasei,ak7375.yaml    |  1 +
+ drivers/media/i2c/ak7375.c                        | 15 +++++++++++++++
+ 2 files changed, 16 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/media/i2c/asahi-kasei,ak7375.yaml b/Documentation/devicetree/bindings/media/i2c/asahi-kasei,ak7375.yaml
+index fe312cc6a..0300da7a1 100644
+--- a/Documentation/devicetree/bindings/media/i2c/asahi-kasei,ak7375.yaml
++++ b/Documentation/devicetree/bindings/media/i2c/asahi-kasei,ak7375.yaml
+@@ -17,6 +17,7 @@ properties:
+   compatible:
+     enum:
+       - asahi-kasei,ak7345
++      - asahi-kasei,ak7372
+       - asahi-kasei,ak7375
+ 
+   reg:
+diff --git a/drivers/media/i2c/ak7375.c b/drivers/media/i2c/ak7375.c
+index 9a2432cea..9382accfc 100644
+--- a/drivers/media/i2c/ak7375.c
++++ b/drivers/media/i2c/ak7375.c
+@@ -51,6 +51,20 @@ static const struct ak73xx_chipdef ak7345_cdef = {
+ 	.power_delay_us	= 20000,
+ };
+ 
++static const struct ak73xx_chipdef ak7372_cdef = {
++	.reg_position	= 0x0,
++	.reg_cont	= 0x2,
++	.shift_pos	= 6,	/* 10 bits position values, need to << 6 */
++	.mode_active	= 0x0,
++	.mode_standby	= 0x40,
++	.has_standby	= true,
++	.focus_pos_max	= 1023,
++	.focus_steps	= 1,
++	.ctrl_steps	= 16,
++	.ctrl_delay_us	= 1000,
++	.power_delay_us	= 20000,
++};
++
+ static const struct ak73xx_chipdef ak7375_cdef = {
+ 	.reg_position	= 0x0,
+ 	.reg_cont	= 0x2,
+@@ -329,6 +343,7 @@ static int __maybe_unused ak7375_vcm_resume(struct device *dev)
+ }
+ 
+ static const struct of_device_id ak7375_of_table[] = {
++	{ .compatible = "asahi-kasei,ak7372", .data = &ak7372_cdef, },
+ 	{ .compatible = "asahi-kasei,ak7345", .data = &ak7345_cdef, },
+ 	{ .compatible = "asahi-kasei,ak7375", .data = &ak7375_cdef, },
+ 	{ /* sentinel */ }
+-- 
+2.43.0
+

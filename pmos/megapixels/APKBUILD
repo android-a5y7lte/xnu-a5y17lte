@@ -3,7 +3,7 @@
 # Galaxy A5 (2017) build: Alpine's megapixels 2.1.0 plus a patch (see the patch header); pkgrel above Alpine's so that it wins
 pkgname=megapixels
 pkgver=2.1.0
-pkgrel=12
+pkgrel=13
 pkgdesc="GTK+4 camera app for mobile devices"
 url="https://gitlab.com/megapixels-org/Megapixels"
 # s390x: doubt anyone would use a mainframe to take photosj
@@ -29,6 +29,7 @@ source="https://gitlab.com/megapixels-org/Megapixels/-/archive/$pkgver/Megapixel
 	0001-process-pipeline-no-abort-when-the-thumbnail-is-missing.patch
 	0002-process-pipeline-exposure-limit-from-the-sensor-range.patch
 	0003-process-pipeline-write-the-dng-without-row-padding.patch
+	0004-postprocess-grey-world-white-balance-and-a-brighter-curve.patch
 	"
 options="!check" # There's no testsuite
 builddir="$srcdir/Megapixels-$pkgver"

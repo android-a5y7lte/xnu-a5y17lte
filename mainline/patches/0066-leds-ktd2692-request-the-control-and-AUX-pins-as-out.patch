@@ -1,0 +1,40 @@
+From a431219321680c4222d4a07947852f244452d3c9 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Mon, 30 Nov 2026 23:14:19 +0200
+Subject: [PATCH] leds: ktd2692: request the control and AUX pins as outputs
+
+The driver takes the CTRL and AUX GPIOs "as is" and then only drives them
+with gpiod_set_value(), which does not change the direction of a line
+that is an input. On the Galaxy A5 (2017) the control pin is an input
+after boot, also with a pinctrl state that selects the output function
+(the GPIO request resets it), so the ExpressWire pulses never reached the
+chip and the LED stayed dark. Request both lines as outputs, low, which
+is also the state the chip expects before the start-up sequence.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/leds/flash/leds-ktd2692.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/leds/flash/leds-ktd2692.c b/drivers/leds/flash/leds-ktd2692.c
+index 22fbfccd4..fd5ecc03f 100644
+--- a/drivers/leds/flash/leds-ktd2692.c
++++ b/drivers/leds/flash/leds-ktd2692.c
+@@ -214,12 +214,12 @@ static int ktd2692_parse_dt(struct ktd2692_context *led, struct device *dev,
+ 	if (!np)
+ 		return -ENXIO;
+ 
+-	led->props.ctrl_gpio = devm_gpiod_get(dev, "ctrl", GPIOD_ASIS);
++	led->props.ctrl_gpio = devm_gpiod_get(dev, "ctrl", GPIOD_OUT_LOW);
+ 	ret = PTR_ERR_OR_ZERO(led->props.ctrl_gpio);
+ 	if (ret)
+ 		return dev_err_probe(dev, ret, "cannot get ctrl-gpios\n");
+ 
+-	led->aux_gpio = devm_gpiod_get_optional(dev, "aux", GPIOD_ASIS);
++	led->aux_gpio = devm_gpiod_get_optional(dev, "aux", GPIOD_OUT_LOW);
+ 	if (IS_ERR(led->aux_gpio))
+ 		return dev_err_probe(dev, PTR_ERR(led->aux_gpio), "cannot get aux-gpios\n");
+ 
+-- 
+2.43.0
+

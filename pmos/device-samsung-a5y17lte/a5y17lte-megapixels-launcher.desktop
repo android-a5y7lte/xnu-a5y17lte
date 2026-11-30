@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Megapixels
-Exec=env -u GSK_RENDERER LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=swrast megapixels
+Exec=env -u GSK_RENDERER LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=swrast a5y17lte-megapixels
 Terminal=false
 Type=Application
 Categories=GTK;Photography;Graphics;

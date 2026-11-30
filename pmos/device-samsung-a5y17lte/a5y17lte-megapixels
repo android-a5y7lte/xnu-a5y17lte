@@ -1,0 +1,9 @@
+#!/bin/sh
+# Megapixels with the rear lens motor held at a fixed focus (position 0 = infinity, about 150 = 3 m, 380 = 50 cm,
+# 740 = 20 cm; EVIDENCE 234). Override FOCUS in /etc/a5y17lte/camera.conf.
+FOCUS=380
+[ -r /etc/a5y17lte/camera.conf ] && . /etc/a5y17lte/camera.conf
+/usr/lib/a5y17lte/vcm-hold "$FOCUS" &
+HOLD=$!
+trap 'kill $HOLD 2>/dev/null' EXIT INT TERM
+megapixels "$@"

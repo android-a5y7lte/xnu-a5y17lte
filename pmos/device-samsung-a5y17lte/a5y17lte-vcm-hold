@@ -1,0 +1,21 @@
+#!/usr/bin/python3 -I
+# Set the focus of the rear lens motor (AK7372, V4L2 FOCUS_ABSOLUTE 0..1023, 0 = infinity) and keep the sub-device
+# open so that the driver keeps it powered: nothing else opens it while Megapixels runs. Ends with SIGTERM.
+import fcntl, glob, os, signal, struct, sys, time
+pos = int(sys.argv[1]) if len(sys.argv) > 1 else 380
+VIDIOC_S_CTRL = 0xc008561c
+CID_FOCUS_ABSOLUTE = 0x009a090a
+dev = None
+for p in sorted(glob.glob("/sys/class/video4linux/v4l-subdev*/name")):
+    try:
+        if "ak73" in open(p).read():
+            dev = "/dev/" + p.split("/")[-2]
+    except OSError:
+        pass
+if dev is None:
+    sys.exit(0)
+fd = os.open(dev, os.O_RDWR)
+fcntl.ioctl(fd, VIDIOC_S_CTRL, struct.pack("Ii", CID_FOCUS_ABSOLUTE, pos))
+signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))
+while True:
+    time.sleep(3600)
