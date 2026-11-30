@@ -1,0 +1,15 @@
+#!/sbin/openrc-run
+description="Raise the charging current for a wall charger, keep USB hosts at 500 mA (EVIDENCE 209/210)"
+command=/usr/bin/a5y17lte-charge
+command_background=true
+pidfile=/run/a5y17lte-charge.pid
+output_log=/var/log/a5y17lte-charge.log
+error_log=/var/log/a5y17lte-charge.log
+
+depend() {
+	after udev-postmount a5y17lte-usbnet
+}
+
+start_pre() {
+	export CHARGE_WAIT="${charge_wait:-4}"
+}

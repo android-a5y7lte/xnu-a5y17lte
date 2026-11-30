@@ -1,0 +1,2 @@
+# seconds without a USB host before the input limit goes up
+charge_wait=4

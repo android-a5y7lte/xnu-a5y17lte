@@ -1,0 +1,64 @@
+#!/bin/sh
+# Charging policy for the Galaxy A5 (2017) (EVIDENCE 209/210). The kernel driver s2mu004-charger leaves the input limit at the USB
+# default (500 mA); this raises it for a wall charger and keeps it at 500 mA for a USB host.
+#
+# Wall charger = the input is online, a USB gadget is bound and the UDC has not seen a host (state not attached / attached /
+# powered) for CHARGE_WAIT seconds in a row. Anything that looks like a host (default, addressed, configured, suspended) puts the
+# limit back to the USB value at once. Without a bound gadget nothing is raised: a USB host could not enumerate us, so a
+# host would look like a charger.
+CHG=${CHG:-/sys/class/power_supply/s2mu004-charger}
+UDC_DIR=${UDC_DIR:-/sys/class/udc}
+GADGET_DIR=${GADGET_DIR:-/sys/kernel/config/usb_gadget}
+WAIT=${CHARGE_WAIT:-4}
+ILIM_WALL=${CHARGE_INPUT_UA:-1800000}
+FCC_WALL=${CHARGE_FAST_UA:-2100000}
+ILIM_USB=${CHARGE_USB_UA:-500000}
+POLL=${CHARGE_POLL:-1}
+
+gadget_bound() {
+	for f in "$GADGET_DIR"/*/UDC; do
+		[ -f "$f" ] && [ -n "$(cat "$f" 2>/dev/null)" ] && return 0
+	done
+	return 1
+}
+
+udc_state() {
+	for f in "$UDC_DIR"/*/state; do
+		[ -f "$f" ] && { cat "$f" 2>/dev/null; return; }
+	done
+	echo none
+}
+
+raised=0; saved_fcc=; calm=0; last=
+while :; do
+	online=$(cat "$CHG/online" 2>/dev/null || echo 0)
+	if [ "$online" != 1 ]; then
+		raised=0; calm=0; saved_fcc=
+		last=; sleep "$POLL"; continue
+	fi
+	st=$(udc_state)
+	case "$st" in
+	default|addressed|configured|suspended) host=1 ;;
+	*) host=0 ;;
+	esac
+	if [ "$host" = 1 ]; then
+		calm=0
+		if [ "$raised" = 1 ]; then
+			echo "$ILIM_USB" > "$CHG/input_current_limit"
+			[ -n "$saved_fcc" ] && echo "$saved_fcc" > "$CHG/constant_charge_current"
+			raised=0
+			echo "a5y17lte-charge: USB host seen ($st), back to $ILIM_USB uA"
+		fi
+	elif [ "$raised" = 0 ] && gadget_bound; then
+		calm=$((calm + 1))
+		if [ "$calm" -ge "$WAIT" ]; then
+			saved_fcc=$(cat "$CHG/constant_charge_current" 2>/dev/null)
+			echo "$ILIM_WALL" > "$CHG/input_current_limit" && echo "$FCC_WALL" > "$CHG/constant_charge_current" && raised=1
+			echo "a5y17lte-charge: no USB host ($st for ${WAIT} s): input $ILIM_WALL uA, fast charge $FCC_WALL uA (raised=$raised)"
+		fi
+	else
+		calm=0
+	fi
+	[ "$st$raised" != "$last" ] && echo "a5y17lte-charge: udc=$st online=$online raised=$raised" && last="$st$raised"
+	sleep "$POLL"
+done
