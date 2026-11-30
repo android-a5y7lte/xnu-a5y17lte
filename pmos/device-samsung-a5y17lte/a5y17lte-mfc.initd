@@ -1,0 +1,32 @@
+#!/sbin/openrc-run
+description="Exynos MFC video decoder bring-up: SysMMU bypass (EVIDENCE 195, 207)"
+
+# The MFC's SysMMU (0x12c90000) is left enabled by S-Boot and has no driver, so
+# every DMA of the codec faults and the first open of /dev/video2 times out. It
+# must be bypassed before anything probes the video nodes: GStreamer registers
+# the v4l2 decoder elements (v4l2vp9dec, ...) only if that probe works, and it
+# caches the result, so this runs before greetd (and with it WebKit/Phosh).
+
+depend() {
+	need localmount
+	after udev-postmount
+	before greetd elogind
+}
+
+start() {
+	ebegin "Bypassing the MFC SysMMU"
+	python3 -I - <<'P'
+import mmap, os, struct, sys
+fd = os.open("/dev/mem", os.O_RDWR | os.O_SYNC)
+m = mmap.mmap(fd, 0x1000, mmap.MAP_SHARED, mmap.PROT_READ | mmap.PROT_WRITE, offset=0x12c90000)
+if struct.unpack_from("<I", m, 0)[0] != 0:
+	struct.pack_into("<I", m, 0, 0)
+sys.exit(0 if struct.unpack_from("<I", m, 0)[0] == 0 else 1)
+P
+	eend $? || return 1
+	# 0 lists NM12 and NM21 on the capture queue (ffmpeg/mpv hardware decode need NM21 listed)
+	if [ -w /sys/module/s5p_mfc/parameters/hide_nv21 ]; then
+		echo "${mfc_hide_nv21:-0}" > /sys/module/s5p_mfc/parameters/hide_nv21
+	fi
+	return 0
+}

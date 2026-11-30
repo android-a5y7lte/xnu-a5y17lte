@@ -1,0 +1,2 @@
+# 0 = list NV12M and NV21M on the MFC capture queue, 1 = NV12M only (breaks ffmpeg/mpv hwdec, EVIDENCE 206)
+mfc_hide_nv21=0

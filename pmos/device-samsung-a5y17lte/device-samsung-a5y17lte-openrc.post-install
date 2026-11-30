@@ -10,6 +10,8 @@ rc-update -q add a5y17lte-usbnet default
 rc-update -q add a5y17lte-keyled default
 rc-update -q add a5y17lte-cpufreq default
 rc-update -q add a5y17lte-thermal default
+# MFC video decoder: SysMMU bypass before greetd (EVIDENCE 207)
+rc-update -q add a5y17lte-mfc default
 # Bluetooth (EVIDENCE 64-66): bluez, and the service that redoes the chip setup after the rootfs is up
 rc-update -q add bluetooth default
 rc-update -q add a5y17lte-btfw default
