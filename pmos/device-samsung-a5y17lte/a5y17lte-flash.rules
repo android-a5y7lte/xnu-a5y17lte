@@ -1,0 +1,3 @@
+# The KTD2692 flash/torch LED (white:flash): let the video group (the user) fire it. libmegapixels opens
+# flash_strobe when it opens the rear camera and aborts the app if that fails (EVIDENCE 233).
+SUBSYSTEM=="leds", KERNEL=="white:flash", RUN+="/bin/chgrp video /sys%p/flash_strobe /sys%p/flash_timeout /sys%p/brightness", RUN+="/bin/chmod g+w /sys%p/flash_strobe /sys%p/flash_timeout /sys%p/brightness"

@@ -73,6 +73,7 @@ source="
 	a5y17lte-firefox.desktop
 	a5y17lte-epiphany.desktop
 	a5y17lte-megapixels-launcher.desktop
+	a5y17lte-flash.rules
 	a5y17lte-megapixels.conf
 	a5y17lte-thermal
 	a5y17lte-thermal.initd
@@ -114,6 +115,8 @@ package() {
 	install -Dm644 "$srcdir"/a5y17lte-epiphany.desktop "$pkgdir"/usr/share/a5y17lte/xdg/applications/org.gnome.Epiphany.desktop
 	# Megapixels' GL preview logged "No EGL configuration available" under GSK_RENDERER=cairo (EVIDENCE 227): same treatment as Epiphany
 	install -Dm644 "$srcdir"/a5y17lte-megapixels-launcher.desktop "$pkgdir"/usr/share/a5y17lte/xdg/applications/me.gapixels.Megapixels.desktop
+	# udev: the video group may fire the flash LED (libmegapixels opens flash_strobe with the camera)
+	install -Dm644 "$srcdir"/a5y17lte-flash.rules "$pkgdir"/usr/lib/udev/rules.d/60-a5y17lte-flash.rules
 	# wallpaper (green mountains from the Yoga Tab 3, EVIDENCE 108) as the default background and lock screen
 	install -Dm644 "$srcdir"/a5y17lte-wallpaper.png "$pkgdir"/usr/share/backgrounds/a5-custom/yt3-wallpaper.png
 	# libmegapixels: both S5K3P8 cameras through the CSIS capture nodes (EVIDENCE 172)

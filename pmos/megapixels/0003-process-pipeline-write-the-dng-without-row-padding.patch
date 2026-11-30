@@ -1,0 +1,46 @@
+--- a/src/process_pipeline.c	2026-11-30 23:02:50.284006671 +0200
++++ b/src/process_pipeline.c	2026-11-30 23:04:04.359755183 +0200
+@@ -10,6 +10,7 @@
+ #include <assert.h>
+ #include <gtk/gtk.h>
+ #include <math.h>
++#include <string.h>
+ #ifndef SYSCONFDIR
+ #include "config.h"
+ #endif
+@@ -1110,7 +1111,26 @@
+ 
+         libdng_set_datetime_now(&dng);
+         libdng_set_mode_from_pixfmt(&dng, state_proc.mode->v4l_pixfmt);
+-        libdng_set_stride(&dng, state_proc.mode->stride);
++        /*
++         * libdng repacks MIPI packed pixels with the stride it is given, but then walks the
++         * repacked (unpadded) data with the same stride when it writes the scanlines: with a
++         * padded stride every row drifts. Hand it the frame without the row padding.
++         */
++        size_t dng_row_bytes = libmegapixels_mode_width_to_bytes(state_proc.mode->format,
++                                                                 state_proc.mode->width);
++        uint8_t *dng_tight = NULL;
++        if (state_proc.mode->stride > dng_row_bytes) {
++                dng_tight = g_malloc_n(dng_row_bytes, state_proc.mode->height);
++                for (int row = 0; row < state_proc.mode->height; ++row) {
++                        memcpy(dng_tight + (size_t)row * dng_row_bytes,
++                               image + (size_t)row * state_proc.mode->stride,
++                               dng_row_bytes);
++                }
++                image = dng_tight;
++                libdng_set_stride(&dng, dng_row_bytes);
++        } else {
++                libdng_set_stride(&dng, state_proc.mode->stride);
++        }
+         if (state_proc.configuration->make != NULL &&
+             state_proc.configuration->model != NULL) {
+                 libdng_set_make_model(&dng,
+@@ -1192,6 +1212,7 @@
+                      (libmegapixels_mode_width_to_bytes(state_proc.mode->format,
+                                                          state_proc.mode->width) * state_proc.mode->height));
+         libdng_free(&dng);
++        g_free(dng_tight);
+ 
+         /*
+         TIFFSetField(tif,

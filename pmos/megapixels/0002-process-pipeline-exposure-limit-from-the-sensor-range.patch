@@ -1,0 +1,20 @@
+--- a/src/process_pipeline.c	2026-11-30 22:56:22.317785940 +0200
++++ b/src/process_pipeline.c	2026-11-30 22:56:22.341079781 +0200
+@@ -1646,7 +1646,16 @@
+                 on_output_changed(format_changed);
+         }
+ 
+-	exposure_limit = 0.01 / sec_per_line();
++	/*
++	 * The limit assumed 10 ms from an approximate line time (width / (width * height * 30), which
++	 * ignores the blanking lines and is about twice the real line time on the S5K3P8). Use the
++	 * exposure range the sensor driver reports instead (its maximum is a bit below one frame time),
++	 * so that low light is handled with exposure before gain.
++	 */
++	if (state_proc.exposure.max > 0)
++		exposure_limit = state_proc.exposure.max * 9 / 10;
++	else
++		exposure_limit = 0.01 / sec_per_line();
+ 	printf("Exposure limit: %d\n", exposure_limit);
+ 
+         mp_state_main new_main = {

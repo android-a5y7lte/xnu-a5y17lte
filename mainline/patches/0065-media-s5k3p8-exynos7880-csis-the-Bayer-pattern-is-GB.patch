@@ -1,0 +1,118 @@
+From c12e1f8e8f02175e2662178cc4464d9c1150b9e3 Mon Sep 17 00:00:00 2001
+From: Jimmy <fakeandroit@gmail.com>
+Date: Mon, 30 Nov 2026 23:09:51 +0200
+Subject: [PATCH] media: s5k3p8, exynos7880-csis: the Bayer pattern is GBRG,
+ not BGGR
+
+The vendor driver names the format of the S5K3P8 BGGR10, but the frames
+of both sensors of the Galaxy A5 (2017) have the two green pixels on the
+diagonal through the top left pixel: in a raw capture of a lit scene
+phases (row, column) (0,0) and (1,1) have the same mean, (0,1) is the
+darkest on warm light (blue) and (1,0) the brightest (red). With BGGR
+set, applications that develop the raw data take the green pixels for red
+and blue, which gives a strong magenta cast.
+
+Use MEDIA_BUS_FMT_SGBRG10_1X10 on the sensor and the receiver and offer
+V4L2_PIX_FMT_SGBRG10P (default) and SGBRG10 on the capture node.
+
+Assisted-by: Claude:claude-sonnet-5-5
+---
+ drivers/media/i2c/s5k3p8.c                     |  8 ++++----
+ .../samsung/exynos7880-csis/exynos7880-csis.c  | 18 +++++++++---------
+ 2 files changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/drivers/media/i2c/s5k3p8.c b/drivers/media/i2c/s5k3p8.c
+index e5a37fab5..532a1d446 100644
+--- a/drivers/media/i2c/s5k3p8.c
++++ b/drivers/media/i2c/s5k3p8.c
+@@ -5,9 +5,9 @@
+  * First cut for the cameras of the Samsung Galaxy A5 (2017): power sequence,
+  * chip identification, one mode (2312x1732, 30 fps, 10 bit) and streaming on
+  * and off. There are no exposure or gain controls, no other modes, no PDAF
+- * data and no autofocus yet. The Bayer pattern (BGGR10 here, the vendor driver's format) is not
+- * documented in Samsung's driver, the phone's ISP firmware hides it, and it
+- * has to be checked with a raw capture.
++ * data and no autofocus yet. The vendor driver calls the format BGGR10, but the raw frames
++ * of both sensors measure as GBRG (the two equal green phases on the diagonal through the top
++ * left pixel, blue at row 0 / column 1, red at row 1 / column 0).
+  *
+  * The device runs its own firmware: after the reset the "global" setting
+  * loads a patch and the analogue tuning, then a mode table is written, then
+@@ -73,7 +73,7 @@
+ #define S5K3P8_NATIVE_WIDTH		4624
+ #define S5K3P8_NATIVE_HEIGHT		3466
+ 
+-#define S5K3P8_MBUS_CODE		MEDIA_BUS_FMT_SBGGR10_1X10
++#define S5K3P8_MBUS_CODE		MEDIA_BUS_FMT_SGBRG10_1X10
+ 
+ static const char * const s5k3p8_supply_names[] = {
+ 	"avdd",		/* analogue, 2.8 V */
+diff --git a/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c b/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
+index 56e808f46..ed8712330 100644
+--- a/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
++++ b/drivers/media/platform/samsung/exynos7880-csis/exynos7880-csis.c
+@@ -115,7 +115,7 @@
+ #define CSIS_DEF_WIDTH			2312
+ #define CSIS_DEF_HEIGHT			1732
+ #define CSIS_DEF_HS_SETTLE		32
+-#define CSIS_MBUS_CODE			MEDIA_BUS_FMT_SBGGR10_1X10
++#define CSIS_MBUS_CODE			MEDIA_BUS_FMT_SGBRG10_1X10
+ 
+ enum { CSIS_PAD_SINK, CSIS_PAD_SOURCE, CSIS_NUM_PADS };
+ 
+@@ -214,7 +214,7 @@ static void csis_fill_pix(struct csis *c, unsigned int w, unsigned int h, u32 fo
+ 	p->pixelformat = fourcc;
+ 	p->field = V4L2_FIELD_NONE;
+ 	p->colorspace = V4L2_COLORSPACE_RAW;
+-	if (fourcc == V4L2_PIX_FMT_SBGGR10P) {
++	if (fourcc == V4L2_PIX_FMT_SGBRG10P) {
+ 		/*
+ 		 * MIPI packed RAW10 (4 pixels in 5 bytes): the receiver is set to RAW8 with a
+ 		 * line of w * 5 / 4 bytes and passes the packets through; the DMA pads the
+@@ -286,7 +286,7 @@ static int csis_select_rx_clocks(struct csis *c)
+ 
+ static void csis_start_hw(struct csis *c, unsigned int width, unsigned int height)
+ {
+-	bool packed = c->pix.pixelformat == V4L2_PIX_FMT_SBGGR10P;
++	bool packed = c->pix.pixelformat == V4L2_PIX_FMT_SGBRG10P;
+ 	u32 val;
+ 
+ 	/* S-Boot leaves the ISP SysMMU blocked (CTRL 3): without a driver for it, put it in bypass */
+@@ -572,10 +572,10 @@ static int csis_enum_fmt(struct file *file, void *fh, struct v4l2_fmtdesc *f)
+ {
+ 	switch (f->index) {
+ 	case 0:
+-		f->pixelformat = V4L2_PIX_FMT_SBGGR10P;
++		f->pixelformat = V4L2_PIX_FMT_SGBRG10P;
+ 		break;
+ 	case 1:
+-		f->pixelformat = V4L2_PIX_FMT_SBGGR10;
++		f->pixelformat = V4L2_PIX_FMT_SGBRG10;
+ 		break;
+ 	default:
+ 		return -EINVAL;
+@@ -598,9 +598,9 @@ static int csis_try_fmt(struct file *file, void *fh, struct v4l2_format *f)
+ 	struct csis *c = video_drvdata(file);
+ 
+ 	/* BG10P (packed, the default) or BG10 (16 bit words); the size is the sensor's mode */
+-	if (f->fmt.pix.pixelformat != V4L2_PIX_FMT_SBGGR10 &&
+-	    f->fmt.pix.pixelformat != V4L2_PIX_FMT_SBGGR10P)
+-		f->fmt.pix.pixelformat = V4L2_PIX_FMT_SBGGR10P;
++	if (f->fmt.pix.pixelformat != V4L2_PIX_FMT_SGBRG10 &&
++	    f->fmt.pix.pixelformat != V4L2_PIX_FMT_SGBRG10P)
++		f->fmt.pix.pixelformat = V4L2_PIX_FMT_SGBRG10P;
+ 	csis_fill_pix(c, c->pix.width, c->pix.height, f->fmt.pix.pixelformat);
+ 	f->fmt.pix = c->pix;
+ 
+@@ -810,7 +810,7 @@ static int csis_register_video(struct csis *c)
+ 	if (ret)
+ 		return ret;
+ 
+-	csis_fill_pix(c, CSIS_DEF_WIDTH, CSIS_DEF_HEIGHT, V4L2_PIX_FMT_SBGGR10P);
++	csis_fill_pix(c, CSIS_DEF_WIDTH, CSIS_DEF_HEIGHT, V4L2_PIX_FMT_SGBRG10P);
+ 
+ 	c->vdev_pad.flags = MEDIA_PAD_FL_SINK | MEDIA_PAD_FL_MUST_CONNECT;
+ 	ret = media_entity_pads_init(&vdev->entity, 1, &c->vdev_pad);
+-- 
+2.43.0
+
