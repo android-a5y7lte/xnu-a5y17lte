@@ -7,7 +7,7 @@
 maintainer="Jimmy <fakeandroit@gmail.com>"
 pkgname=linux-postmarketos-exynos7880
 pkgver=7.2
-pkgrel=18
+pkgrel=19
 pkgdesc="Mainline kernel for Samsung Exynos 7880 devices (Galaxy A5 2017)"
 arch="aarch64"
 _carch="arm64"
@@ -95,6 +95,7 @@ source="
 	0059-media-s5p-mfc-offer-NV12M-before-NV21M-on-the-decode.patch
 	0060-media-s5p-mfc-report-V4L2_FIELD_NONE-from-TRY_FMT-S_.patch
 	0061-power-supply-s2mu004-charger-make-the-input-and-fas.patch
+	0062-media-exynos7880-csis-report-the-real-frame-size-as-.patch
 	exynos7880.dtsi
 	exynos7880-pinctrl.dtsi
 	exynos7880-a5y17lte.dts
