@@ -294,8 +294,17 @@
 		 * 0x68000000, gnss_if 0x70000000, /memreserve/ 0x70400000,
 		 * gpu_crc, gpu_buffer, crypto, video_nfw/fw/stream/frame up to
 		 * 0x7C800000; whole range kept out until it is understood */
+		/* m25a stage A (EVIDENCE 221): the first 16 MiB stay reserved (8 MiB boot framebuffer + S-Boot's dram_init
+		 * marker at 0x67FFF000); 0x68000000-0x70000000 (128 MiB, vendor modem_if, observed zero) go back to Linux.
+		 * The rest up to the secure DRAM is the stage-B range and stays reserved below. */
 		framebuffer@67000000 {
-			reg = <0x0 0x67000000 0x17400000>;
+			reg = <0x0 0x67000000 0x1000000>;
+			no-map;
+		};
+
+		/* stage B (not released yet): vendor gnss_if/ION/video carve-outs up to the secure DRAM, 228 MiB */
+		vendor-carveouts@70000000 {
+			reg = <0x0 0x70000000 0xe400000>;
 			no-map;
 		};
 
